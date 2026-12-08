@@ -61,7 +61,9 @@ async function main(): Promise<void> {
   ];
   for (const [path, name] of shots) {
     await page.goto(`${BASE}${path}`, { waitUntil: "networkidle0" });
-    await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
+    // Long append-only pages are captured at viewport height to keep the artefacts small.
+    const fullPage = !name.includes("journal");
+    await page.screenshot({ path: join(OUT, `${name}.png`), fullPage });
     console.log(`captured ${name}`);
   }
 
