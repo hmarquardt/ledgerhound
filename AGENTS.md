@@ -120,7 +120,7 @@ Secrets come from the environment. Never write a key into a file in this reposit
 
 Phase 0, Phase 1 and Phase 2 are complete on Devnet: durable Worker + D1 engine, staged
 pipeline, autonomous investigator, deterministic action gate, approval workflow, investigation
-timeline, 102 tests. **Not built yet:** the polished interface (Phase 3). Nothing is deployed —
+timeline, 103 tests. **Not built yet:** the polished interface (Phase 3). Nothing is deployed —
 Cloudflare credentials, a dedicated RPC endpoint and an inference credential are owner tasks
 (O-2, O-5/O-7, O-6).
 

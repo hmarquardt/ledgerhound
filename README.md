@@ -104,7 +104,7 @@ Phase 2 adds the investigation timeline in `evidence/phase2/screenshots/`:
 ```bash
 npm ci
 npm run typecheck
-npm test          # 102 tests, real SQLite, no network
+npm test          # 103 tests, real SQLite, no network
 ```
 
 Run the whole application locally against Devnet:
