@@ -31,6 +31,10 @@ import { parseDecimal } from "../core/money.ts";
 import { deriveInvoiceReference } from "../core/refs.ts";
 import { invokeTool, toolManifest } from "../agent/tools.ts";
 import type { ToolContext } from "../agent/types.ts";
+import { decideProposal } from "../agent/investigation/approval.ts";
+import { runSweep } from "../agent/investigation/service.ts";
+import { getProposalForInvestigation, inferenceUsageRollup, listInvestigations } from "../db/investigations.ts";
+import { investigationDetailView, investigationsView } from "./investigationViews.ts";
 import { runPipeline } from "../pipeline/run.ts";
 import type { Services } from "../worker/services.ts";
 import { ConfigError } from "../worker/settings.ts";
@@ -94,6 +98,19 @@ function timingSafeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+/**
+ * Decodes a path segment, refusing anything that could escape its own segment. A malformed
+ * escape sequence is returned unchanged so the lookup simply fails instead of throwing.
+ */
+function safeDecode(segment: string): string {
+  try {
+    const decoded = decodeURIComponent(segment);
+    return decoded.includes("/") ? segment : decoded;
+  } catch {
+    return segment;
+  }
+}
+
 function pageContext(services: Services, admin: boolean): PageContext {
   return {
     merchantName: services.settings.merchantName,
@@ -128,11 +145,14 @@ export async function handleRequest(request: Request, services: Services): Promi
     if (path === "/api/version") {
       return json({
         app: "ledgerhound",
-        version: "0.1.0-phase1",
+        version: "0.2.0-phase2",
         policyId: services.settings.policy.policyId,
         network: services.settings.network,
         ingestEnabled: services.settings.ingestEnabled,
         coingeckoConfigured: services.coingecko !== null,
+        investigationsEnabled: services.settings.investigationsEnabled,
+        modelProviderConfigured: services.provider.configured,
+        model: services.settings.openRouterModel,
       });
     }
 
@@ -211,6 +231,23 @@ export async function handleRequest(request: Request, services: Services): Promi
     const paymentMatch = /^\/payments\/([A-Za-z0-9:_-]{3,160})$/.exec(path);
     if (paymentMatch && method === "GET") return paymentDetailView(services, paymentMatch[1] as string);
     if (path === "/exceptions" && method === "GET") return html(await exceptionsView(services));
+    if (path === "/investigations" && method === "GET") {
+      return html(await investigationsView(services, pageContext(services, true)));
+    }
+    // Investigation ids contain ':' because they are derived from exception and payment
+    // keys. A browser may percent-encode those, so the segment is decoded before use —
+    // otherwise a legitimate id 404s depending on how the link was written.
+    const investigationMatch = /^\/investigations\/([A-Za-z0-9:._%-]{3,300})$/.exec(path);
+    if (investigationMatch && method === "GET") {
+      const investigationId = safeDecode(investigationMatch[1] as string);
+      const view = await investigationDetailView(services, pageContext(services, true), investigationId);
+      if (!view.found) return html(errorPage(404, "Investigation not found."), 404);
+      return html(view.html);
+    }
+    const decisionMatch = /^\/investigations\/([A-Za-z0-9:._%-]{3,300})\/decision$/.exec(path);
+    if (decisionMatch && method === "POST") {
+      return decideFromForm(request, services, safeDecode(decisionMatch[1] as string));
+    }
     if (path === "/journal" && method === "GET") return html(await journalView(services));
     if (path === "/agent" && method === "GET") return html(await agentView(services));
 
@@ -246,6 +283,50 @@ export async function handleRequest(request: Request, services: Services): Promi
       return json(summary);
     }
     if (path === "/api/agent/tools" && method === "GET") return json({ tools: toolManifest() });
+    // Operator-triggered autonomous pass: identical to what the scheduler runs.
+    if (path === "/api/investigations/run" && method === "POST") {
+      const idempotencyKey = request.headers.get("idempotency-key");
+      const sweep = await runSweep(services);
+      const acceptsHtml = request.headers.get("accept")?.includes("text/html");
+      if (acceptsHtml) return new Response(null, { status: 303, headers: { location: "/investigations" } });
+      return json({ ...sweep, idempotencyKey }, 200);
+    }
+    if (path === "/api/investigations-json" && method === "GET") {
+      const merchant = await services.merchantPromise;
+      const rows = await listInvestigations(services.db, merchant.id, 100);
+      const usage = await inferenceUsageRollup(services.db);
+      return json({
+        model: services.settings.openRouterModel,
+        providerConfigured: services.provider.configured,
+        inference: usage,
+        investigations: rows.map((row) => ({
+          id: row.id,
+          state: row.state,
+          exceptionId: row.exception_id,
+          paymentId: row.payment_id,
+          trigger: row.trigger,
+          attempts: row.attempts,
+          turnsUsed: row.turns_used,
+          toolCallsUsed: row.tool_calls_used,
+          priceCallsUsed: row.price_calls_used,
+          costMicros: row.cost_micros,
+          disposition: row.disposition,
+          deferReason: row.defer_reason,
+          error: row.error,
+          createdAt: row.created_at,
+          finishedAt: row.finished_at,
+        })),
+      });
+    }
+    // Machine-readable trace of one investigation: the timeline, the finding, the
+    // proposal and the evidence, exactly as persisted.
+    const traceMatch = /^\/api\/investigations\/([A-Za-z0-9:._%-]{3,300})\.json$/.exec(path);
+    if (traceMatch && method === "GET") {
+      const merchant = await services.merchantPromise;
+      const trace = await investigationTrace(services, merchant.id, safeDecode(traceMatch[1] as string));
+      if (!trace) return json({ error: "not found" }, 404);
+      return json(trace);
+    }
     if (path === "/api/agent/invoke" && method === "POST") {
       const body = (await request.json()) as { tool?: string; args?: unknown };
       if (!body.tool) return json({ error: "tool is required" }, 400);
@@ -624,4 +705,104 @@ async function exportCsv(services: Services, name: string): Promise<Response> {
   return json({ error: "unknown export" }, 404);
 }
 
-export const __testables = { paymentRequestUri, isAdmin, timingSafeEqual, csvValue };
+export const __testables = { paymentRequestUri, isAdmin, timingSafeEqual, csvValue, safeDecode };
+
+/**
+ * Applies an operator decision from the investigation page.
+ *
+ * The caller is already authenticated as the admin (the page is behind the token), and
+ * the self-declared name is recorded next to that fact rather than instead of it. The
+ * accounting effect is decided by `decideProposal`, not by this function.
+ */
+async function decideFromForm(request: Request, services: Services, investigationId: string): Promise<Response> {
+  const merchant = await services.merchantPromise;
+  const proposal = await getProposalForInvestigation(services.db, investigationId);
+  if (!proposal || proposal.merchant_id !== merchant.id) return html(errorPage(404, "No proposal for that investigation."), 404);
+
+  const body = await readBody(request);
+  const decision = body.decision === "approved" ? "approved" : body.decision === "rejected" ? "rejected" : null;
+  if (!decision) return html(errorPage(400, "A decision must be approve or reject."), 400);
+  const name = (body.decidedBy ?? "").trim();
+  if (name.length < 3) return html(errorPage(400, "Your name is required so the decision can be attributed."), 400);
+
+  const result = await decideProposal({
+    db: services.db,
+    merchantId: merchant.id,
+    proposalId: proposal.id,
+    decision,
+    decidedBy: `operator:${name}`.slice(0, 120),
+    note: (body.note ?? "").trim().slice(0, 400) || null,
+    policy: services.settings.policy,
+    now: services.nowIso(),
+  });
+
+  if (!result.ok) {
+    const explanation =
+      result.reason === "already_decided"
+        ? "This proposal has already been decided. Nothing was changed."
+        : `The decision was not applied: ${result.reason}. Nothing was credited.`;
+    return html(errorPage(409, explanation), 409);
+  }
+
+  return new Response(null, {
+    status: 303,
+    headers: { location: `/investigations/${encodeURIComponent(investigationId)}` },
+  });
+}
+
+/**
+ * The persisted trace of one investigation, for tooling and for the report.
+ *
+ * Deliberately a projection of stored rows: if a step is not in the timeline it cannot
+ * appear here, which is what lets a reader treat this as evidence rather than narrative.
+ */
+async function investigationTrace(services: Services, merchantId: string, investigationId: string): Promise<unknown | null> {
+  const row = await first<Record<string, unknown>>(
+    services.db,
+    `SELECT * FROM investigations WHERE id = ? AND merchant_id = ?`,
+    investigationId,
+    merchantId,
+  );
+  if (!row) return null;
+  const events = await all<Record<string, unknown>>(
+    services.db,
+    `SELECT seq, at, type, summary, detail_json FROM investigation_events WHERE investigation_id = ? ORDER BY seq`,
+    investigationId,
+  );
+  const evidence = await all<Record<string, unknown>>(
+    services.db,
+    `SELECT id, at, kind, source_ref, endpoint, as_of_unix, payload_sha256 FROM investigation_evidence WHERE investigation_id = ? ORDER BY at`,
+    investigationId,
+  );
+  const finding = await first<{ payload_json: string; schema_version: string; validated_at: string }>(
+    services.db,
+    `SELECT payload_json, schema_version, validated_at FROM findings WHERE investigation_id = ?`,
+    investigationId,
+  );
+  const proposal = await first<Record<string, unknown>>(
+    services.db,
+    `SELECT * FROM proposals WHERE investigation_id = ?`,
+    investigationId,
+  );
+  const decisions = await all<Record<string, unknown>>(
+    services.db,
+    `SELECT decision, decided_by, note, policy_id, gate_json, allocation_id, journal_id, at
+       FROM proposal_decisions WHERE investigation_id = ? ORDER BY at`,
+    investigationId,
+  );
+  const journal = await all<Record<string, unknown>>(
+    services.db,
+    `SELECT id, action, detail_json, created_at FROM journal WHERE entity_id = ? ORDER BY seq`,
+    row.payment_id,
+  );
+
+  return {
+    investigation: row,
+    events,
+    evidence,
+    finding: finding ? { ...finding, payload: JSON.parse(finding.payload_json) as unknown } : null,
+    proposal,
+    decisions,
+    journal,
+  };
+}

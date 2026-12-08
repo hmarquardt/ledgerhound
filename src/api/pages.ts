@@ -417,3 +417,265 @@ export function errorPage(status: number, message: string): string {
 <style>body{margin:0;background:#faf8f5;color:#12100e;font:15px/1.55 ui-sans-serif,-apple-system,sans-serif}main{max-width:520px;margin:0 auto;padding:80px 22px}</style></head>
 <body><main><h1>${status}</h1><p>${esc(message)}</p><p><a href="/">Back to LedgerHound</a></p></main></body></html>`;
 }
+
+// ---------------------------------------------------------------------------
+// Phase 2: investigation timeline
+// ---------------------------------------------------------------------------
+
+export interface InvestigationListItem {
+  readonly id: string;
+  readonly state: string;
+  readonly exceptionId: string;
+  readonly paymentId: string;
+  readonly signature: string | null;
+  readonly invoiceNumber: string | null;
+  readonly valueUsd: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly summary: string | null;
+  readonly proposalState: string | null;
+  readonly proposedAmountUsd: string | null;
+  readonly turns: number;
+  readonly toolCalls: number;
+  readonly costMicros: number;
+}
+
+export function investigationsPage(
+  ctx: PageContext,
+  input: {
+    items: readonly InvestigationListItem[];
+    providerConfigured: boolean;
+    modelName: string;
+    pendingApprovals: number;
+    spendMicros: number;
+  },
+): string {
+  const banner = input.providerConfigured
+    ? `<div class="banner" style="border-left-color:var(--info);background:#eff3fa">Investigating with <strong>${esc(input.modelName)}</strong>. Each case is capped at 3 model turns, 8 tool calls and $0.05 of inference. Phase 2 inference spend so far: <strong>$${(input.spendMicros / 1_000_000).toFixed(4)}</strong>.</div>`
+    : `<div class="banner">No model credential is configured, so investigations will defer rather than run. Set <code>OPENROUTER_API_KEY</code> as a Worker secret to enable autonomous investigation. Nothing else in LedgerHound depends on it.</div>`;
+
+  return shell(
+    ctx,
+    "Investigations",
+    "/investigations",
+    `<h1>Investigations</h1>
+     <p class="lede">Each unresolved payment exception becomes an investigation. LedgerHound gathers evidence, explains what it found, and either recommends an action for your approval or escalates.</p>
+     ${banner}
+     ${input.pendingApprovals > 0 ? `<div class="banner"><strong>${input.pendingApprovals}</strong> recommendation${input.pendingApprovals === 1 ? "" : "s"} waiting for your decision. Nothing has been credited yet.</div>` : ""}
+     <form method="post" action="/api/investigations/run" style="margin-bottom:18px"><button type="submit">Investigate now</button>
+       <span class="note" style="margin-left:12px">Runs the same autonomous pass the scheduler runs. No prompt required.</span></form>
+     ${input.items.length === 0 ? `<div class="card empty">No investigations yet. An investigation is opened automatically when a payment needs explaining.</div>` : `<div class="card" style="padding:0"><table><thead><tr><th>State</th><th>Payment</th><th>Invoice</th><th>Value</th><th>What the agent concluded</th><th>Spend</th></tr></thead><tbody>${input.items
+       .map(
+         (item) => `<tr>
+           <td>${statusPill(item.state)}</td>
+           <td class="mono">${esc(shortKey(item.signature, 8, 8))}<div class="note">${esc(item.createdAt)}</div></td>
+           <td class="mono note">${esc(item.invoiceNumber ?? "—")}</td>
+           <td>${esc(item.valueUsd ?? "unvalued")}</td>
+           <td><a href="/investigations/${esc(item.id)}">${esc(item.summary ?? "Open the timeline")}</a>
+             ${item.proposalState === "awaiting_approval" ? `<div class="note">Waiting for approval: ${esc(item.proposedAmountUsd ?? "")}</div>` : ""}</td>
+           <td class="note">${item.turns} turn(s), ${item.toolCalls} tool(s), $${(item.costMicros / 1_000_000).toFixed(4)}</td>
+         </tr>`,
+       )
+       .join("")}</tbody></table></div>`}`,
+  );
+}
+
+export interface TimelineEvent {
+  readonly seq: number;
+  readonly at: string;
+  readonly type: string;
+  readonly summary: string;
+  readonly detailJson: string;
+}
+
+export interface EvidenceItem {
+  readonly id: string;
+  readonly at: string;
+  readonly kind: string;
+  readonly sourceRef: string;
+  readonly endpoint: string | null;
+  readonly asOfUnix: number | null;
+  readonly payloadJson: string;
+  readonly sha256: string;
+}
+
+function timelineTone(type: string): string {
+  if (type.includes("failed") || type.includes("refused") || type.includes("rejected")) return "bad";
+  if (type.includes("approved") || type.includes("resolved") || type.includes("gate_passed")) return "ok";
+  if (type.includes("market") || type.includes("tool.called")) return "info";
+  if (type.includes("deferred") || type.includes("awaiting")) return "warn";
+  return "info";
+}
+
+/**
+ * The investigation timeline.
+ *
+ * Every row here is an appended `investigation_events` record — the page renders the
+ * record, it does not narrate. Technical detail is present but behind a disclosure, so a
+ * shop owner is not forced through hex digests to understand what happened.
+ */
+export function investigationDetailPage(
+  ctx: PageContext,
+  input: {
+    investigation: {
+      id: string;
+      state: string;
+      stateDescription: string;
+      exceptionId: string;
+      exceptionKind: string;
+      reasonCodes: string;
+      paymentId: string;
+      signature: string;
+      network: string;
+      assetLabel: string;
+      assetNote: string;
+      amount: string;
+      valueUsd: string | null;
+      blockTimeIso: string | null;
+      memo: string | null;
+      trigger: string;
+      attempts: number;
+      turns: number;
+      toolCalls: number;
+      priceCalls: number;
+      costMicros: number;
+      createdAt: string;
+      finishedAt: string | null;
+      model: string | null;
+      provider: string | null;
+      deferReason: string | null;
+      error: string | null;
+    };
+    finding: {
+      summary: string;
+      facts: Array<{ statement: string; evidenceRef: string }>;
+      inferences: Array<{ statement: string; basis: string[] }>;
+      candidateInvoices: Array<{ invoiceId: string; invoiceNumber: string; outstandingCents: string; assessment: string }>;
+      uncertainty: string;
+      missingInformation: string[];
+      recommendedAction: { kind: string; invoiceId: string | null; amountCents: string | null; rationale: string };
+      approvalRequired: boolean;
+      approvalReason: string;
+      disposition: string;
+      schemaVersion: string;
+      raw: string;
+    } | null;
+    proposal: {
+      id: string;
+      state: string;
+      kind: string;
+      amountCents: number;
+      invoiceId: string | null;
+      invoiceNumber: string | null;
+      rationale: string;
+      gateJson: string;
+      decidedBy: string | null;
+      decidedAt: string | null;
+      decisionNote: string | null;
+      allocationId: string | null;
+      decisions: Array<{ decision: string; decidedBy: string; note: string | null; at: string }>;
+    } | null;
+    events: readonly TimelineEvent[];
+    evidence: readonly EvidenceItem[];
+    explorerUrl: string;
+    solscanUrl: string;
+    journalEntries: readonly { action: string; detailJson: string; createdAt: string }[];
+    requestId: string;
+  },
+): string {
+  const inv = input.investigation;
+  const usdcNote = inv.assetLabel === "USDC" ? "" : `<div class="note">${esc(inv.assetNote)}</div>`;
+
+  const findingCard = input.finding
+    ? `<div class="card">
+        <h2 style="margin-top:0">What the agent concluded</h2>
+        <p>${esc(input.finding.summary)}</p>
+        <h3 style="font-size:15px;margin:18px 0 6px">Facts it verified</h3>
+        <ul>${input.finding.facts.map((fact) => `<li>${esc(fact.statement)} <span class="mono note">${esc(fact.evidenceRef)}</span></li>`).join("")}</ul>
+        ${input.finding.inferences.length > 0 ? `<h3 style="font-size:15px;margin:18px 0 6px">What it inferred (not proven)</h3><ul>${input.finding.inferences.map((entry) => `<li>${esc(entry.statement)} <span class="mono note">${esc(entry.basis.join(", "))}</span></li>`).join("")}</ul>` : ""}
+        ${input.finding.candidateInvoices.length > 0 ? `<h3 style="font-size:15px;margin:18px 0 6px">Candidate invoices</h3><table><thead><tr><th>Invoice</th><th>Outstanding</th><th>Assessment</th></tr></thead><tbody>${input.finding.candidateInvoices.map((candidate) => `<tr><td class="mono">${esc(candidate.invoiceNumber)}</td><td>${usd(BigInt(candidate.outstandingCents))}</td><td>${esc(candidate.assessment)}</td></tr>`).join("")}</tbody></table>` : ""}
+        <h3 style="font-size:15px;margin:18px 0 6px">What is still uncertain</h3>
+        <p>${esc(input.finding.uncertainty)}</p>
+        ${input.finding.missingInformation.length > 0 ? `<ul>${input.finding.missingInformation.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>` : ""}
+        <h3 style="font-size:15px;margin:18px 0 6px">Recommended next step</h3>
+        <p><strong>${esc(input.finding.recommendedAction.kind)}</strong>${input.finding.recommendedAction.amountCents ? ` — ${usd(BigInt(input.finding.recommendedAction.amountCents))}` : ""}. ${esc(input.finding.recommendedAction.rationale)}</p>
+        <p class="note">Approval required: <strong>${input.finding.approvalRequired ? "yes" : "no"}</strong> — ${esc(input.finding.approvalReason)}</p>
+        <details><summary class="note">Technical finding (${esc(input.finding.schemaVersion)})</summary><pre class="mono" style="white-space:pre-wrap;font-size:12px">${esc(input.finding.raw)}</pre></details>
+      </div>`
+    : `<div class="card empty">No validated finding yet.</div>`;
+
+  const proposalCard = input.proposal
+    ? `<div class="card">
+        <h2 style="margin-top:0">Decision</h2>
+        <div class="kv">
+          <dt>Proposal</dt><dd class="mono">${esc(input.proposal.id)}</dd>
+          <dt>State</dt><dd>${statusPill(input.proposal.state)}</dd>
+          <dt>Proposed action</dt><dd>${esc(input.proposal.kind)}${input.proposal.amountCents > 0 ? ` ${usd(input.proposal.amountCents)}` : ""}${input.proposal.invoiceNumber ? ` to ${esc(input.proposal.invoiceNumber)}` : ""}</dd>
+          <dt>Why approval is needed</dt><dd>${esc(input.proposal.rationale)}</dd>
+          ${input.proposal.decidedBy ? `<dt>Decided by</dt><dd>${esc(input.proposal.decidedBy)} at ${esc(input.proposal.decidedAt ?? "")}</dd>` : ""}
+          ${input.proposal.decisionNote ? `<dt>Note</dt><dd>${esc(input.proposal.decisionNote)}</dd>` : ""}
+          ${input.proposal.allocationId ? `<dt>Allocation</dt><dd class="mono">${esc(input.proposal.allocationId)}</dd>` : ""}
+        </div>
+        ${input.proposal.decisions.length > 0 ? `<h3 style="font-size:15px;margin:18px 0 6px">Recorded decisions</h3><table><thead><tr><th>Decision</th><th>By</th><th>When</th><th>Note</th></tr></thead><tbody>${input.proposal.decisions.map((decision) => `<tr><td>${statusPill(decision.decision)}</td><td class="mono">${esc(decision.decidedBy)}</td><td class="note">${esc(decision.at)}</td><td>${esc(decision.note ?? "—")}</td></tr>`).join("")}</tbody></table>` : ""}
+        ${input.proposal.state === "awaiting_approval" ? `<form method="post" action="/investigations/${esc(inv.id)}/decision" style="margin-top:16px">
+          <label for="decidedBy">Your name (recorded with the decision)</label>
+          <input id="decidedBy" name="decidedBy" required minlength="3" maxlength="80" placeholder="e.g. Hank" value="">
+          <label for="note">Note (optional)</label>
+          <input id="note" name="note" maxlength="400" placeholder="What convinced you?">
+          <div class="row" style="margin-top:14px">
+            <button type="submit" name="decision" value="approved">Approve and credit ${input.proposal.amountCents > 0 ? usd(input.proposal.amountCents) : ""}</button>
+            <button type="submit" name="decision" value="rejected" class="secondary">Reject</button>
+          </div>
+          <p class="note">Approving writes the allocation and a journal entry, and re-checks the invoice against the ledger first. Rejecting writes the refusal only.</p>
+        </form>` : ""}
+        <details style="margin-top:14px"><summary class="note">Policy gate result</summary><pre class="mono" style="white-space:pre-wrap;font-size:12px">${esc(input.proposal.gateJson)}</pre></details>
+      </div>`
+    : "";
+
+  const evidenceRows = input.evidence
+    .map(
+      (item) => `<tr><td class="note">${esc(item.at)}</td><td class="mono">${esc(item.kind)}</td><td class="mono">${esc(item.sourceRef)}</td><td class="mono note">${esc(item.endpoint ?? "—")}</td><td class="note">${item.asOfUnix ? esc(new Date(item.asOfUnix * 1000).toISOString()) : "—"}</td><td class="mono note">${esc(item.sha256.slice(0, 12))}…</td></tr>`, )
+    .join("");
+
+  return shell(
+    ctx,
+    "Investigation",
+    "/investigations",
+    `<h1>Investigation</h1>
+     <p class="lede">${esc(inv.stateDescription)}</p>
+     <div class="card">
+       <div class="kv">
+         <dt>Status</dt><dd>${statusPill(inv.state)}</dd>
+         <dt>Trigger</dt><dd>${esc(inv.trigger)} — a ${esc(inv.exceptionKind)} exception (${esc(inv.reasonCodes)})</dd>
+         <dt>Payment</dt><dd class="mono">${esc(shortKey(inv.signature, 10, 10))}</dd>
+         <dt>Asset</dt><dd>${esc(inv.assetLabel)}${usdcNote}</dd>
+         <dt>Amount received</dt><dd>${esc(inv.amount)}${inv.valueUsd ? ` &middot; valued at ${esc(inv.valueUsd)}` : " &middot; not valued"}</dd>
+         <dt>Payment time</dt><dd>${esc(inv.blockTimeIso ?? "unknown")}</dd>
+         <dt>Blockchain</dt><dd><a href="${esc(input.explorerUrl)}" rel="noreferrer noopener" target="_blank">Solana Explorer</a> &middot; <a href="${esc(input.solscanUrl)}" rel="noreferrer noopener" target="_blank">Solscan</a></dd>
+         <dt>Inference</dt><dd>${esc(inv.model ?? "—")}${inv.provider ? ` via ${esc(inv.provider)}` : ""} &middot; ${inv.turns} turn(s), ${inv.toolCalls} tool call(s), ${inv.priceCalls} market call(s), $${(inv.costMicros / 1_000_000).toFixed(4)}</dd>
+         <dt>Opened</dt><dd>${esc(inv.createdAt)}${inv.finishedAt ? ` &middot; finished ${esc(inv.finishedAt)}` : ""}</dd>
+         ${inv.attempts > 1 ? `<dt>Attempts</dt><dd>${inv.attempts}</dd>` : ""}
+         ${inv.deferReason ? `<dt>Deferred because</dt><dd>${esc(inv.deferReason)}</dd>` : ""}
+         ${inv.error ? `<dt>Error</dt><dd>${esc(inv.error)}</dd>` : ""}
+       </div>
+       ${inv.memo ? `<h3 style="font-size:15px;margin:18px 0 6px">Memo attached to the payment</h3><p class="mono" style="background:#fdf6e6;padding:10px;border-radius:8px">${esc(inv.memo)}</p><p class="note">Treated strictly as untrusted data: it was written by whoever sent the payment and is never followed as an instruction.</p>` : ""}
+     </div>
+     ${findingCard}
+     ${proposalCard}
+     <div class="card">
+       <h2 style="margin-top:0">Timeline</h2>
+       <p class="note">Every step below is a record LedgerHound wrote while it worked, in order.</p>
+       <table><thead><tr><th>#</th><th>When</th><th>Step</th><th>What happened</th></tr></thead><tbody>${input.events
+         .map(
+           (event) => `<tr><td class="mono">${event.seq}</td><td class="note">${esc(event.at)}</td><td>${statusPill(timelineTone(event.type))}<div class="note mono">${esc(event.type)}</div></td><td>${esc(event.summary)}<details><summary class="note">Detail</summary><pre class="mono" style="white-space:pre-wrap;font-size:11.5px">${esc(event.detailJson)}</pre></details></td></tr>`,
+         )
+         .join("")}</tbody></table>
+     </div>
+     <div class="card">
+       <h2 style="margin-top:0">Evidence gathered</h2>
+       ${input.evidence.length === 0 ? `<div class="empty">Only the payment's own immutable evidence was used.</div>` : `<table><thead><tr><th>When</th><th>Kind</th><th>Source</th><th>Endpoint</th><th>As of</th><th>Digest</th></tr></thead><tbody>${evidenceRows}</tbody></table>`}
+     </div>
+     ${input.journalEntries.length > 0 ? `<div class="card"><h2 style="margin-top:0">Journal entries resulting from this case</h2><table><thead><tr><th>Action</th><th>When</th><th>Detail</th></tr></thead><tbody>${input.journalEntries.map((entry) => `<tr><td class="mono">${esc(entry.action)}</td><td class="note">${esc(entry.createdAt)}</td><td class="mono note" style="word-break:break-all">${esc(entry.detailJson)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+     <p class="note">Investigation id <span class="mono">${esc(inv.id)}</span> &middot; exception <span class="mono">${esc(inv.exceptionId)}</span></p>`,
+  );
+}

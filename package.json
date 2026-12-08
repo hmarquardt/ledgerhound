@@ -17,6 +17,11 @@
     "devnet:verify": "node tools/devnet-sim/verify.ts",
     "phase0:evidence": "node tools/phase0/build-evidence.ts",
     "phase0:pricing": "node tools/phase0/capture-pricing.ts",
+    "phase2:investigate": "node tools/phase2/run-investigations.ts",
+    "phase2:check": "node tools/phase2/run-investigations.ts --check",
+    "phase2:simulate": "node tools/phase2/simulate-lifecycle.ts",
+    "phase2:seed-ui": "node tools/phase2/seed-ui-demo.ts",
+    "phase2:screenshots": "node tools/phase2/screenshots.ts",
     "wallets:init": "node tools/devnet-sim/wallets.ts init",
     "wallets:show": "node tools/devnet-sim/wallets.ts show"
   },

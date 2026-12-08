@@ -68,6 +68,7 @@ export function layout(options: LayoutOptions): string {
     ["/invoices", "Invoices"],
     ["/payments", "Payments"],
     ["/exceptions", "Exceptions"],
+    ["/investigations", "Investigations"],
     ["/journal", "Journal"],
     ["/agent", "Agent"],
   ] as const;

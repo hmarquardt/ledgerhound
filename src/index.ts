@@ -10,6 +10,7 @@
  */
 
 import { handleRequest } from "./api/router.ts";
+import { runSweep } from "./agent/investigation/service.ts";
 import { runPipeline } from "./pipeline/run.ts";
 import { buildServices } from "./worker/services.ts";
 import type { Env } from "./worker/settings.ts";
@@ -45,26 +46,40 @@ export default {
   },
 
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    if ((env.INGEST_ENABLED ?? "1") !== "1") return;
     const services = buildServices(env);
     ctx.waitUntil(
       (async () => {
-        const merchant = await services.merchantPromise;
-        await runPipeline(
-          {
-            db: services.db,
-            rpc: services.rpc,
-            rpcEndpoint: services.settings.rpcEndpoint,
-            coingecko: services.coingecko,
-            merchant,
-            policy: services.settings.policy,
-            limits: {
-              maxRpcCalls: services.settings.maxRpcCallsPerRun,
-              maxPriceCalls: services.settings.maxPriceCallsPerRun,
+        if ((env.INGEST_ENABLED ?? "1") === "1") {
+          const merchant = await services.merchantPromise;
+          await runPipeline(
+            {
+              db: services.db,
+              rpc: services.rpc,
+              rpcEndpoint: services.settings.rpcEndpoint,
+              coingecko: services.coingecko,
+              merchant,
+              policy: services.settings.policy,
+              limits: {
+                maxRpcCalls: services.settings.maxRpcCallsPerRun,
+                maxPriceCalls: services.settings.maxPriceCallsPerRun,
+              },
             },
-          },
-          "cron",
-        );
+            "cron",
+          );
+        }
+
+        // The autonomous pass. It needs no prompt and no operator: new or materially
+        // changed exceptions are queued after the pipeline has settled, and at most
+        // MAX_INVESTIGATIONS_PER_RUN of them are investigated. Without a model
+        // credential it does nothing at all, rather than queueing work it cannot do.
+        if (services.settings.investigationsEnabled && services.provider.configured) {
+          try {
+            await runSweep(services);
+          } catch (error) {
+            // A failed investigation must never take the ingestion loop with it.
+            console.error("investigation sweep failed:", error instanceof Error ? error.message : String(error));
+          }
+        }
       })(),
     );
   },

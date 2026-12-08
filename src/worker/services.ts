@@ -3,6 +3,8 @@
 import { CoinGeckoClient } from "../core/coingecko.ts";
 import { createRpcClient } from "../core/solana.ts";
 import type { RpcClient } from "../core/solana.ts";
+import { OpenRouterProvider } from "../agent/model/openrouter.ts";
+import type { ModelProvider } from "../agent/model/types.ts";
 import type { D1Like } from "../db/d1.ts";
 import type { MerchantRow } from "../db/rows.ts";
 import { getMerchant } from "../db/queries.ts";
@@ -16,6 +18,8 @@ export interface Services {
   readonly db: D1Like;
   readonly rpc: RpcClient;
   readonly coingecko: CoinGeckoClient | null;
+  /** Model provider for the investigator; `configured` is false without a key. */
+  readonly provider: ModelProvider;
   readonly merchantPromise: Promise<MerchantRow>;
   nowIso(): string;
   nowSeconds(): number;
@@ -47,12 +51,18 @@ export function buildServices(env: Env, now: () => Date = () => new Date()): Ser
   const coingecko = settings.coingeckoKey
     ? new CoinGeckoClient({ apiKey: settings.coingeckoKey, host: settings.coingeckoHost })
     : null;
+  const provider = new OpenRouterProvider({
+    apiKey: settings.openRouterKey,
+    model: settings.openRouterModel,
+    baseUrl: settings.openRouterBaseUrl,
+  });
   return {
     env,
     settings,
     db: env.DB,
     rpc: createRpcClient({ endpoint: settings.rpcEndpoint }),
     coingecko,
+    provider,
     merchantPromise: ensureMerchant(env, settings),
     nowIso: () => now().toISOString(),
     nowSeconds: () => Math.floor(now().getTime() / 1000),

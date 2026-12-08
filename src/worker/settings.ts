@@ -31,6 +31,18 @@ export interface Env {
   readonly MAX_PRICE_CALLS_PER_RUN?: string;
   readonly PUBLIC_BASE_URL?: string;
   readonly INGEST_DEBUG_OVERRIDES?: string;
+  // --- Phase 2: autonomous investigation -----------------------------------
+  readonly OPENROUTER_API_KEY?: string;
+  readonly OPENROUTER_MODEL?: string;
+  /** OpenAI-compatible base URL; defaults to OpenRouter itself. */
+  readonly OPENROUTER_BASE_URL?: string;
+  readonly INVESTIGATIONS_ENABLED?: string;
+  readonly MAX_INVESTIGATIONS_PER_RUN?: string;
+  readonly MAX_TURNS_PER_INVESTIGATION?: string;
+  readonly MAX_TOOL_CALLS_PER_INVESTIGATION?: string;
+  readonly MAX_COST_MICROS_PER_INVESTIGATION?: string;
+  readonly PHASE2_INFERENCE_CAP_MICROS?: string;
+  readonly MAX_PRICE_CALLS_PER_INVESTIGATION?: string;
 }
 
 export interface Settings {
@@ -49,6 +61,22 @@ export interface Settings {
   readonly publicBaseUrl: string | null;
   /** When enabled, the ingest endpoint accepts per-request budget overrides for testing. */
   readonly ingestDebugOverrides: boolean;
+  // --- Phase 2 ------------------------------------------------------------
+  readonly openRouterKey: string | null;
+  readonly openRouterModel: string;
+  readonly openRouterBaseUrl: string;
+  readonly investigationsEnabled: boolean;
+  readonly maxInvestigationsPerRun: number;
+  readonly investigationLimits: {
+    readonly maxTurns: number;
+    readonly maxToolCalls: number;
+    readonly maxCostMicros: number;
+    readonly maxPriceCalls: number;
+    readonly aggregateCostCapMicros: number;
+    readonly maxElapsedMs: number;
+    readonly maxAttempts: number;
+    readonly leaseSeconds: number;
+  };
 }
 
 export class ConfigError extends Error {}
@@ -122,5 +150,23 @@ export function loadSettings(env: Env): Settings {
     maxPriceCallsPerRun: intOr(env, "MAX_PRICE_CALLS_PER_RUN", 6),
     publicBaseUrl: env.PUBLIC_BASE_URL ?? null,
     ingestDebugOverrides: (env.INGEST_DEBUG_OVERRIDES ?? "0") === "1",
+    openRouterKey:
+      env.OPENROUTER_API_KEY && env.OPENROUTER_API_KEY.trim().length > 0 ? env.OPENROUTER_API_KEY.trim() : null,
+    // A cheap, fast model with reliable tool calling. Configurable on purpose: the
+    // model is a deployment decision, not a hard-coded dependency.
+    openRouterModel: env.OPENROUTER_MODEL?.trim() || "google/gemini-2.0-flash-001",
+    openRouterBaseUrl: env.OPENROUTER_BASE_URL?.trim() || "https://openrouter.ai/api/v1",
+    investigationsEnabled: (env.INVESTIGATIONS_ENABLED ?? "1") === "1",
+    maxInvestigationsPerRun: intOr(env, "MAX_INVESTIGATIONS_PER_RUN", 2),
+    investigationLimits: {
+      maxTurns: intOr(env, "MAX_TURNS_PER_INVESTIGATION", 3),
+      maxToolCalls: intOr(env, "MAX_TOOL_CALLS_PER_INVESTIGATION", 8),
+      maxCostMicros: intOr(env, "MAX_COST_MICROS_PER_INVESTIGATION", 50_000),
+      maxPriceCalls: intOr(env, "MAX_PRICE_CALLS_PER_INVESTIGATION", 3),
+      aggregateCostCapMicros: intOr(env, "PHASE2_INFERENCE_CAP_MICROS", 5_000_000),
+      maxElapsedMs: 45_000,
+      maxAttempts: 3,
+      leaseSeconds: 180,
+    },
   };
 }
