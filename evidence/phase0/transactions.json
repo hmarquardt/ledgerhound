@@ -1,7 +1,7 @@
 {
   "network": "devnet",
   "rpcEndpoint": "https://api.devnet.solana.com",
-  "verifiedAt": "2026-12-08T20:01:04.020Z",
+  "verifiedAt": "2026-12-08T20:06:16.149Z",
   "disclaimer": "Devnet only, no monetary value. Amounts are integer base units; native SOL amounts are lamports.",
   "transactions": [
     {

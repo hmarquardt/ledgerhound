@@ -3,7 +3,7 @@
     "engine": "ledgerhound/src/core/reconcile.ts",
     "policyId": "ledgerhound-devnet-phase0-v1",
     "network": "devnet",
-    "generatedAt": "2026-12-08T20:06:02.286Z",
+    "generatedAt": "2026-12-08T20:06:18.680Z",
     "disclaimer": "Devnet only. Values are simulated reference valuations of valueless Devnet assets, produced with integer arithmetic.",
     "inputs": {
       "transactions": "evidence/phase0/transactions.json",
