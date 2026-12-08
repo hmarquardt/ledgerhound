@@ -28,9 +28,11 @@
                         Vanilla JS/HTML/CSS frontend
 ```
 
-**Implemented in Phase 0 (this repository):** valuation, reconciliation and evidence
-layers, plus the local Devnet harness that produces genuine chain data.
-**Designed but not implemented:** the Worker, D1 schema, agent loop and interface.
+**Implemented now:** the Worker, the D1 schema and migrations, the staged pipeline
+(discovery → verification → valuation → reconciliation), the read-only agent tool surface
+with audit trail, the server-rendered interface, CSV exports, and the local Devnet harness.
+**Still designed only:** the agent's autonomous loop (Phase 2) and the polished design
+system (Phase 3).
 
 ## Layers, and why they are separate
 
@@ -42,7 +44,11 @@ layers, plus the local Devnet harness that produces genuine chain data.
 | Pricing | `src/core/pricing.ts` | any | no evidence ⇒ no value |
 | Reconciliation | `src/core/reconcile.ts` | any | pure function; deterministic; idempotent |
 | Market data client | `src/core/coingecko.ts` | any (`fetch`) | every call metered and attributed |
-| Devnet harness | `tools/*` | Node only | signs transactions; never imported by the app |
+| Devnet harness | `tools/devnet-sim/` | Node only | signs transactions; never imported by the app |
+| Persistence | `src/db/` | D1 or SQLite | every write atomic + idempotent |
+| Pipeline | `src/pipeline/` | Worker | staged; each stage commits before the next |
+| Agent boundary | `src/agent/` | Worker | read-only tools, schema-validated, audited |
+| HTTP surface | `src/api/` | Worker | public payment page + admin workspace |
 
 `src/core/*` imports nothing outside itself and uses only standard JavaScript,
 `fetch`, `JSON` and `BigInt`. That is what lets the same code be executed by the
@@ -71,6 +77,14 @@ Invoices (implemented in the engine, persisted from Phase 1):
 draft ──► open ──► partially_paid ──► paid
   │         │              │
   └─────────┴──────────────┴──────► void
+```
+
+Persisted payment states (Phase 1):
+
+```
+observed ──► valued ──► reconciled     (allocation written)
+   │            │
+   └──► blocked ┘──► excepted           (queue entry; re-valued if retryable)
 ```
 
 Payments, derived from chain facts and never edited in place:

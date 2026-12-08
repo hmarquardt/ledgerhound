@@ -237,3 +237,112 @@ imported across repositories.
 
 **Consequences.** Phase 1 must persist the key as a unique index before any
 allocation, and the allocation write must share that transaction.
+
+---
+
+## D-013 — One atomic batch per accounting effect, not per stage
+
+**Date:** 2026-12-09 · **Status:** accepted, implemented
+
+**Decision.** Each reconciliation effect is written as a single `batch()`: allocation
+insert, invoice recomputation, exception upsert, payment state, journal entry. Nothing
+spans two batches, because D1 gives atomicity only within one batch and may commit a
+write whose response the client never saw.
+
+**Why.** A crash between "allocate" and "mark invoice paid" would leave an invoice that
+silently under-reports what it has received. One batch removes that window entirely.
+
+**Consequences.** Allocation credit is computed inside the inserting SQL statement
+(`MIN(value, outstanding)`), because a separate read-then-write could race. The invoice's
+`paid_cents` is recomputed from the journal rather than incremented, so retries converge.
+
+---
+
+## D-014 — Cursors advance last, and only over quiescent pages
+
+**Date:** 2026-12-09 · **Status:** accepted, implemented
+
+**Decision.** Discovery reads a page of signatures and records them. Cursor advancement
+happens at the **end** of the run, and only for addresses whose transactions are all in a
+terminal state.
+
+**Why.** Two failure modes are unacceptable: skipping a payment because a cursor moved
+past it, and delaying recovery by a whole run because the cursor moved too cautiously.
+Advancing at the end satisfies both — the page is re-read next run if anything is
+unresolved (cheap, idempotent), and a page that clears during the run still advances in
+that same run. Proven by the delayed-availability pipeline test.
+
+**Consequences.** The pipeline returns per-page cursor candidates from discovery and
+applies them after reconciliation.
+
+---
+
+## D-015 — Blocked payments enter the queue instead of disappearing
+
+**Date:** 2026-12-09 · **Status:** accepted, implemented
+
+**Decision.** A payment that cannot be valued still reaches reconciliation, which raises
+an exception. Only *retryable* reasons (`price_unavailable`, `price_stale`,
+`unconfirmed`) are re-valued; terminal reasons (`unsupported_mint`, `missing_block_time`)
+stop consuming budget until a human changes policy.
+
+**Why.** The first live run exposed the gap: an unsupported mint was blocked at valuation
+and never appeared anywhere, so a merchant would never learn that someone had sent them a
+worthless token. Silence is the worst possible behaviour for an exception.
+
+**Consequences.** Payment states are `observed → valued | blocked → reconciled | excepted`,
+and an `excepted` payment is re-reconciled (and its exception resolved) if evidence later
+arrives.
+
+---
+
+## D-016 — The agent boundary is a type system, not a prompt
+
+**Date:** 2026-12-09 · **Status:** accepted, implemented
+
+**Decision.** The agent gets 11 typed, read-only tools behind one dispatcher that
+validates arguments against a schema subset, enforces a credit budget, logs every call
+(including refused ones) and can only return data or a **proposal**. There is no tool that
+writes accounting state, and none that touches keys or signing.
+
+**Why.** The accounting engine must work with no model available (a requirement), and a
+model must never be the authoritative calculator. Making the boundary structural means a
+misbehaving model can produce bad *proposals*, not bad *books*.
+
+**Consequences.** `tests/agent-tools.test.ts` asserts that invoking every tool leaves row
+counts unchanged, that unknown tools and extra properties are refused, and that proposals
+are auditable and marked `requiresHumanApproval: true`.
+
+---
+
+## D-017 — Local development proxies the RPC, and says so
+
+**Date:** 2026-12-09 · **Status:** accepted, implemented
+
+**Decision.** Because the public Devnet endpoint blocks Cloudflare Worker egress, local
+development runs `tools/devnet-sim/rpc-proxy.ts` — a verbatim forwarder — and sets
+`SOLANA_RPC_URL=http://127.0.0.1:8899`.
+
+**Why.** The alternative was to fake chain data in development, which would make the
+local demo worthless as evidence. The proxy forwards real requests to real Devnet; it
+adds no caching, rewriting or fabrication. Production uses a dedicated endpoint.
+
+**Consequences.** `.dev.vars` carries the proxy URL locally (git-ignored), `wrangler.jsonc`
+carries the public endpoint for production, and O-5 records the requirement.
+
+---
+
+## D-018 — The interface is server-rendered until the workflow is proven
+
+**Date:** 2026-12-09 · **Status:** accepted, temporary
+
+**Decision.** Phase 1 renders HTML in the Worker with an inline stylesheet and one shared
+layout. No client framework, no build step, no static asset pipeline.
+
+**Why.** The goal was to exercise the workflow, and a server-rendered page cannot drift
+from the API it renders. It also keeps the bundle at 52.9 KiB gzipped and removes a whole
+class of client-state bugs before the demo deadline.
+
+**Consequences.** Phase 3 replaces this with the polished static frontend; the routes and
+data shapes stay, so the swap is presentation-only. Screenshots in
+`evidence/phase1/screenshots/` record what Phase 1 actually looked like.

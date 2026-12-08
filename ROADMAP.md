@@ -23,28 +23,30 @@ Status legend: **done** · **next** · planned.
       (see SOURCE_REGISTRY § 5.2); the identical code path is proven with a
       self-issued 6-decimal test token
 
-## Phase 1 — Accounts-receivable engine (09 Dec)
+## Phase 1 — Accounts-receivable engine (09 Dec) — **done**
 
-Goal: the same engine, durable, behind a Worker.
+Goal achieved: the same engine, durable, behind a Worker. Report:
+[docs/PHASE_1_REPORT.md](docs/PHASE_1_REPORT.md).
 
-- [ ] D1 schema and migrations (see ARCHITECTURE data model); `ingest_key` UNIQUE
-- [ ] Merchant configuration: wallet address, accepted mints, policy version
-- [ ] Customer records
-- [ ] USD invoices with deterministic Solana Pay references
-- [ ] Payment request page + QR code (client-side render, no library at runtime)
-- [ ] Discovery loop over merchant wallet + per-reference lookups, durable cursors
-- [ ] Durable ingestion: append-only evidence row + payment row in one transaction
-- [ ] Historical valuation persisted with its price evidence
-- [ ] Reconciliation against the pure engine; allocations and exceptions persisted
-- [ ] Partial payments, overpayments, unidentified payments, unsupported tokens
+- [x] D1 schema and migrations (see ARCHITECTURE data model); `ingest_key` UNIQUE
+- [x] Merchant configuration: wallet address, accepted mints, policy version
+- [x] Customer records
+- [x] USD invoices with deterministic Solana Pay references
+- [x] Payment request page + QR code (client-side render, no library at runtime)
+- [x] Discovery loop over merchant wallet + per-reference lookups, durable cursors
+- [x] Durable ingestion: append-only evidence row + payment row in one transaction
+- [x] Historical valuation persisted with its price evidence
+- [x] Reconciliation against the pure engine; allocations and exceptions persisted
+- [x] Partial payments, overpayments, unidentified payments, unsupported tokens
 - [ ] Explicit per-merchant `settlementToleranceCents` (default 0) so a one-cent
       price-movement shortfall can be settled within a declared, auditable tolerance
       (see `docs/DECISIONS.md` D-012)
-- [ ] CSV export with one row per decision and its evidence identifiers
-- [ ] Tests: D1 integration via Miniflare plus the existing pure-engine suite
+- [x] CSV export with one row per decision and its evidence identifiers
+- [x] Tests: D1 integration via Miniflare plus the existing pure-engine suite
 
-Exit criteria: an invoice created in the Worker is settled by a Devnet payment with
-durable, re-runnable evidence, and a forced crash mid-ingestion cannot double-apply.
+Exit criteria met: an invoice created in the Worker was settled by genuine Devnet payments
+with durable, re-runnable evidence, and a forced mid-pipeline interruption recovered with
+no double application (report §7).
 
 ## Phase 2 — Autonomous agent (10 Dec, go/no-go)
 

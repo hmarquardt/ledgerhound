@@ -14,8 +14,9 @@ An **Elastic Banana** product. Built for the **Long Tail: a CoinGecko API
 Hackathon on Solana**, AI Agents track.
 
 - License: MIT
-- Status: **Phase 0 complete** (feasibility + deterministic foundation).
-  Phases 1–5 are specified in [ROADMAP.md](ROADMAP.md) and not yet built.
+- Status: **Phases 0 and 1 complete** — a durable Worker + D1 engine with a live Devnet
+  workflow, and a read-only agent boundary ready for the Phase 2 autonomous loop.
+  Not yet built: the agent loop itself and the polished interface.
 
 ---
 
@@ -48,17 +49,21 @@ tested, and it produced genuine Devnet evidence.
 
 | Piece | Where | State |
 |---|---|---|
-| Integer/fixed-point money engine (no floats in accounting) | `src/core/money.ts` | Done, tested |
-| Deterministic reconciliation engine + reason codes | `src/core/reconcile.ts` | Done, tested |
-| Valuation with price-evidence freshness rules | `src/core/pricing.ts` | Done, tested |
-| CoinGecko client with per-call credit ledger | `src/core/coingecko.ts` | Done |
-| Solana evidence layer (fetch-only JSON-RPC, `jsonParsed`) | `src/core/solana.ts` | Done, tested on recorded chain data |
-| Merchant policy as data, with safety assertions | `src/core/policy.ts` | Done, tested |
-| Devnet harness (wallets, funding, assets, payments) | `tools/devnet-sim/` | Done, executed |
-| Reconciliation proof builder | `tools/phase0/build-evidence.ts` | Done, executed |
-| Worker API, D1 persistence, UI, agent | — | **Not built (Phases 1–3)** |
+| Integer/fixed-point money engine (no floats in accounting) | `src/core/money.ts` | done, tested |
+| Deterministic reconciliation engine + reason codes | `src/core/reconcile.ts` | done, tested |
+| Valuation with price-evidence freshness and tolerance | `src/core/pricing.ts` | done, tested |
+| CoinGecko client with per-call credit ledger | `src/core/coingecko.ts` | done |
+| Solana evidence layer (fetch-only JSON-RPC, `jsonParsed`) | `src/core/solana.ts` | done, tested on real payloads |
+| D1 schema, repositories, atomic idempotent writes | `src/db/` | done, tested on real SQLite |
+| Discovery → verify → value → reconcile pipeline | `src/pipeline/` | done, tested |
+| Cloudflare Worker + server-rendered interface + QR | `src/api/`, `src/index.ts` | done |
+| Read-only agent tool surface + audit trail | `src/agent/` | done, tested |
+| CSV exports | `/export/*.csv` | done |
+| Autonomous agent loop (Phase 2) | — | **not built** |
+| Polished design system (Phase 3) | — | **not built** |
 
-Evidence and findings: [docs/PHASE_0_REPORT.md](docs/PHASE_0_REPORT.md).
+Evidence and findings: [docs/PHASE_1_REPORT.md](docs/PHASE_1_REPORT.md) (current) and
+[docs/PHASE_0_REPORT.md](docs/PHASE_0_REPORT.md) (foundation).
 Sources verified and their limits: [docs/SOURCE_REGISTRY.md](docs/SOURCE_REGISTRY.md).
 
 ## Phase 0 results at a glance
@@ -77,13 +82,34 @@ moved about 0.2% in that window, so the engine reports a **one-cent shortfall**
 rather than rounding it away. That is the intended behaviour — a tolerance policy,
 if wanted, belongs in merchant configuration, not hidden in arithmetic.
 
+## Screenshots
+
+Real captures of the Phase 1 interface in `evidence/phase1/screenshots/`:
+[overview](evidence/phase1/screenshots/03-overview.jpg) ·
+[payments](evidence/phase1/screenshots/05-payments.jpg) ·
+[exceptions](evidence/phase1/screenshots/06-exceptions.jpg) ·
+[agent boundary](evidence/phase1/screenshots/07-agent-boundary.jpg) ·
+[public payment page](evidence/phase1/screenshots/01-public-payment-page.jpg)
+
 ## Quickstart
 
 ```bash
 npm ci
 npm run typecheck
-npm test
+npm test          # 61 tests, real SQLite, no network
 ```
+
+Run the whole application locally against Devnet:
+
+```bash
+npx wrangler d1 migrations apply DB --local
+node tools/devnet-sim/rpc-proxy.ts &        # see note below
+npx wrangler dev --local --port 8788
+```
+
+Why the proxy: `api.devnet.solana.com` blocks Cloudflare Worker egress
+(`403 Your IP or provider is blocked from this endpoint`), so locally the Worker talks to
+a verbatim forwarder on `127.0.0.1:8899`. Production uses a dedicated RPC endpoint.
 
 Devnet experiment (local keys land in `.wallets/`, which is git-ignored):
 

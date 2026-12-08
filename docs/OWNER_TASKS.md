@@ -61,9 +61,21 @@ later `ledgerhound.elasticbanana.com`. Everything else (engine, schema, pipeline
 agent boundary, UI, tests, and a full local Worker preview) is complete and verified
 without it.
 
-**Current status:** blocked on credentials; local `wrangler dev` preview is used
-instead, and deployment configuration is committed and validated with
-`wrangler deploy --dry-run`.
+**Exact failures observed on 2026-12-09:**
+
+```
+$ wrangler d1 create ledgerhound
+  Failed to automatically retrieve account IDs for the logged in user.
+
+$ wrangler deploy
+  A request to the Cloudflare API (/accounts/b1aa.../workers/scripts/ledgerhound/secrets)
+  failed. No access to the specified resource.
+```
+
+**Current status:** blocked on credentials; the local `wrangler dev` preview is used
+instead. The bundle, D1 binding and migrations are validated
+(`wrangler deploy --dry-run` → 228.68 KiB, 52.94 KiB gzip; `wrangler d1 migrations
+apply --local` → 28 statements).
 
 ---
 
@@ -87,3 +99,29 @@ listing truncates the judging rubric and does not enumerate the fields.
 `docs/HACKATHON_REQUIREMENTS.md` before 14 December.
 
 **Current status:** open; does not block engineering.
+
+---
+
+## O-5 — A dedicated Solana RPC endpoint (required for production)
+
+**Why it needs a human.** `api.devnet.solana.com` returns
+`403 Your IP or provider is blocked from this endpoint` to requests originating from
+Cloudflare Worker egress. Verified from inside the Worker; the same call from a laptop
+succeeds. Free public alternatives were probed and none work (see
+`docs/SOURCE_REGISTRY.md` § 10.2).
+
+**Minimum action.** Supply one endpoint URL with a modest rate limit, for example a
+Helius/QuickNode Devnet key or your own validator, and set it as `SOLANA_RPC_URL`:
+
+```bash
+npx wrangler secret put SOLANA_RPC_URL   # or edit the var in wrangler.jsonc
+```
+
+**Cost.** A free tier of any major provider is sufficient for the demo (~90 RPC calls
+per two hours of light use; the run budget caps it at 40 per run).
+
+**What it unblocks.** A hosted deployment that can ingest by itself. Until then the
+demo runs locally with `tools/devnet-sim/rpc-proxy.ts`, which forwards real requests to
+real Devnet and fabricates nothing.
+
+**Current status:** open; local development unblocked, hosted ingestion blocked.

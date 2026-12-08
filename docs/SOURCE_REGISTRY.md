@@ -280,3 +280,62 @@ accounting state directly.
 
 
 
+
+## 10. Phase 1 verification (2026-12-09)
+
+Newly verified while building the durable engine.
+
+### 10.1 D1 transactions and idempotency
+
+| Source | URL | Retrieved |
+|---|---|---|
+| D1 database binding API | https://developers.cloudflare.com/d1/worker-api/d1-database/ | 2026-12-09 |
+| D1 retry guidance | https://developers.cloudflare.com/d1/best-practices/retry-queries/ | 2026-12-09 |
+
+- `batch()` runs statements **in order in one SQLite transaction** and commits them
+  together; if any statement fails, none take effect. **SQL transaction-control
+  statements are rejected** — atomicity must be expressed by composing batches.
+- A write **may commit even if the client times out or the connection drops**, so every
+  write needs an idempotency key. The documented pattern is
+  `INSERT ... ON CONFLICT(key) DO NOTHING` followed by a read, in the same batch.
+- Read-only queries are retried automatically up to twice; other retries need
+  exponential backoff with jitter.
+
+Consequences implemented: `payments.ingest_key` and `allocations.payment_id` are UNIQUE;
+reconciliation is one batch; allocation capacity is computed inside the inserting SQL
+statement so a race cannot over-allocate.
+
+### 10.2 The public Devnet RPC blocks Cloudflare Worker egress
+
+| Probe (executed **inside** the Worker under workerd) | Result |
+|---|---|
+| `POST https://api.devnet.solana.com` `getHealth` | **HTTP 403** `{"error":{"code":403,"message":"Your IP or provider is blocked from this endpoint"}}` |
+| Same request from Node on this machine | HTTP 200 |
+| `https://rpc.ankr.com/solana_devnet` | HTTP 200 but `Unauthorized: … API key` |
+| `https://solana-devnet.drpc.org` | `chain is not available on free plan` |
+| `https://endpoints.omniatech.io/v1/sol/devnet/public` | HTTP 429 at the edge |
+| `https://devnet.rpc.thirdweb.com` | internal error |
+
+This is a property of the endpoint, not of LedgerHound. Consequences:
+
+- Production must use a dedicated RPC endpoint (Helius, QuickNode, Triton or an owned
+  validator) via `SOLANA_RPC_URL`. Recorded as owner task O-5.
+- Local development uses `tools/devnet-sim/rpc-proxy.ts`, a verbatim forwarding proxy on
+  `127.0.0.1:8899` so the Worker can reach Devnet from this machine. It caches, rewrites
+  and fabricates nothing.
+- The client retries 429/5xx with exponential backoff and jitter; each retry is charged
+  to the run's RPC budget.
+
+### 10.3 Workerd-specific `fetch` binding behaviour
+
+Inside workerd, storing the global `fetch` on an object and calling it as a method
+throws `Illegal invocation: function called with an invalid receiver`. Node tolerates it,
+so the bug only appears in the Worker. Both HTTP clients now bind `fetch` to
+`globalThis`. Discovered by the first live run; covered by the pipeline tests only
+indirectly, so it is documented here as an environment constraint.
+
+### 10.4 Testing approach
+
+`node:sqlite` (SQLite 3.54.1) backs the test suite through a D1-shaped adapter, so the
+real migrations and SQL run against real constraints and real transaction rollback.
+Nothing in the accounting layer is mocked.

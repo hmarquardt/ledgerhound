@@ -45,6 +45,17 @@ npm run typecheck      # tsc --noEmit, must be clean
 npm test               # node --test tests/*.test.ts, must be green
 ```
 
+Running the application locally (needs `workerd`, which ships with wrangler):
+
+```bash
+npx wrangler d1 migrations apply DB --local     # apply schema to local D1
+node tools/devnet-sim/rpc-proxy.ts &            # Devnet forwarding proxy (why: SECURITY/SOURCE_REGISTRY)
+npx wrangler dev --local --port 8788             # the Worker + local D1
+curl -X POST localhost:8788/api/ingest -H "Authorization: Bearer $ADMIN_TOKEN"
+node tools/phase1/check-invariants.ts           # accounting invariants against live D1
+node tools/phase1/screenshots.ts                # interface capture (Chrome)
+```
+
 Devnet experiment (all Devnet, no monetary value):
 
 ```bash
@@ -67,7 +78,11 @@ Secrets come from the environment. Never write a key into a file in this reposit
 | `tools/devnet-sim/` | Devnet harness | Node + Solana SDK allowed; never imported by `src/` |
 | `tools/phase0/` | scenario definition + evidence builders | must reproduce evidence deterministically |
 | `tests/` | `node:test` suites | may read committed evidence as fixtures |
-| `evidence/phase0/` | committed machine-readable evidence + raw RPC payloads | append, never hand-edit |
+| `src/db/` | schema, repositories, atomic write batches | every write idempotent |
+| `src/pipeline/` | discovery → verify → value → reconcile | stages must stay separable |
+| `src/agent/` | read-only tool surface + audit | no tool may write accounting state |
+| `src/api/` | routes, pages, QR, CSV | nothing private on public routes |
+| `evidence/phase0/`, `evidence/phase1/` | evidence + screenshots | append, never hand-edit |
 | `docs/` | research, decisions, requirements, reports | every claim must be reproducible |
 
 ## Style and conventions
@@ -92,9 +107,13 @@ Secrets come from the environment. Never write a key into a file in this reposit
 
 ## Current state (keep this honest)
 
-Phase 0 is complete on Devnet. The Worker, D1, agent and UI do not exist yet. The
-only outstanding Phase 0 gap is genuine Circle Devnet USDC, which needs one human
-faucet interaction — everything else is proven with a self-issued 6-decimal Devnet
-test token that is never described as USDC.
+Phase 0 and Phase 1 are complete on Devnet: durable Worker + D1 engine, staged pipeline,
+agent integration boundary, minimal interface, 61 tests. **Not built yet:** the agent's
+autonomous loop (Phase 2) and the polished interface (Phase 3). Nothing is deployed —
+Cloudflare credentials and a dedicated RPC endpoint are owner tasks (O-2, O-5).
 
-See `ROADMAP.md` for what comes next and `docs/PHASE_0_REPORT.md` for the evidence.
+Two assets are involved and must never be confused: a self-issued 6-decimal Devnet test
+token (no value, not USDC) and, once funded, genuine Circle Devnet USDC. Labelling rules
+are in `docs/PHASE_1_REPORT.md` §4.
+
+See `docs/PHASE_1_REPORT.md` for the evidence and `ROADMAP.md` for what comes next.
