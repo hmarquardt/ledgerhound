@@ -20,9 +20,10 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-          # Node 22.6+ runs TypeScript directly via type stripping, which is how
-          # the test suite and local tooling execute.
-          node-version: "22.14.0"
+          # Node 24 runs TypeScript directly via type stripping (unflagged since
+          # 22.18), which is how the test suite and local tooling execute. Older
+          # 22.x point releases require --experimental-strip-types, so pin to LTS 24.
+          node-version: "24"
           cache: "npm"
 
       - name: Install dependencies
