@@ -68,8 +68,14 @@ Four genuine Devnet transactions, each independently re-verified from chain data
 | Scenario | Outcome | Value |
 |---|---|---|
 Re-ingesting the same four transfers changes nothing (`duplicate_ignored`), and
-the proof conserves value exactly: `125575` cents allocated + `30000` cents
-recorded as unidentified excess = `155575` cents valued.
+the proof conserves value exactly: `125574` cents allocated + `30000` cents
+recorded as unidentified excess = `155574` cents valued.
+
+The SOL result is worth reading closely: the payment was sized at send time from a
+live sample, then re-valued at block time from the nearest historical sample. SOL
+moved about 0.2% in that window, so the engine reports a **one-cent shortfall**
+rather than rounding it away. That is the intended behaviour — a tolerance policy,
+if wanted, belongs in merchant configuration, not hidden in arithmetic.
 
 ## Quickstart
 
@@ -142,9 +148,15 @@ BananaGate or any other Elastic Banana application. See
 
 | Referenced 6-decimal token payment | `applied_paid` — exact match to INV-2026-1001 | $1250.75 |
 | Unreferenced token payment | `unidentified_payment` — two candidate invoices reported, nothing applied, human approval required | $300.00 |
-| Native SOL payment needing historical valuation | `applied_paid` — valued from CoinGecko evidence at block time (251s skew) | $5.00 |
+| Native SOL payment needing historical valuation | `applied_partial` — valued from CoinGecko evidence at block time (49s skew); price moved 0.2% between sizing and block time, leaving 1 cent outstanding | $4.99 |
 | Unsupported 9-decimal mint with an injection-style memo | `rejected_unsupported_mint` — memo treated as inert data | rejected |
 
 Re-ingesting the same four transfers changes nothing (`duplicate_ignored`), and
-the proof conserves value exactly: `125575` cents allocated + `30000` cents
-recorded as unidentified excess = `155575` cents valued.
+the proof conserves value exactly: `125574` cents allocated + `30000` cents
+recorded as unidentified excess = `155574` cents valued.
+
+The SOL result is worth reading closely: the payment was sized at send time from a
+live sample, then re-valued at block time from the nearest historical sample. SOL
+moved about 0.2% in that window, so the engine reports a **one-cent shortfall**
+rather than rounding it away. That is the intended behaviour — a tolerance policy,
+if wanted, belongs in merchant configuration, not hidden in arithmetic.

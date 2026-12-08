@@ -37,6 +37,9 @@ Goal: the same engine, durable, behind a Worker.
 - [ ] Historical valuation persisted with its price evidence
 - [ ] Reconciliation against the pure engine; allocations and exceptions persisted
 - [ ] Partial payments, overpayments, unidentified payments, unsupported tokens
+- [ ] Explicit per-merchant `settlementToleranceCents` (default 0) so a one-cent
+      price-movement shortfall can be settled within a declared, auditable tolerance
+      (see `docs/DECISIONS.md` D-012)
 - [ ] CSV export with one row per decision and its evidence identifiers
 - [ ] Tests: D1 integration via Miniflare plus the existing pure-engine suite
 

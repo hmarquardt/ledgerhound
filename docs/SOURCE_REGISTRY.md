@@ -171,8 +171,8 @@ Verified by documentation **and** live calls:
   Mismatch is error `10010`/`10011`. Live `/ping` returned HTTP 200 on both hosts.
 - `GET /coins/{id}/market_chart/range` returns `{prices, market_caps,
   total_volumes}` where each price entry is `[unix_ms, price]`. A live call for
-  `solana` returned **3 samples at 300-second granularity** for a 30-minute window,
-  i.e. the documented 5-minutely behaviour near "now".
+  `solana` returned **3–4 samples at 300-second granularity** for a 30-minute window,
+  i.e. the documented 5-minutely behaviour near "now" (the committed evidence holds 4).
 - Documented auto-granularity: 1 day from *current time* → 5-minutely; 1 day from
   any other time → hourly; 2–90 days → hourly; above 90 days → daily. `interval` can
   only be overridden to coarser settings; the 5-minute ("any 100 days") and 1-minute
@@ -198,14 +198,18 @@ Decisions and conservative accounting:
 - LedgerHound budgets **1 credit per REST call** (the documented REST model) and
   records every call in its own ledger (`CoinGeckoClient.usage`), so its consumption
   is separable from other Elastic Banana workloads on the same account.
-- Phase 0 made **4 CoinGecko HTTP requests**: two `/key` meter reads, one
-  `/coins/solana/market_chart/range`, and one deliberate failure probe against a
-  non-existent coin id.
-- **Observed meter lag, recorded honestly**: the vendor meter reported
-  `3328 → 3329` across those four requests, so individual samples are treated as
-  eventually consistent rather than exact. This matches the earlier Elastic Banana
-  finding that meter reads can lag, and is why LedgerHound publishes its own request
-  ledger next to the vendor meter.
+- Phase 0 made **11 CoinGecko HTTP requests in total**, enumerated: 3 successful
+  `/coins/solana/market_chart/range` calls (one to size the SOL payment, two for
+  evidence capture), 2 deliberate failure probes against a non-existent coin id, 5
+  `/key` meter reads and 1 `/ping`.
+- **Observed meter behaviour, recorded honestly**: the account meter moved
+  `3324 → 3336` (+12) across the session, while a single capture run reported
+  `3336 → 3336` (no change) even though it had just made four calls. Individual
+  samples are therefore treated as eventually consistent, not exact. Because the
+  entitlement is **shared with Dead Reckoning**, a delta cannot be attributed to
+  LedgerHound alone — which is exactly why LedgerHound publishes its own per-request
+  ledger (`credits.requested` in `evidence/phase0/pricing.json`) next to the vendor
+  meter.
 - No endpoint was assumed: the onchain OHLCV endpoint was fetched and read but is
   **not used** in Phase 0, because pricing a Devnet test token would imply market
   data that does not exist.

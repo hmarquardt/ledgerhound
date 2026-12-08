@@ -189,7 +189,37 @@ through an append-only evidence table for every ingested transfer.
 
 ---
 
+## D-012 — Price-sample selection, and why a one-cent shortfall is surfaced
+
+**Date:** 2026-12-08 · **Status:** accepted, implemented
+
+**Decision.** For a market-valued asset, LedgerHound uses the price sample **nearest
+to the payment's block time** within `priceMaxSkewSeconds` (ties break toward the
+earlier sample). It does not interpolate, average, or fall back to the price at the
+moment someone looked. The result of that choice is taken literally, including when
+it produces a shortfall of a single cent.
+
+**Evidence.** The Devnet SOL payment was sized at send time at $60.146021 (19:55
+sample) but re-valued at block time against the 20:00 sample ($60.019018) — the
+nearest sample, 49 s away. SOL moved about 0.2% in between, so the engine values the
+transfer at $4.989442 → 499 cents against a 500-cent invoice and reports
+`applied_partial` with 1 cent outstanding.
+
+**Why this is the right behaviour.** A receivable system that silently rounds a
+difference away cannot be audited, and one that picks whichever sample produces a
+match is inventing the answer. The shortfall is real, small, explainable and fully
+evidenced.
+
+**Consequences for Phase 1.** Introduce an explicit, per-merchant
+`settlementToleranceCents` (default 0) that can mark such a payment "settled within
+tolerance" while still recording the residual as a disclosed adjustment. The tolerance
+must be a policy field, visible in the UI, and recorded on every decision that uses
+it — never an implicit fudge factor.
+
+---
+
 ## D-011 — Isolation from Dead Reckoning and other Elastic Banana applications
+
 
 **Date:** 2026-12-08 · **Status:** accepted
 

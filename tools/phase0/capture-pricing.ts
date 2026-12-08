@@ -79,6 +79,10 @@ async function main(): Promise<void> {
     purpose: "Historical SOL/USD price evidence for the Phase 0 Devnet SOL payment",
     networkOfPayment: "devnet",
     createdAt: new Date().toISOString(),
+    // The evidence capture instant is recorded here so the reconciliation proof
+    // can use it as its clock. That makes the proof reproducible: a rebuild cites
+    // when the evidence was captured, not when the rebuild happened to run.
+    retrievedAtUnix: chart.series.retrievedAtUnix,
     disclaimer:
       "Devnet SOL is not real SOL. A market price applied to a Devnet transfer is a simulated reference valuation, not an execution price.",
     payment: {

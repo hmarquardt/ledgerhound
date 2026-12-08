@@ -40,6 +40,7 @@ interface VerifiedLedger {
 }
 
 interface PricingEvidence {
+  readonly retrievedAtUnix?: number;
   readonly observed: {
     readonly granularitySeconds: number;
     readonly samples: readonly { readonly asOfUnix: number; readonly priceUsdMicros: string }[];
@@ -73,7 +74,7 @@ export function factsFromRawEvidence(ledger: VerifiedLedger): LoadedFacts {
   return { facts, scenarioBySignature };
 }
 
-function priceSeriesFrom(pricing: PricingEvidence): PriceSeries {
+function priceSeriesFrom(pricing: PricingEvidence, retrievedAtUnix: number): PriceSeries {
   return {
     source: "coingecko",
     sourceRef: "coingecko:pro-api.coingecko.com:/coins/solana/market_chart/range",
@@ -82,7 +83,7 @@ function priceSeriesFrom(pricing: PricingEvidence): PriceSeries {
       asOfUnix: sample.asOfUnix,
       priceUsdMicros: BigInt(sample.priceUsdMicros),
     })),
-    retrievedAtUnix: Math.floor(Date.now() / 1000),
+    retrievedAtUnix,
     granularitySeconds: pricing.observed.granularitySeconds,
   };
 }
@@ -147,8 +148,10 @@ async function main(): Promise<void> {
   const ledger = readJson<VerifiedLedger>(ledgerPath);
   const pricing = readJson<PricingEvidence>(pricingPath);
   const { facts, scenarioBySignature } = factsFromRawEvidence(ledger);
-  const series = priceSeriesFrom(pricing);
-  const nowUnix = Math.floor(Date.now() / 1000);
+  // The run clock is the evidence capture instant, not wall-clock now. Without
+  // this the proof would embed a different timestamp on every rebuild.
+  const nowUnix = pricing.retrievedAtUnix ?? Math.floor(Date.now() / 1000);
+  const series = priceSeriesFrom(pricing, nowUnix);
   const createdAt = new Date().toISOString();
 
   const valuations = new Map<string, Valuation>();

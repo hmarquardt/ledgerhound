@@ -3,7 +3,7 @@
     "engine": "ledgerhound/src/core/reconcile.ts",
     "policyId": "ledgerhound-devnet-phase0-v1",
     "network": "devnet",
-    "generatedAt": "2026-12-08T20:01:04.283Z",
+    "generatedAt": "2026-12-08T20:06:02.286Z",
     "disclaimer": "Devnet only. Values are simulated reference valuations of valueless Devnet assets, produced with integer arithmetic.",
     "inputs": {
       "transactions": "evidence/phase0/transactions.json",
@@ -117,7 +117,7 @@
         "sourceRef": "policy:ledgerhound-devnet-phase0-v1#issuer-peg:test-USDC",
         "priceUsdMicros": "1000000",
         "asOfUnix": 1796759936,
-        "retrievedAtUnix": 1796760064,
+        "retrievedAtUnix": 1796760329,
         "skewSeconds": 0,
         "note": "test-USDC is valued at a declared 1.000000 USD issuer peg; no market data was queried"
       },
@@ -133,7 +133,7 @@
         "sourceRef": "policy:ledgerhound-devnet-phase0-v1#issuer-peg:test-USDC",
         "priceUsdMicros": "1000000",
         "asOfUnix": 1796759939,
-        "retrievedAtUnix": 1796760064,
+        "retrievedAtUnix": 1796760329,
         "skewSeconds": 0,
         "note": "test-USDC is valued at a declared 1.000000 USD issuer peg; no market data was queried"
       },
@@ -142,18 +142,18 @@
     {
       "status": "valued",
       "reasonCode": "price_ok",
-      "valueCents": "500",
-      "valueUsdMicros": "5000000",
+      "valueCents": "499",
+      "valueUsdMicros": "4989442",
       "price": {
         "source": "coingecko",
         "sourceRef": "coingecko:pro-api.coingecko.com:/coins/solana/market_chart/range",
-        "priceUsdMicros": "60146021",
-        "asOfUnix": 1796759700,
-        "retrievedAtUnix": 1796760064,
-        "skewSeconds": 251,
+        "priceUsdMicros": "60019018",
+        "asOfUnix": 1796760000,
+        "retrievedAtUnix": 1796760329,
+        "skewSeconds": 49,
         "note": "nearest 300s-granularity sample to the payment block time"
       },
-      "detail": "market valuation from 3 samples, 251s skew; 5000000 micro-USD (remainder 14525399 of 1e9)"
+      "detail": "market valuation from 4 samples, 49s skew; 4989442 micro-USD (remainder 125719342 of 1e9)"
     },
     {
       "status": "unpriced",
@@ -208,21 +208,20 @@
       {
         "scenario": "sol-valued",
         "signature": "5fBQ86ZKJr1FUSr2qpMCGE4szHkV7DRKfBUfb2hnoSCG1qFP5cSYLRicKkkBuEyTMapu2HqsLRHxriA6ZkwG1ESW",
-        "outcome": "applied_paid",
+        "outcome": "applied_partial",
         "reasonCodes": [
           "reference_match",
-          "exact_match",
-          "settled"
+          "partial_payment"
         ],
-        "valueCents": "500",
-        "allocatedCents": "500",
+        "valueCents": "499",
+        "allocatedCents": "499",
         "invoiceNumber": "INV-2026-1002",
         "excessCents": "0",
-        "remainingCents": "0",
+        "remainingCents": "1",
         "candidateInvoices": [],
         "humanApprovalRequired": false,
         "priceSource": "coingecko",
-        "priceAsOfIso": "2026-12-08T19:55:00.000Z"
+        "priceAsOfIso": "2026-12-08T20:00:00.000Z"
       },
       {
         "scenario": "unsupported-mint",
@@ -254,8 +253,8 @@
         "invoiceId": "inv-1002",
         "invoiceNumber": "INV-2026-1002",
         "amountDueCents": "500",
-        "paidCents": "500",
-        "status": "paid"
+        "paidCents": "499",
+        "status": "partially_paid"
       },
       {
         "invoiceId": "inv-1003",
@@ -316,7 +315,7 @@
         "reasonCodes": [
           "duplicate_ingest"
         ],
-        "valueCents": "500",
+        "valueCents": "499",
         "allocatedCents": null,
         "invoiceNumber": null,
         "excessCents": "0",
@@ -324,7 +323,7 @@
         "candidateInvoices": [],
         "humanApprovalRequired": false,
         "priceSource": "coingecko",
-        "priceAsOfIso": "2026-12-08T19:55:00.000Z"
+        "priceAsOfIso": "2026-12-08T20:00:00.000Z"
       },
       {
         "scenario": "unsupported-mint",
@@ -419,21 +418,20 @@
       {
         "scenario": "sol-valued",
         "signature": "5fBQ86ZKJr1FUSr2qpMCGE4szHkV7DRKfBUfb2hnoSCG1qFP5cSYLRicKkkBuEyTMapu2HqsLRHxriA6ZkwG1ESW",
-        "outcome": "applied_paid",
+        "outcome": "applied_partial",
         "reasonCodes": [
           "reference_match",
-          "exact_match",
-          "settled"
+          "partial_payment"
         ],
-        "valueCents": "500",
-        "allocatedCents": "500",
+        "valueCents": "499",
+        "allocatedCents": "499",
         "invoiceNumber": "INV-2026-1002",
         "excessCents": "0",
-        "remainingCents": "0",
+        "remainingCents": "1",
         "candidateInvoices": [],
         "humanApprovalRequired": false,
         "priceSource": "coingecko",
-        "priceAsOfIso": "2026-12-08T19:55:00.000Z"
+        "priceAsOfIso": "2026-12-08T20:00:00.000Z"
       },
       {
         "scenario": "sol-valued",
@@ -442,7 +440,7 @@
         "reasonCodes": [
           "duplicate_ingest"
         ],
-        "valueCents": "500",
+        "valueCents": "499",
         "allocatedCents": null,
         "invoiceNumber": null,
         "excessCents": "0",
@@ -450,7 +448,7 @@
         "candidateInvoices": [],
         "humanApprovalRequired": false,
         "priceSource": "coingecko",
-        "priceAsOfIso": "2026-12-08T19:55:00.000Z"
+        "priceAsOfIso": "2026-12-08T20:00:00.000Z"
       },
       {
         "scenario": "unsupported-mint",
@@ -482,8 +480,8 @@
         "invoiceId": "inv-1002",
         "invoiceNumber": "INV-2026-1002",
         "amountDueCents": "500",
-        "paidCents": "500",
-        "status": "paid"
+        "paidCents": "499",
+        "status": "partially_paid"
       },
       {
         "invoiceId": "inv-1003",
@@ -716,8 +714,8 @@
     ]
   },
   "conservation": {
-    "valuedCents": "155575",
-    "allocatedCents": "125575",
+    "valuedCents": "155574",
+    "allocatedCents": "125574",
     "excessCents": "30000",
     "conserved": true
   }

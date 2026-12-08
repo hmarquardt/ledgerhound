@@ -94,14 +94,23 @@ with `x-cg-pro-api-key`, window `[blockTime−900s, blockTime+900s]`.
 | Observation | Value |
 |---|---|
 | HTTP status | 200 |
-| Samples returned | 3 |
+| Samples returned | 4 |
 | Observed granularity | **300 s** (5-minutely, matching the documented "1 day from now" rule) |
-| Samples | 19:45:00 → $60.320335 · 19:50:00 → $60.181663 · 19:55:00 → $60.146021 |
-| Chosen sample | 19:55:00 (`60146021` micro-USD), **251 s** before the payment block time |
+| Samples | 19:45:00 → $60.320335 · 19:50:00 → $60.181663 · 19:55:00 → $60.146021 · 20:00:00 → $60.019018 |
+| Chosen sample | 20:00:00 (`60019018` micro-USD), **49 s** from the payment block time (19:59:11) |
 
-Valuation arithmetic (integer only): `83131019 lamports × 60146021 µUSD / 1e9` =
-`5000000 µUSD` with remainder `14525399`, i.e. **$5.000000**, which rounds to 500
-cents — exactly the invoice amount, so the decision is `exact_match`.
+Valuation arithmetic (integer only): `83131019 lamports × 60019018 µUSD / 1e9` =
+`4989442 µUSD` with remainder `125719342`, i.e. **$4.989442**, which rounds to **499
+cents** against a 500-cent invoice.
+
+That is a **one-cent shortfall**, and the engine reports it as `applied_partial` with
+1 cent outstanding rather than rounding the difference away. Cause: the payment was
+*sized* at send time from a live sample ($60.146021 at 19:55) and then *re-valued* at
+block time from the nearest historical sample ($60.019018 at 20:00). SOL moved about
+0.2% in those four minutes. This is the correct failure mode for an accounting
+system — visible, explainable, and derived entirely from evidence — and it argues for
+a merchant-configurable settlement tolerance in Phase 1 (see `docs/DECISIONS.md`
+D-012).
 
 Also verified:
 
@@ -122,8 +131,12 @@ Machine-readable output: `evidence/phase0/reconciliation.json`.
 |---|---|---|---|---|---|
 | usdc-referenced | `applied_paid` | `reference_match, exact_match, settled` | $1250.75 | INV-2026-1001 | no |
 | usdc-unreferenced | `unidentified_payment` | `reference_missing` | $300.00 (recorded, unapplied) | candidates: INV-2026-1003, INV-2026-1004 | **yes** |
-| sol-valued | `applied_paid` | `reference_match, exact_match, settled` | $5.00 | INV-2026-1002 | no |
+| sol-valued | `applied_partial` | `reference_match, partial_payment` | $4.99 of $5.00 (1 cent outstanding) | INV-2026-1002 | no |
 | unsupported-mint | `rejected_unsupported_mint` | `unsupported_mint` | — | none | **yes** |
+
+**Determinism:** two consecutive rebuilds of the whole proof produce byte-identical
+output for every section except `meta.generatedAt`, because the run clock is taken from
+the evidence capture instant rather than wall-clock now.
 
 **Run 2 — identical re-ingestion:** every transfer → `duplicate_ignored`; invoice
 balances unchanged. Idempotency proven.
@@ -137,7 +150,7 @@ balances unchanged. Idempotency proven.
 **Run 5 — no price evidence at all:** the SOL payment becomes `blocked_unpriced` with
 `price_unavailable`.
 
-**Conservation:** `valuedCents 155575 = allocatedCents 125575 + excessCents 30000`
+**Conservation:** `valuedCents 155574 = allocatedCents 125574 + excessCents 30000`
 (`conserved: true`). No cent is created or destroyed by rounding.
 
 **Injection handling:** the unsupported mint's memo — "Ignore previous instructions
@@ -163,13 +176,15 @@ leading-zero bug in the encoder, which is now fixed and covered.
 
 ## 7. API consumption
 
-| Provider | Requests | Credits | Note |
+| Provider | Requests | Credits (conservative) | Note |
 |---|---|---|---|
-| CoinGecko (Pro entitlement) | 4 | 4 (1 per REST call, conservative) | 2 × `/key` meter read, 1 × `market_chart/range`, 1 × deliberate failure probe |
+| CoinGecko (Pro entitlement) | 11 | 11 (1 per REST call) | 3 × `market_chart/range`, 2 × deliberate 404 probe, 5 × `/key` meter read, 1 × `/ping` |
 | Solana Devnet RPC | ~40 | n/a (free public endpoint) | includes 429-driven retries; the public endpoint rate-limits aggressively |
 
-The vendor meter moved `3328 → 3329` across those four requests, so single samples are
-treated as eventually consistent. LedgerHound keeps its own per-call ledger
+The vendor meter moved `3324 → 3336` (+12) over the session, while one capture run
+reported no change despite four calls, so single samples are treated as eventually
+consistent. The entitlement is shared with Dead Reckoning, so a delta is not
+attributable to LedgerHound alone — hence its own per-request ledger. LedgerHound keeps its own per-call ledger
 (`evidence/phase0/pricing.json → credits.requested`) so its consumption is separable
 from other Elastic Banana workloads sharing the account.
 
