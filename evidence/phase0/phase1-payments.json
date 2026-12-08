@@ -1,0 +1,73 @@
+[
+  {
+    "invoiceNumber": "INV-2026-0001",
+    "asset": "21iBJv1vsZc2DNFZ8PWZf5NLzND9CGAmQX9ZDXZGw2Lj",
+    "reference": "DM7dygMFcWxqscbH9GPX5cEAD74G6hV8DbFptLbmp5a3",
+    "signature": "3AdX9pTuKiQGWuJxG9Xnxt7YVDew2RwryL6HHy1CJ3mtb9yehLJ5bJd8z6wQHaPw6qaFuTJDusX9rvg9wKfNGXyu",
+    "amountMinor": "400000000",
+    "mintDecimals": 6,
+    "tag": "partial-1",
+    "memo": "INV-2026-0001 partial-1",
+    "explorerUrl": "https://explorer.solana.com/tx/3AdX9pTuKiQGWuJxG9Xnxt7YVDew2RwryL6HHy1CJ3mtb9yehLJ5bJd8z6wQHaPw6qaFuTJDusX9rvg9wKfNGXyu?cluster=devnet",
+    "sentAt": "2026-12-08T20:50:06.197Z"
+  },
+  {
+    "invoiceNumber": "INV-2026-0003",
+    "asset": "21iBJv1vsZc2DNFZ8PWZf5NLzND9CGAmQX9ZDXZGw2Lj",
+    "reference": null,
+    "signature": "2AnYVSg4EEctbEzn3wp9o64qmkBQAU9EwkCbpgYmhvHmVMauZSZbg1iZEJU6NesELDAn9bLHWEuPHaaF4bybuxzb",
+    "amountMinor": "300000000",
+    "mintDecimals": 6,
+    "tag": "unreferenced",
+    "memo": null,
+    "explorerUrl": "https://explorer.solana.com/tx/2AnYVSg4EEctbEzn3wp9o64qmkBQAU9EwkCbpgYmhvHmVMauZSZbg1iZEJU6NesELDAn9bLHWEuPHaaF4bybuxzb?cluster=devnet",
+    "sentAt": "2026-12-08T20:50:14.124Z"
+  },
+  {
+    "invoiceNumber": "INV-2026-0004",
+    "asset": "3v2GntHW7tFjHFhJrL2V4dExMoyyAK7wrbVpNdj3fb4B",
+    "reference": "CjzmZqQmReMGRydsdmKhBpXE3LBBgLqFGCLofha9ynXJ",
+    "signature": "D2ehe2peWELbeEvdCkjHhhw84tn67vBa4zos8jX9Av789X2XfgFBdhrJpux4xcX7NuodiyUbDq4GfuXnu7CSXku",
+    "amountMinor": "1000000000",
+    "mintDecimals": 9,
+    "tag": "impostor",
+    "memo": "INV-2026-0004 impostor",
+    "explorerUrl": "https://explorer.solana.com/tx/D2ehe2peWELbeEvdCkjHhhw84tn67vBa4zos8jX9Av789X2XfgFBdhrJpux4xcX7NuodiyUbDq4GfuXnu7CSXku?cluster=devnet",
+    "sentAt": "2026-12-08T20:50:32.478Z"
+  },
+  {
+    "invoiceNumber": "INV-2026-0002",
+    "asset": "native:SOL",
+    "reference": "3ecP2cid4FJyCyY3GqEQNWfRbTBf4omiN6qoYuTwhNTk",
+    "signature": "3dkGvW3TVA2XDrQwdoNiijQrfjRk8RkhAVViFNgSird7MF8ydp7PAiYnzeqmKFeb2LmQSAVzuY4cVnHHxqJ2VkiX",
+    "amountMinor": "83415321",
+    "priceUsdMicros": "59941027",
+    "tag": "retainer",
+    "explorerUrl": "https://explorer.solana.com/tx/3dkGvW3TVA2XDrQwdoNiijQrfjRk8RkhAVViFNgSird7MF8ydp7PAiYnzeqmKFeb2LmQSAVzuY4cVnHHxqJ2VkiX?cluster=devnet",
+    "sentAt": "2026-12-08T20:50:48.175Z"
+  },
+  {
+    "invoiceNumber": "INV-2026-0001",
+    "asset": "21iBJv1vsZc2DNFZ8PWZf5NLzND9CGAmQX9ZDXZGw2Lj",
+    "reference": "DM7dygMFcWxqscbH9GPX5cEAD74G6hV8DbFptLbmp5a3",
+    "signature": "3qkiQS5kvX5QvsR23eFB6XUiRXAb7cdoJHgXg8H9gsQKChNBgVKwieNtAUGAVbL14dXy2iiUz3Fwd67hmeDPG55K",
+    "amountMinor": "500000000",
+    "mintDecimals": 6,
+    "tag": "completion",
+    "memo": "INV-2026-0001 completion",
+    "explorerUrl": "https://explorer.solana.com/tx/3qkiQS5kvX5QvsR23eFB6XUiRXAb7cdoJHgXg8H9gsQKChNBgVKwieNtAUGAVbL14dXy2iiUz3Fwd67hmeDPG55K?cluster=devnet",
+    "sentAt": "2026-12-08T20:50:53.842Z"
+  },
+  {
+    "invoiceNumber": "INV-2026-0005",
+    "asset": "21iBJv1vsZc2DNFZ8PWZf5NLzND9CGAmQX9ZDXZGw2Lj",
+    "reference": "AoUMvrZRF5K9vY9U1pL7HRvLBxKW8MjU6X87FdwmQWZp",
+    "signature": "2JEXnVQ7ngWe8hUDXFEJ5tsXwTTBcBV7nTqtKjkjg17s3UPw8Q1NSNrpw7pftCVvoanpaprbNNphqaQuMGDtr1c4",
+    "amountMinor": "250000000",
+    "mintDecimals": 6,
+    "tag": "exact",
+    "memo": "INV-2026-0005 exact",
+    "explorerUrl": "https://explorer.solana.com/tx/2JEXnVQ7ngWe8hUDXFEJ5tsXwTTBcBV7nTqtKjkjg17s3UPw8Q1NSNrpw7pftCVvoanpaprbNNphqaQuMGDtr1c4?cluster=devnet",
+    "sentAt": "2026-12-08T20:56:55.603Z"
+  }
+]

@@ -3,7 +3,7 @@
     "engine": "ledgerhound/src/core/reconcile.ts",
     "policyId": "ledgerhound-devnet-phase0-v1",
     "network": "devnet",
-    "generatedAt": "2026-12-08T20:41:42.025Z",
+    "generatedAt": "2026-12-08T20:42:45.282Z",
     "disclaimer": "Devnet only. Values are simulated reference valuations of valueless Devnet assets, produced with integer arithmetic.",
     "inputs": {
       "transactions": "evidence/phase0/transactions.json",
@@ -42,7 +42,8 @@
     "priceMaxAgeSeconds": 3600,
     "minimumConfirmation": "confirmed",
     "autoApplyUnreferenced": false,
-    "unreferencedCandidateWindowCents": "100"
+    "unreferencedCandidateWindowCents": "100",
+    "defaultSettlementToleranceCents": "0"
   },
   "invoices": [
     {
@@ -58,7 +59,8 @@
       "status": "open",
       "issuedAt": "2026-12-08T09:00:00.000Z",
       "dueAt": "2026-12-22T00:00:00.000Z",
-      "memoLabel": "Brand identity sprint"
+      "memoLabel": "Brand identity sprint",
+      "settlementToleranceCents": "0"
     },
     {
       "id": "inv-1002",
@@ -73,7 +75,8 @@
       "status": "open",
       "issuedAt": "2026-12-08T09:00:00.000Z",
       "dueAt": "2026-12-15T00:00:00.000Z",
-      "memoLabel": "Monthly retainer"
+      "memoLabel": "Monthly retainer",
+      "settlementToleranceCents": "0"
     },
     {
       "id": "inv-1003",
@@ -88,7 +91,8 @@
       "status": "open",
       "issuedAt": "2026-12-08T09:00:00.000Z",
       "dueAt": "2026-12-20T00:00:00.000Z",
-      "memoLabel": "Packaging artwork"
+      "memoLabel": "Packaging artwork",
+      "settlementToleranceCents": "0"
     },
     {
       "id": "inv-1004",
@@ -103,7 +107,8 @@
       "status": "open",
       "issuedAt": "2026-12-08T09:00:00.000Z",
       "dueAt": "2026-12-20T00:00:00.000Z",
-      "memoLabel": "Packaging artwork (alternate quote)"
+      "memoLabel": "Packaging artwork (alternate quote)",
+      "settlementToleranceCents": "0"
     }
   ],
   "valuations": [
@@ -247,6 +252,7 @@
         "invoiceNumber": "INV-2026-1001",
         "amountDueCents": "125075",
         "paidCents": "125075",
+        "toleranceAppliedCents": "0",
         "status": "paid"
       },
       {
@@ -254,6 +260,7 @@
         "invoiceNumber": "INV-2026-1002",
         "amountDueCents": "500",
         "paidCents": "499",
+        "toleranceAppliedCents": "0",
         "status": "partially_paid"
       },
       {
@@ -261,6 +268,7 @@
         "invoiceNumber": "INV-2026-1003",
         "amountDueCents": "30000",
         "paidCents": "0",
+        "toleranceAppliedCents": "0",
         "status": "open"
       },
       {
@@ -268,6 +276,7 @@
         "invoiceNumber": "INV-2026-1004",
         "amountDueCents": "29950",
         "paidCents": "0",
+        "toleranceAppliedCents": "0",
         "status": "open"
       }
     ]
@@ -349,6 +358,7 @@
         "invoiceNumber": "INV-2026-1001",
         "amountDueCents": "125075",
         "paidCents": "0",
+        "toleranceAppliedCents": "0",
         "status": "open"
       },
       {
@@ -356,6 +366,7 @@
         "invoiceNumber": "INV-2026-1002",
         "amountDueCents": "500",
         "paidCents": "0",
+        "toleranceAppliedCents": "0",
         "status": "open"
       },
       {
@@ -363,6 +374,7 @@
         "invoiceNumber": "INV-2026-1003",
         "amountDueCents": "30000",
         "paidCents": "0",
+        "toleranceAppliedCents": "0",
         "status": "open"
       },
       {
@@ -370,6 +382,7 @@
         "invoiceNumber": "INV-2026-1004",
         "amountDueCents": "29950",
         "paidCents": "0",
+        "toleranceAppliedCents": "0",
         "status": "open"
       }
     ]
@@ -474,6 +487,7 @@
         "invoiceNumber": "INV-2026-1001",
         "amountDueCents": "125075",
         "paidCents": "125075",
+        "toleranceAppliedCents": "0",
         "status": "paid"
       },
       {
@@ -481,6 +495,7 @@
         "invoiceNumber": "INV-2026-1002",
         "amountDueCents": "500",
         "paidCents": "499",
+        "toleranceAppliedCents": "0",
         "status": "partially_paid"
       },
       {
@@ -488,6 +503,7 @@
         "invoiceNumber": "INV-2026-1003",
         "amountDueCents": "30000",
         "paidCents": "0",
+        "toleranceAppliedCents": "0",
         "status": "open"
       },
       {
@@ -495,6 +511,7 @@
         "invoiceNumber": "INV-2026-1004",
         "amountDueCents": "29950",
         "paidCents": "0",
+        "toleranceAppliedCents": "0",
         "status": "open"
       }
     ]
@@ -581,6 +598,7 @@
         "invoiceNumber": "INV-2026-1001",
         "amountDueCents": "125075",
         "paidCents": "125075",
+        "toleranceAppliedCents": "0",
         "status": "paid"
       },
       {
@@ -588,6 +606,7 @@
         "invoiceNumber": "INV-2026-1002",
         "amountDueCents": "500",
         "paidCents": "0",
+        "toleranceAppliedCents": "0",
         "status": "open"
       },
       {
@@ -595,6 +614,7 @@
         "invoiceNumber": "INV-2026-1003",
         "amountDueCents": "30000",
         "paidCents": "0",
+        "toleranceAppliedCents": "0",
         "status": "open"
       },
       {
@@ -602,6 +622,7 @@
         "invoiceNumber": "INV-2026-1004",
         "amountDueCents": "29950",
         "paidCents": "0",
+        "toleranceAppliedCents": "0",
         "status": "open"
       }
     ]
@@ -688,6 +709,7 @@
         "invoiceNumber": "INV-2026-1001",
         "amountDueCents": "125075",
         "paidCents": "125075",
+        "toleranceAppliedCents": "0",
         "status": "paid"
       },
       {
@@ -695,6 +717,7 @@
         "invoiceNumber": "INV-2026-1002",
         "amountDueCents": "500",
         "paidCents": "0",
+        "toleranceAppliedCents": "0",
         "status": "open"
       },
       {
@@ -702,6 +725,7 @@
         "invoiceNumber": "INV-2026-1003",
         "amountDueCents": "30000",
         "paidCents": "0",
+        "toleranceAppliedCents": "0",
         "status": "open"
       },
       {
@@ -709,6 +733,7 @@
         "invoiceNumber": "INV-2026-1004",
         "amountDueCents": "29950",
         "paidCents": "0",
+        "toleranceAppliedCents": "0",
         "status": "open"
       }
     ]

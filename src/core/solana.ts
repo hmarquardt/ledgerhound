@@ -43,7 +43,9 @@ export interface RpcClient {
 let requestCounter = 0;
 
 export function createRpcClient(options: RpcEndpointOptions): RpcClient {
-  const fetchImpl = options.fetchImpl ?? fetch;
+  const rawFetch = options.fetchImpl ?? fetch;
+  // Same Workerd caveat as the market-data client: keep `this` bound to globalThis.
+  const fetchImpl = rawFetch.bind(globalThis) as typeof fetch;
   const timeoutMs = options.timeoutMs ?? 15_000;
   return {
     async call<T>(method: string, params: unknown[]): Promise<T> {
@@ -577,4 +579,33 @@ export async function getSolBalance(client: RpcClient, address: string): Promise
     { commitment: "confirmed" },
   ]);
   return BigInt(result.value);
+}
+
+export interface SignatureInfo {
+  readonly signature: string;
+  readonly slot: number;
+  readonly blockTime: number | null;
+  readonly err: unknown;
+}
+
+/** Newest-first signature page for an address. `before` paginates backwards. */
+export async function getSignaturesForAddress(
+  client: RpcClient,
+  address: string,
+  options: { limit: number; before?: string | null; commitment?: "confirmed" | "finalized" },
+): Promise<SignatureInfo[]> {
+  const config: Record<string, unknown> = {
+    limit: options.limit,
+    commitment: options.commitment ?? "finalized",
+  };
+  if (options.before) config.before = options.before;
+  const result = await client.call<
+    Array<{ signature: string; slot: number; blockTime: number | null; err: unknown }>
+  >("getSignaturesForAddress", [address, config]);
+  return result.map((entry) => ({
+    signature: entry.signature,
+    slot: entry.slot,
+    blockTime: entry.blockTime,
+    err: entry.err,
+  }));
 }

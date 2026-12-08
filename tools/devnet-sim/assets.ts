@@ -123,6 +123,26 @@ async function distribute(
 
 async function main(): Promise<void> {
   const command = process.argv[2] ?? "init";
+
+  // topup <role> <uiAmount>: mint more of the test token for the Devnet demo.
+  // Devnet only, no monetary value, mint authority is the local issuer wallet.
+  if (command === "topup") {
+    const role = (process.argv[3] ?? "customer_a") as "customer_a" | "customer_b";
+    const uiAmount = process.argv[4] ?? "1000.00";
+    const assetKey = (process.argv[5] ?? "test-usdc") as "test-usdc" | "unsupported";
+    const registry = loadRegistry();
+    const mint = registry?.mints.find((entry) => entry.assetKey === assetKey);
+    if (!mint) throw new Error("run `npm run devnet:assets` first");
+    const entry = await distribute(new PublicKey(mint.address), mint.decimals, role, uiAmount);
+    const previous = loadRegistry();
+    writeJson(REGISTRY_PATH, {
+      ...(previous as AssetRegistry),
+      distributions: [...(previous?.distributions ?? []), entry],
+    });
+    console.log(`minted ${uiAmount} ${assetKey} to ${role}: ${entry.signature}`);
+    return;
+  }
+
   if (command === "show") {
     const registry = loadRegistry();
     console.log(registry ? JSON.stringify(registry, null, 2) : "no asset registry yet");

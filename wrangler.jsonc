@@ -1,0 +1,43 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ledgerhound",
+  "main": "src/index.ts",
+  // 2026-08-04 or later: Workers enables nodejs_compat by default at this date, so
+  // no compatibility flags are configured (see docs/SOURCE_REGISTRY.md § 7).
+  "compatibility_date": "2026-12-08",
+  "observability": { "enabled": true },
+  "triggers": {
+    // A floor on ingestion: frequent enough to feel live, cheap enough to stay
+    // inside the documented RPC budget (see MAX_RPC_CALLS_PER_RUN).
+    "crons": ["*/5 * * * *"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ledgerhound",
+      // Replace with the id printed by: wrangler d1 create ledgerhound
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "MERCHANT_ID": "merchant-elastic-banana-demo",
+    "MERCHANT_NAME": "Elastic Banana Studio",
+    // Public receiving address only. No key material is ever configured here.
+    "MERCHANT_WALLET": "2M7jpeCj4jhuZBfoycTy1zda5BAKK463KSApGYbJpY3t",
+    "NETWORK": "devnet",
+    "POLICY_ID": "ledgerhound-devnet-v1",
+    "DEFAULT_TOLERANCE_CENTS": "2",
+    // Devnet demonstration assets. "spl:" mints are devnet mints with no value.
+    "ACCEPTED_MINTS_JSON": "[{\"mint\":\"spl:21iBJv1vsZc2DNFZ8PWZf5NLzND9CGAmQX9ZDXZGw2Lj\",\"decimals\":6,\"symbol\":\"test-usd\",\"method\":\"issuer_peg_usd\"},{\"mint\":\"native:SOL\",\"decimals\":9,\"symbol\":\"SOL\",\"method\":\"market_price\",\"priceAssetId\":\"solana\"}]",
+    "PRICE_MAX_SKEW_SECONDS": "600",
+    "PRICE_MAX_AGE_SECONDS": "3600",
+    "CANDIDATE_WINDOW_CENTS": "100",
+    "SOLANA_RPC_URL": "https://api.devnet.solana.com",
+    "COINGECKO_HOST": "pro-api.coingecko.com",
+    "INGEST_ENABLED": "1",
+    "MAX_RPC_CALLS_PER_RUN": "40",
+    "MAX_PRICE_CALLS_PER_RUN": "6",
+    "PUBLIC_BASE_URL": "https://ledgerhound.elasticbanana.com"
+  }
+}

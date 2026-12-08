@@ -48,6 +48,15 @@ export interface KeyStatus {
   readonly usage: UsageEntry;
 }
 
+export interface CoinDetail {
+  readonly assetId: string;
+  readonly marketCapUsd: number | null;
+  readonly totalVolumeUsd: number | null;
+  readonly priceChangePercentage24h: number | null;
+  readonly lastUpdated: string | null;
+  readonly usage: UsageEntry;
+}
+
 export interface MarketChartResult {
   readonly series: PriceSeries;
   readonly usage: UsageEntry;
@@ -77,7 +86,11 @@ export class CoinGeckoClient {
     }
     this.#apiKey = options.apiKey.trim();
     this.#host = options.host ?? "pro-api.coingecko.com";
-    this.#fetch = options.fetchImpl ?? fetch;
+    // Bind to globalThis: storing the bare `fetch` function on an instance and
+    // calling it as a method makes `this` the client, which Workerd rejects with
+    // "Illegal invocation" (Node tolerates it, so this only shows up in the Worker).
+    const fetchImpl = options.fetchImpl ?? fetch;
+    this.#fetch = fetchImpl.bind(globalThis) as typeof fetch;
     this.#now = options.now ?? (() => Math.floor(Date.now() / 1000));
   }
 
@@ -176,6 +189,34 @@ export class CoinGeckoClient {
         toIso: isoFromUnix(toUnix),
         samplesReturned: samples.length,
       },
+    };
+  }
+
+  /**
+   * Coarse market-quality signals for a coin. Used by the agent to judge whether a
+   * price is trustworthy (very thin volume makes a valuation suspect) — it is never
+   * used to price a payment.
+   */
+  async coinDetails(coinId: string): Promise<CoinDetail> {
+    const path = `/coins/${encodeURIComponent(coinId)}?localization=false&tickers=false&community_data=false&developer_data=false&sparkline=false`;
+    const raw = (await this.#get(path)) as {
+      market_data?: {
+        current_price?: { usd?: number };
+        market_cap?: { usd?: number };
+        total_volume?: { usd?: number };
+        price_change_percentage_24h?: number | null;
+        last_updated?: string | null;
+      };
+    };
+    const usage = this.usage[this.usage.length - 1];
+    if (!usage) throw new Error("usage ledger is empty after coin detail request");
+    return {
+      assetId: coinId,
+      marketCapUsd: raw.market_data?.market_cap?.usd ?? null,
+      totalVolumeUsd: raw.market_data?.total_volume?.usd ?? null,
+      priceChangePercentage24h: raw.market_data?.price_change_percentage_24h ?? null,
+      lastUpdated: raw.market_data?.last_updated ?? null,
+      usage,
     };
   }
 }

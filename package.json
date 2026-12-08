@@ -25,7 +25,11 @@
     "@solana/spl-token": "^0.4.15",
     "@solana/web3.js": "^1.98.4",
     "@types/node": "^24.0.0",
+    "puppeteer-core": "^24.43.1",
     "typescript": "^5.9.0",
     "wrangler": "^4.172.0"
+  },
+  "dependencies": {
+    "qrcode-generator": "^1.5.2"
   }
 }
