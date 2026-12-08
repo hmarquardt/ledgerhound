@@ -22,7 +22,7 @@ this report is presented as model behaviour when it is not.
 | Repository | `https://github.com/hmarquardt/ledgerhound` |
 | Branch | `main` |
 | Accepted baseline | `8bd6f0a` (Phase 1) |
-| Phase 2 commits | see `git log --oneline` above this report's commit; logical checkpoints in §17 |
+| Phase 2 commits | `e7989d5`, `bef55c9`, `caec4e9`, `0f088eb`, `5325014` (plus this report's amend commit) |
 | License | MIT |
 
 ## 2. Architecture and the implemented investigation lifecycle
