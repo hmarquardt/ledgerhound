@@ -60,7 +60,11 @@ async function latestValuation(deps: PipelineDeps, paymentId: string): Promise<V
   return rows[0] ?? null;
 }
 
-export async function runReconciliation(deps: PipelineDeps, limit = 50): Promise<ReconcileStats> {
+export async function runReconciliation(
+  deps: PipelineDeps,
+  limit = 50,
+  lease: { holder: string; generation: number } | null = null,
+): Promise<ReconcileStats> {
   const stats: ReconcileStats = { attempted: 0, applied: 0, exceptions: 0, duplicates: 0, errors: [] };
   const payments = (await listPaymentsNeedingReconciliation(deps.db, deps.merchant.id, limit)) as PaymentRow[];
   if (payments.length === 0) return stats;
@@ -122,6 +126,7 @@ export async function runReconciliation(deps: PipelineDeps, limit = 50): Promise
         })),
         exceptionKind,
         matchedReference,
+        lease,
         journalDetail: {
           outcome: decision.outcome,
           reasonCodes: decision.reasonCodes,

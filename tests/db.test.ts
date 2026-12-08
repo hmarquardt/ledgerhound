@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { freshDatabase } from "./helpers/sqlite-d1.ts";
-import { acquireIngestLock, insertInvoice, recordValuation, recordVerifiedTransfers, upsertMerchant, applyReconciliation, advanceCursor } from "../src/db/store.ts";
+import { acquireIngestLock, assertLease, insertInvoice, LeaseLost, recordValuation, recordVerifiedTransfers, releaseIngestLock, upsertMerchant, applyReconciliation, advanceCursor } from "../src/db/store.ts";
 import { conservation, getInvoice, listPayments, getPayment } from "../src/db/queries.ts";
 import { buildPolicy } from "../tools/phase0/scenario.ts";
 import type { TransferFact, Valuation } from "../src/core/types.ts";
@@ -177,7 +177,7 @@ test("allocations never exceed the invoice, whatever order payments arrive in", 
     await applyReconciliation(db, {
       paymentId: payment.id, merchantId: MERCHANT_ID, invoiceId, amountCents: BigInt(payment.value_cents!),
       toleranceAppliedCents: 0n, valueCents: BigInt(payment.value_cents!), reason: "reference",
-      outcome: "applied_partial", reasonCodes: ["reference_match"], candidates: [], exceptionKind: null, matchedReference: null,
+      outcome: "applied_partial", reasonCodes: ["reference_match"], candidates: [], exceptionKind: null, matchedReference: null, lease: null,
       journalDetail: { test: true }, now: NOW,
     });
   }
@@ -207,7 +207,7 @@ test("SQL invoice status matches engine tolerance semantics", async () => {
   await applyReconciliation(db, {
     paymentId: payment.id, merchantId: MERCHANT_ID, invoiceId, amountCents: 499n, toleranceAppliedCents: 1n,
     valueCents: 499n, reason: "reference", outcome: "applied_paid", reasonCodes: ["reference_match", "settled_within_tolerance"],
-    candidates: [], exceptionKind: null, matchedReference: null, journalDetail: {}, now: NOW,
+    candidates: [], exceptionKind: null, matchedReference: null, lease: null, journalDetail: {}, now: NOW,
   });
 
   const invoice = await getInvoice(db, invoiceId);
@@ -220,14 +220,73 @@ test("SQL invoice status matches engine tolerance semantics", async () => {
   assert.equal(stored?.value_cents, 499);
 });
 
-test("the ingest lock prevents overlapping pipeline runs", async () => {
+test("the ingest lock prevents overlapping pipeline runs and fences stale holders", async () => {
   const db = freshDatabase();
-  const acquired = await acquireIngestLock(db, "run-a", 1_000, 120);
-  assert.equal(acquired, true);
+  const first = await acquireIngestLock(db, "run-a", 1_000, 120);
+  assert.deepEqual(first, { acquired: true, generation: 1 });
   const second = await acquireIngestLock(db, "run-b", 1_001, 120);
-  assert.equal(second, false, "a second holder cannot start while the lease is live");
+  assert.equal(second.acquired, false, "a second holder cannot start while the lease is live");
   const afterExpiry = await acquireIngestLock(db, "run-c", 1_200, 120);
-  assert.equal(afterExpiry, true, "an expired lease can be taken over");
+  assert.equal(afterExpiry.acquired, true, "an expired lease can be taken over");
+  assert.equal(afterExpiry.generation, 2, "every takeover increments the fencing token");
+
+  // The superseded holder can prove it lost the lease, and its release cannot clear
+  // the new holder's lease.
+  await assert.rejects(assertLease(db, "run-a", 1), LeaseLost);
+  await assertLease(db, "run-c", 2);
+  await releaseIngestLock(db, "run-a", 1);
+  await assertLease(db, "run-c", 2);
+});
+
+test("a stale pipeline lease cannot commit an allocation after takeover", async () => {
+  const db = freshDatabase();
+  await seedMerchant(db);
+  const invoiceId = await seedInvoice(db, 20000n);
+  const signature = "sigFence";
+  await recordVerifiedTransfers(db, {
+    merchantId: MERCHANT_ID, network: "devnet", signature, slot: 120, blockTime: 1_796_800_500,
+    confirmationStatus: "finalized", evidenceId: `ev:${signature}`, payloadJson: "{}", payloadSha256: "sha",
+    rpcEndpoint: "scripted", transfers: [fact({ signature, ingestKey: `devnet:${signature}:transfer:0`, slot: 120, amountMinor: 200_000_000n })],
+    now: NOW,
+  });
+  const payment = (await listPayments(db, MERCHANT_ID)).find((p) => p.signature === signature)!;
+  await recordValuation(db, { paymentId: payment.id, merchantId: MERCHANT_ID, attempt: 1, valuation: valuation(20000n), now: NOW });
+
+  const first = await acquireIngestLock(db, "run-a", 1_000, 120);
+  const second = await acquireIngestLock(db, "run-b", 1_200, 120);
+  assert.equal(first.acquired, true);
+  assert.equal(second.acquired, true, "the expired lease was taken over");
+
+  const write = {
+    paymentId: payment.id,
+    merchantId: MERCHANT_ID,
+    invoiceId,
+    amountCents: 20000n,
+    toleranceAppliedCents: 0n,
+    valueCents: 20000n,
+    reason: "reference" as const,
+    outcome: "applied_paid",
+    reasonCodes: ["reference_match", "exact_match", "settled"],
+    candidates: [],
+    exceptionKind: null,
+    matchedReference: null,
+    journalDetail: { test: "fencing" },
+    now: NOW,
+  };
+
+  // The stale worker writes with its old generation: nothing may apply.
+  const stale = await applyReconciliation(db, { ...write, lease: { holder: "run-a", generation: 1 } });
+  assert.equal(stale.allocated, false);
+  const staleInvoice = await getInvoice(db, invoiceId);
+  assert.equal(staleInvoice?.paid_cents, 0, "a superseded worker cannot move an invoice");
+  assert.equal(staleInvoice?.status, "open");
+
+  // The current holder can.
+  const current = await applyReconciliation(db, { ...write, lease: { holder: "run-b", generation: 2 } });
+  assert.equal(current.allocated, true);
+  const invoice = await getInvoice(db, invoiceId);
+  assert.equal(invoice?.paid_cents, 20000);
+  assert.equal(invoice?.status, "paid");
 });
 
 test("cursors are keyed per address and type", async () => {

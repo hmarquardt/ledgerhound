@@ -18,7 +18,7 @@ import type { MerchantPolicy } from "../core/policy.ts";
 import type { RpcClient } from "../core/solana.ts";
 import type { D1Like } from "../db/d1.ts";
 import type { MerchantRow } from "../db/rows.ts";
-import { acquireIngestLock, finishRun, logRpcUsage, releaseIngestLock, startRun } from "../db/store.ts";
+import { acquireIngestLock, assertLease, finishRun, LeaseLost, logRpcUsage, releaseIngestLock, startRun } from "../db/store.ts";
 import { BudgetExceeded } from "./context.ts";
 import type { Budget, PipelineDeps, RpcCallRecord } from "./context.ts";
 import { advanceSafeCursors, runDiscovery } from "./discovery.ts";
@@ -75,8 +75,8 @@ export async function runPipeline(config: PipelineConfig, trigger: string): Prom
   const runId = `run:${trigger}:${nowIso()}`;
 
   const holder = `${runId}:${Math.random().toString(36).slice(2, 8)}`;
-  const acquired = await acquireIngestLock(config.db, holder, nowSeconds(), limits.lockTtlSeconds);
-  if (!acquired) {
+  const claim = await acquireIngestLock(config.db, holder, nowSeconds(), limits.lockTtlSeconds);
+  if (!claim.acquired || claim.generation === null) {
     return {
       runId,
       state: "skipped",
@@ -88,6 +88,11 @@ export async function runPipeline(config: PipelineConfig, trigger: string): Prom
       durationMs: Date.now() - startedAt,
     };
   }
+  // The generation is the fencing token every state-changing write of this run is
+  // conditioned on. If another worker takes the lease over, this run's writes stop
+  // applying and it must not report success.
+  const generation = claim.generation;
+  const lease = { holder, generation };
 
   await startRun(config.db, { id: runId, trigger, now: nowIso() });
 
@@ -117,12 +122,18 @@ export async function runPipeline(config: PipelineConfig, trigger: string): Prom
 
   try {
     const discovery = await runDiscovery(deps);
+    // Re-check ownership between stages: a worker whose lease was taken over stops
+    // before it writes anything further, instead of racing the new holder.
+    await assertLease(config.db, holder, generation);
     stats.verification = await runVerification(deps, limits.verifyBatch);
+    await assertLease(config.db, holder, generation);
     stats.valuation = await runValuation(deps, limits.valuationBatch);
-    stats.reconciliation = await runReconciliation(deps, limits.reconcileBatch);
+    await assertLease(config.db, holder, generation);
+    stats.reconciliation = await runReconciliation(deps, limits.reconcileBatch, lease);
 
     // Cursors move last, and only over pages with no unresolved work left, so a
     // crash or an outage earlier in this run cannot let a cursor skip a payment.
+    await assertLease(config.db, holder, generation);
     const cursors = await advanceSafeCursors(deps, discovery.pages);
     discovery.cursorsAdvanced = cursors.advanced;
     discovery.cursorsHeld = cursors.held;
@@ -132,6 +143,11 @@ export async function runPipeline(config: PipelineConfig, trigger: string): Prom
       budgetExhausted = true;
       state = "completed";
       notes.push(`stopped early: ${error.message}`);
+    } else if (error instanceof LeaseLost) {
+      // Not a failure of the work: this run was superseded. It committed nothing
+      // under the lost lease, and the new holder owns the remaining work.
+      state = "skipped";
+      notes.push(`superseded: ${error.message}`);
     } else {
       state = "failed";
       errors.push(error instanceof Error ? error.message : String(error));
@@ -168,7 +184,7 @@ export async function runPipeline(config: PipelineConfig, trigger: string): Prom
       error: errors[0] ?? null,
       now: nowIso(),
     });
-    await releaseIngestLock(config.db, holder);
+    await releaseIngestLock(config.db, holder, generation);
     return summary;
   }
 }

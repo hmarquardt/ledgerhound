@@ -9,7 +9,7 @@
  */
 
 import { DatabaseSync } from "node:sqlite";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import type { D1Like, D1Result, D1Statement } from "../../src/db/d1.ts";
 
 export class SqliteStatement implements D1Statement {
@@ -86,9 +86,26 @@ export class SqliteD1 implements D1Like {
   }
 }
 
-export function freshDatabase(migrationPath = "migrations/0001_init.sql"): SqliteD1 {
+/**
+ * Builds a database from the real migrations.
+ *
+ * Every `migrations/*.sql` file is applied in filename order, exactly as
+ * `wrangler d1 migrations apply` does, so a test can never pass against a schema
+ * that the deployed database does not have. Pass an explicit path only when a test
+ * wants to prove something about one migration in isolation.
+ */
+export function freshDatabase(migrationPath?: string): SqliteD1 {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
-  db.exec(readFileSync(migrationPath, "utf8"));
+  if (migrationPath) {
+    db.exec(readFileSync(migrationPath, "utf8"));
+    return new SqliteD1(db);
+  }
+  const files = readdirSync("migrations")
+    .filter((file) => file.endsWith(".sql"))
+    .sort();
+  for (const file of files) {
+    db.exec(readFileSync(`migrations/${file}`, "utf8"));
+  }
   return new SqliteD1(db);
 }

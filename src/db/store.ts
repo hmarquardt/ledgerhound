@@ -453,6 +453,13 @@ export interface ReconciliationWrite {
   readonly candidates: readonly { invoiceNumber: string; outstandingCents: string }[];
   readonly exceptionKind: string | null;
   readonly matchedReference: string | null;
+  /**
+   * Fencing guard for pipeline runs. When supplied, the allocation, exception and
+   * payment-state writes only apply if this generation still holds the lease. The
+   * approval workflow passes null because a human decision is already serialised by
+   * the proposal's own state transition.
+   */
+  readonly lease: { readonly holder: string; readonly generation: number } | null;
   readonly journalDetail: Record<string, unknown>;
   readonly now: string;
 }
@@ -481,6 +488,8 @@ export async function applyReconciliation(
                   ?, ?, ?
            FROM payments p JOIN invoices i ON i.id = ?
            WHERE p.id = ? AND p.value_cents IS NOT NULL AND i.status != 'void'
+             AND (? = 0 OR EXISTS (
+               SELECT 1 FROM ingest_lock WHERE id = 'pipeline' AND holder = ? AND generation = ?))
            ON CONFLICT(payment_id) DO NOTHING`,
         )
         .bind(
@@ -494,6 +503,11 @@ export async function applyReconciliation(
           input.now,
           input.invoiceId,
           input.paymentId,
+          // Fencing: 0 disables the guard (approval flow), 1 requires this worker to
+          // still hold the lease generation it started with.
+          input.lease === null ? 0 : 1,
+          input.lease?.holder ?? "",
+          input.lease?.generation ?? -1,
         ),
     );
     statements.push(
@@ -657,28 +671,67 @@ export async function advanceCursor(
   ]);
 }
 
-/** Coarse lease so overlapping triggers cannot run the pipeline concurrently. */
+/**
+ * Coarse lease so overlapping triggers cannot run the pipeline concurrently.
+ *
+ * The lease carries a **generation** that increments on every takeover. A worker
+ * whose lease was taken over therefore holds a stale generation and can prove it,
+ * which is what stops a paused or half-dead process from committing later:
+ * `assertLease()` fails between stages and state-changing batches carry the
+ * generation as a guard.
+ */
 export async function acquireIngestLock(
   db: D1Like,
   holder: string,
   nowSeconds: number,
   ttlSeconds: number,
-): Promise<boolean> {
+): Promise<{ acquired: boolean; generation: number | null }> {
   const results = await batch(db, [
     db
       .prepare(
-        `INSERT INTO ingest_lock (id, holder, expires_at) VALUES ('pipeline', ?, ?)
-         ON CONFLICT(id) DO UPDATE SET holder = excluded.holder, expires_at = excluded.expires_at
+        `INSERT INTO ingest_lock (id, holder, expires_at, generation) VALUES ('pipeline', ?, ?, 1)
+         ON CONFLICT(id) DO UPDATE SET holder = excluded.holder, expires_at = excluded.expires_at,
+           generation = ingest_lock.generation + 1
          WHERE ingest_lock.expires_at < ?`,
       )
       .bind(holder, nowSeconds + ttlSeconds, nowSeconds),
   ]);
-  return (results[0]?.meta.changes ?? 0) > 0;
+  const acquired = (results[0]?.meta.changes ?? 0) > 0;
+  if (!acquired) return { acquired: false, generation: null };
+  const row = await db
+    .prepare(`SELECT generation FROM ingest_lock WHERE id = 'pipeline' AND holder = ?`)
+    .bind(holder)
+    .first<{ generation: number }>();
+  return { acquired: true, generation: row?.generation ?? null };
 }
 
-export async function releaseIngestLock(db: D1Like, holder: string): Promise<void> {
+export class LeaseLost extends Error {
+  constructor(holder: string, generation: number) {
+    super(`lease ${holder}#${generation} was superseded; this run must stop`);
+    this.name = "LeaseLost";
+  }
+}
+
+/** Throws LeaseLost if another worker has taken the lease over. */
+export async function assertLease(
+  db: D1Like,
+  holder: string,
+  generation: number,
+): Promise<void> {
+  const row = await db
+    .prepare(`SELECT 1 AS ok FROM ingest_lock WHERE id = 'pipeline' AND holder = ? AND generation = ?`)
+    .bind(holder, generation)
+    .first<{ ok: number }>();
+  if (!row) throw new LeaseLost(holder, generation);
+}
+
+export async function releaseIngestLock(db: D1Like, holder: string, generation: number): Promise<void> {
+  // Only the current holder may release; a superseded worker must not clear the
+  // new holder's lease.
   await batch(db, [
-    db.prepare(`DELETE FROM ingest_lock WHERE id = 'pipeline' AND holder = ?`).bind(holder),
+    db
+      .prepare(`DELETE FROM ingest_lock WHERE id = 'pipeline' AND holder = ? AND generation = ?`)
+      .bind(holder, generation),
   ]);
 }
 
