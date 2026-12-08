@@ -48,7 +48,7 @@ Exit criteria met: an invoice created in the Worker was settled by genuine Devne
 with durable, re-runnable evidence, and a forced mid-pipeline interruption recovered with
 no double application (report §7).
 
-## Phase 2 — Autonomous investigation (10 Dec) — **done except one credential**
+## Phase 2 — Autonomous investigation (10 Dec) — **done**
 
 Goal achieved: an investigator that starts, progresses and concludes without a prompt.
 Report: [docs/PHASE_2_REPORT.md](docs/PHASE_2_REPORT.md).
@@ -72,11 +72,28 @@ Report: [docs/PHASE_2_REPORT.md](docs/PHASE_2_REPORT.md).
 - [x] Cost / time / tool-call / turn caps enforced **before** each request, plus a $5
       aggregate Phase 2 cap; no signing capability at all
 - [x] Investigation timeline interface rendered from persisted execution events
-- [ ] **A model-led trace with a real provider** — blocked on `OPENROUTER_API_KEY` (O-6);
-      every scripted trace is labelled as scripted
+- [x] **A model-led trace with a real provider** — closed in Phase 2.1 (O-6 resolved)
 
-Exit criteria met except the model-led trace: each Phase 0 exception type resolves or escalates
-without a human, and no code path lets the agent change accounting state.
+Exit criteria met: each Phase 0 exception type resolves or escalates without a human, and no
+code path lets the agent change accounting state.
+
+## Phase 2.1 — Live agent validation (08 Dec) — **done**
+
+Report: [docs/PHASE_2_1_MODEL_EVALUATION.md](docs/PHASE_2_1_MODEL_EVALUATION.md).
+
+- [x] Credential verified without exposing it; `.dev.vars`, `.env` and `.wallets/` proven
+      git-ignored by rule
+- [x] Live catalogue check of three candidate models, and both capabilities *exercised*
+      (tool call + strict JSON Schema) rather than assumed
+- [x] Five genuine investigations through the Worker: unreferenced, ambiguous, unsupported
+      mint, historical valuation, adversarial memo
+- [x] One investigation independently selected `get_historical_price` and used the returned
+      market evidence in its disposition
+- [x] Seven financial-enforcement properties re-checked on the live database; every accounting
+      invariant still holds; $2.161835 of $5.00 inference spent
+- [x] Production model chosen on measured correctness, with the cheaper alternative documented
+- [x] Budgets recalibrated from measurement (turns, output tokens, wall clock, per-case cost)
+- [x] Deployment authorisation restated as exact owner actions (`INFRA_REMEDIATION.md` §6)
 
 ## Phase 3 — Product experience (11 Dec)
 

@@ -1,0 +1,12 @@
+{
+  "calls": 26,
+  "failures": 0,
+  "turns": 5,
+  "promptTokens": 182437,
+  "completionTokens": 13172,
+  "costMicros": 496594,
+  "reportedCalls": 26,
+  "averageLatencyMs": 3926,
+  "scriptedCalls": 0,
+  "scriptedCostMicros": 0
+}

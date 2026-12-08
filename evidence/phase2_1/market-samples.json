@@ -1,0 +1,44 @@
+{
+  "capturedAtIso": "2026-12-08T23:16:35.363Z",
+  "host": "pro-api.coingecko.com",
+  "coinId": "solana",
+  "requestedWindow": {
+    "fromUnix": 1796759051,
+    "toUnix": 1796760851
+  },
+  "endpointPath": "/coins/solana/market_chart/range?vs_currency=usd&from=1796759051&to=1796760851",
+  "granularitySeconds": 300,
+  "samples": [
+    {
+      "asOfUnix": 1796759100,
+      "priceUsdMicros": "60320335"
+    },
+    {
+      "asOfUnix": 1796759400,
+      "priceUsdMicros": "60181663"
+    },
+    {
+      "asOfUnix": 1796759700,
+      "priceUsdMicros": "60146021"
+    },
+    {
+      "asOfUnix": 1796760000,
+      "priceUsdMicros": "60019018"
+    },
+    {
+      "asOfUnix": 1796760300,
+      "priceUsdMicros": "60007368"
+    },
+    {
+      "asOfUnix": 1796760600,
+      "priceUsdMicros": "60225005"
+    }
+  ],
+  "coinDetail": {
+    "marketCapUsd": 35630519211,
+    "totalVolumeUsd": 2852549501,
+    "priceChangePercentage24h": 0.97926,
+    "lastUpdated": "2026-12-08T23:15:54.000Z"
+  },
+  "liveCapture": true
+}

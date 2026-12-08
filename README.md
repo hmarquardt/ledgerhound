@@ -59,10 +59,12 @@ tested, and it produced genuine Devnet evidence.
 | Cloudflare Worker + server-rendered interface + QR | `src/api/`, `src/index.ts` | done |
 | Read-only agent tool surface + audit trail | `src/agent/` | done, tested |
 | CSV exports | `/export/*.csv` | done |
-| Autonomous investigation loop (Phase 2) | `src/agent/investigation/` | done; one credential outstanding (O-6) |
+| Autonomous investigation loop (Phase 2) | `src/agent/investigation/` | done |
+| Live model-led validation (Phase 2.1) | `tools/phase2/`, `docs/PHASE_2_1_MODEL_EVALUATION.md` | done - five genuine investigations, three models compared |
 | Polished design system (Phase 3) | — | **not built** |
 
-Evidence and findings: [docs/PHASE_2_REPORT.md](docs/PHASE_2_REPORT.md) (current),
+Evidence and findings: [docs/PHASE_2_1_MODEL_EVALUATION.md](docs/PHASE_2_1_MODEL_EVALUATION.md)
+(live model validation, current), [docs/PHASE_2_REPORT.md](docs/PHASE_2_REPORT.md),
 [docs/PHASE_1_REPORT.md](docs/PHASE_1_REPORT.md) and
 [docs/PHASE_0_REPORT.md](docs/PHASE_0_REPORT.md) (foundation).
 Deployment blockers and owner actions: [docs/INFRA_REMEDIATION.md](docs/INFRA_REMEDIATION.md).
@@ -99,12 +101,18 @@ Phase 2 adds the investigation timeline in `evidence/phase2/screenshots/`:
 (these show a *scripted-model* trace; the page says so, and
 [docs/PHASE_2_REPORT.md](docs/PHASE_2_REPORT.md) §12 explains why).
 
+Phase 2.1 adds **genuine model-led** traces in `evidence/phase2_1/screenshots/`:
+[the investigation queue](evidence/phase2_1/screenshots/01-live-investigations.jpg) ·
+[a case where the model fetched CoinGecko price evidence](evidence/phase2_1/screenshots/02-live-timeline-coingecko-evidence.jpg) ·
+[an adversarial memo refused](evidence/phase2_1/screenshots/03-live-timeline-adversarial-memo.jpg) ·
+[an ambiguous match escalated](evidence/phase2_1/screenshots/04-live-timeline-ambiguous-match.jpg).
+
 ## Quickstart
 
 ```bash
 npm ci
 npm run typecheck
-npm test          # 103 tests, real SQLite, no network
+npm test          # 118 tests, real SQLite, no network
 ```
 
 Run the whole application locally against Devnet:

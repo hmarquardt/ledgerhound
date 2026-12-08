@@ -77,6 +77,23 @@ instead. The bundle, D1 binding and migrations are validated
 (`wrangler deploy --dry-run` → 228.68 KiB, 52.94 KiB gzip; `wrangler d1 migrations
 apply --local` → 28 statements).
 
+**Phase 2.1 restatement of the exact actions** (nothing else is needed):
+
+```bash
+npx wrangler d1 create ledgerhound                      # -> database_id into wrangler.jsonc
+npx wrangler d1 migrations apply ledgerhound --remote
+npx wrangler secret put ADMIN_TOKEN
+npx wrangler secret put COINGECKO_API_KEY
+npx wrangler secret put OPENROUTER_API_KEY
+npx wrangler secret put SOLANA_RPC_URL                  # see O-5
+npx wrangler deploy
+```
+
+Then verify isolation (all reads): `wrangler deployments list --name dead-reckoning` and
+`--name bananagate` unchanged, both projects' `/api/health` still healthy,
+`ledgerhound.<subdomain>.workers.dev/api/health` new, `wrangler d1 list` shows distinct ids.
+Full detail: `docs/INFRA_REMEDIATION.md` §6 (A-1 … A-6).
+
 ---
 
 ## O-3 — Production release and submission
@@ -128,33 +145,26 @@ real Devnet and fabricates nothing.
 
 ---
 
-## O-6 — An inference credential (blocks the last Phase 2 acceptance criterion)
+## O-6 — An inference credential — **RESOLVED (Phase 2.1, 2026-12-08)**
 
-**Why it needs a human.** Autonomous investigation is implemented and tested, but no
-`OPENROUTER_API_KEY` exists in this environment, so no model-led investigation has been run.
-The runner handles the absence correctly (every case defers with `provider_not_configured`, no
-spend, no writes), which is why the gap is a credential rather than a defect.
+**Was:** autonomous investigation was implemented and tested, but no `OPENROUTER_API_KEY`
+existed, so no model-led investigation had been run.
 
-**Minimum action.** Provide one OpenRouter key that LedgerHound may use, with its own spend
-limit. Then either add it to `.dev.vars` for local validation or set it as a Worker secret:
+**Resolution.** The owner provisioned a key in `.dev.vars` (mode `0600`, git-ignored, fingerprint
+`290500956609`). It was verified without printing its value, three candidate models were
+compared, and five genuine investigations ran through the Worker on
+`anthropic/claude-sonnet-5.5`. See `docs/PHASE_2_1_MODEL_EVALUATION.md`.
 
-```bash
-echo 'OPENROUTER_API_KEY=sk-or-v1-...' >> .dev.vars   # local only, git-ignored
-npx wrangler secret put OPENROUTER_API_KEY            # hosted
-```
-
-**What it unblocks.** The genuine trace the hackathon entry needs:
+**What remains an owner action:** the production copy of the credential, after O-2 is cleared.
 
 ```bash
-node tools/phase2/run-investigations.ts --check
-node tools/phase2/run-investigations.ts --max 2 --record
+npx wrangler secret put OPENROUTER_API_KEY     # production secret, own spend limit
 ```
 
-**Cost.** Capped by construction at $0.05 per investigation and $5 for the whole Phase 2
-validation; a realistic case costs about $0.003.
+**Do not** reuse the development `.dev.vars` value as a production secret, and do not raise the
+production spend limit without deciding what a runaway investigation budget is worth.
 
-**Current status:** blocked; scripted traces are used everywhere a genuine one is not available,
-and every scripted trace is labelled as such in the database and in the interface.
+**Current status:** resolved for local validation; production secret still pending O-2.
 
 ---
 

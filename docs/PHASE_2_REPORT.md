@@ -6,12 +6,28 @@
 > reference valuations, not execution prices. No mainnet transaction was created, signed or
 > sent. No funds were moved and no signing capability exists in this application.
 
-**Read this first.** Genuine model inference could **not** be run in this environment: there
-is no `OPENROUTER_API_KEY` in the machine's environment or secret stores. Everything else in
-Phase 2 is implemented and verified, and the lifecycle is demonstrated end to end with a
-*scripted* model whose every trace records `provider: "scripted"`. §9.1 and §15 state this as
-the single outstanding acceptance gap and give the one command that closes it. No trace in
-this report is presented as model behaviour when it is not.
+**Read this first.** Genuine model inference could **not** be run in this environment when this
+report was first written: there was no `OPENROUTER_API_KEY` in the machine's environment or
+secret stores. Everything else in Phase 2 is implemented and verified, and the lifecycle is
+demonstrated end to end with a *scripted* model whose every trace records
+`provider: "scripted"`.
+
+> ### Phase 2.1 addendum (2026-12-08)
+>
+> The credential was provisioned and the gap is **closed**. Five genuine model-led
+> investigations ran through the Worker on `anthropic/claude-sonnet-5.5`, one of them
+> independently selected `get_historical_price` and used the returned market evidence in its
+> disposition. Three candidate models were compared on five exception snapshots; the
+> comparison, the traces, the enforcement results and the $2.161835 of real spend are in
+> [`docs/PHASE_2_1_MODEL_EVALUATION.md`](PHASE_2_1_MODEL_EVALUATION.md).
+>
+> Where this document says "not met", "no model-led trace exists" or "$0 real spend", the
+> Phase 2.1 document supersedes it; those sentences are left in place, marked, so the record
+> shows what was true before the credential and what changed because of it. §15 is now a
+> historical note. The Phase 2 implementation was not rebuilt — one strict-schema
+> incompatibility, four budget values and the default model changed, each with a measurement
+> behind it.
+
 
 ---
 
@@ -108,7 +124,7 @@ resurrected in place, and that every non-terminal state has an exit.
 | Item | Value | Why |
 |---|---|---|
 | Provider | OpenRouter (`https://openrouter.ai/api/v1/chat/completions`) | one API over many models; per-request cost reporting; tool calling |
-| Default model | `google/gemini-2.0-flash-001` | cheap, fast, strong tool calling; configurable via `OPENROUTER_MODEL` |
+| Default model | ~~`google/gemini-2.0-flash-001`~~ → **`anthropic/claude-sonnet-5.5`** (Phase 2.1) | cheap, fast, strong tool calling; configurable via `OPENROUTER_MODEL`. The original default has since left the provider catalogue entirely, which is why Phase 2.1 re-measured three candidates |
 | Temperature | 0 | reproducibility: the same case should not produce a different conclusion on a re-run |
 | Output shape | `response_format: json_schema, strict: true` **plus** a deterministic validator | a schema the provider claims to honour is not the same as a schema that was honoured |
 | Cost accounting | `usage: { include: true }`; `usage.cost` when present, else a local price table rounded **up**, flagged `cost_reported = 0` | an unreported cost must never be treated as zero |
@@ -252,8 +268,10 @@ and the investigation explains why (scenario B).
 ### 7.4 Requirement not met in this environment
 
 "At least one real model-led investigation must independently request CoinGecko evidence" —
-**not satisfied**: the scripted model's CoinGecko request (scenario D) proves the plumbing,
-not model autonomy. §15 states the command that produces the genuine trace once a key exists.
+**not satisfied in Phase 2** (the scripted model's CoinGecko request in scenario D proves the
+plumbing, not model autonomy). **Satisfied in Phase 2.1**: a genuine investigation chose
+`get_historical_price` on its second turn and cited `price:solana:1796759951` in its finding —
+see `docs/PHASE_2_1_MODEL_EVALUATION.md` §7.5 and §8.
 
 ## 8. Structured findings, policy enforcement and the approval workflow
 
@@ -363,7 +381,7 @@ verbatim in `tests/investigation-runner.test.ts` and in scenario E.
 
 ```
 npm run typecheck   -> clean (strict, noUncheckedIndexedAccess, verbatimModuleSyntax)
-npm test            -> 103 tests, 103 pass, 0 fail
+npm test            -> 103 tests, 103 pass, 0 fail   (Phase 2.1: 118 tests, 118 pass)
 ```
 
 | Suite | Tests cover |
@@ -377,6 +395,7 @@ npm test            -> 103 tests, 103 pass, 0 fail
 | `investigation-findings` | schema validation against fabricated evidence, amounts, policies, keys |
 | `investigation-policy` | gate refusals, reconciler parity, approve/reject/stale/duplicate |
 | `investigation-runner` | autonomous sweep, model tool selection, budgets, injection, market evidence, dedupe, lease loss, real-vs-simulated spend metering |
+| `model-evaluation` (Phase 2.1) | scoring rules, strict-schema compatibility, recorded-market replay, injection detector that does not fire on quotation, secret status never exposing a value |
 | `model-openrouter` | tool-call normalisation, cost reporting vs estimate, HTTP/malformed/timeout, no-key |
 | `router` | investigation ids survive percent-encoding (a bug this suite caught) |
 
@@ -391,7 +410,7 @@ Measured from LedgerHound's own ledgers, not estimated.
 
 | Provider | Calls | Cost | Notes |
 |---|---|---|---|
-| OpenRouter (real inference) | **0** | **$0.000000** | no credential in this environment; every investigation defers |
+| OpenRouter (real inference) | **0** in Phase 2 | **$0.000000** | no credential at the time; every investigation deferred. **Phase 2.1: 164 calls, $2.161835** — see `PHASE_2_1_MODEL_EVALUATION.md` §11 |
 | Scripted harness calls (local only) | 9 | excluded from the meter | `provider = 'scripted'` rows are reported separately as `scriptedCalls` / `scriptedCostMicros` and never count against the aggregate cap, because simulated cost is not money |
 | CoinGecko `market_chart/range` | 2 | 2 credits | real calls during ingestion valuation of the SOL payment |
 | Solana RPC `getSignaturesForAddress` | 1 | — | 1 ok |
@@ -410,7 +429,9 @@ turns plus a retry is roughly $0.003.
 
 ## 12. Screenshots of the investigation timeline
 
-In `evidence/phase2/screenshots/` (JPEG, captured from the running Worker with Chrome):
+In `evidence/phase2/screenshots/` (JPEG, captured from the running Worker with Chrome).
+**Phase 2.1 adds genuine captures in `evidence/phase2_1/screenshots/`** — four images of real
+model-led investigations, listed in `PHASE_2_1_MODEL_EVALUATION.md` §7.7:
 
 | File | Content |
 |---|---|
@@ -442,14 +463,14 @@ No permission was broadened, no paid resource was created, and no other project 
 
 | ID | Blocker | Consequence |
 |---|---|---|
-| **O-6** | no `OPENROUTER_API_KEY` | **the one genuine Phase 2 gap**: no model-led trace exists |
+| ~~O-6~~ | ~~no `OPENROUTER_API_KEY`~~ | **RESOLVED in Phase 2.1** — the credential was provisioned in `.dev.vars`, verified without printing it, and five genuine investigations ran |
 | O-2 | Cloudflare permissions | no hosted preview |
 | O-5 | RPC egress | no hosted ingestion |
 | O-1 | Circle Devnet USDC faucet (captcha) | demo uses the self-issued test token, always labelled as such |
 | O-3 | owner approval | nothing published or submitted |
 | O-4 | judging rubric | submission fields still unverified |
 
-## 15. The one command that closes the gap
+## 15. The one command that closed the gap (historical)
 
 With a key in `.dev.vars` (git-ignored) or as a Worker secret:
 
@@ -492,13 +513,14 @@ trace; it is a single command once O-6 is resolved.
 
 ## 18. Go / no-go assessment
 
-**GO, with one named gap.**
+**GO.** The one named gap (a genuine model-led trace) was closed in Phase 2.1; the table below
+records the Phase 2 state and the Phase 2.1 outcome together.
 
 | Acceptance criterion | Status |
 |---|---|
 | Autonomous investigation runs without a user-entered prompt | **met** — cron sweep + operator endpoint, no prompt anywhere |
-| A real model selects investigative tools | **not met** — scripted model only; O-6 |
-| At least one investigation independently retrieves and uses CoinGecko | **not met by a real model**; the tool, persistence and citation rules are implemented and tested |
+| A real model selects investigative tools | **met in Phase 2.1** — five genuine investigations, each choosing its own tools; the runner offers the full registry every turn |
+| At least one investigation independently retrieves and uses CoinGecko | **met in Phase 2.1** — `get_historical_price` chosen by the model on turn 2, 6 samples persisted, cited in the finding (`PHASE_2_1_MODEL_EVALUATION.md` §7.5) |
 | Findings schema-validated and evidence-backed | **met** — adversarial suite |
 | Proposed actions independently policy-validated | **met** — gate + reconciler parity test |
 | Approval or rejection workflow end to end | **met** — live approve (HTTP 303) and duplicate refusal (409) with allocation, journal and decision record |
@@ -506,14 +528,18 @@ trace; it is a single command once O-6 is resolved.
 | Injection regression tests pass | **met** — real Phase 0 memo |
 | Failure recovery and duplicate prevention demonstrated | **met** — provider failure defers, lease recovery, duplicate approval 409 |
 | Timeline reflects actual execution | **met** — rendered from `investigation_events` only |
-| Inference within budget | **met trivially** ($0 real spend); the caps are enforced before each request and tested |
-| Previous invariants and tests intact | **met** — 103/103, invariants script passes |
+| Inference within budget | **met** — $2.161835 of a $5.00 allowance; caps still enforced before each request and tested |
+| Previous invariants and tests intact | **met** — 103/103 in Phase 2, 118/118 in Phase 2.1; the live Phase 2.1 database passes every invariant (`valued 70000 = allocated 0 + excess 70000`) |
 | Infrastructure remediation documented | **met** — `docs/INFRA_REMEDIATION.md` |
 | Dead Reckoning and BananaGate unchanged | **met** — no file outside this repository was modified |
 
-The engineering is done; what is missing is one credential and one command. The 10 December
-go/no-go holds: the *workflow* is demonstrable today, and the model-led trace is a 10-minute
-owner action rather than a development task. If the credential cannot be supplied before the
-internal submission target, the honest options are to submit with the scripted trace clearly
-labelled, or to describe the investigator as implemented-but-unvalidated — **not** to present a
-scripted run as model output.
+The engineering is done and the credential arrived. Phase 2.1 ran the genuine traces, compared
+three candidate models, and selected one on measured results rather than price: five live
+investigations through the Worker, $2.161835 of real inference, zero ledger movement without a
+human decision, and every accounting invariant still holding. What remains is deployment
+(owner actions in §13) and the polished interface (Phase 3) — not evidence.
+
+The 10 December caveat no longer applies, and it is worth keeping in view anyway: presenting a
+scripted run as model output would still be a lie, which is why every scripted trace in this
+repository is labelled in the database and in the interface, and why the genuine ones record
+the provider, model id and cost they actually incurred.

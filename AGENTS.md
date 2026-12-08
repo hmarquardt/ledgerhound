@@ -56,6 +56,17 @@ npm run phase2:check                          # is a provider configured?
 npm run phase2:investigate -- --max 2 --record # genuine run, needs OPENROUTER_API_KEY
 ```
 
+Phase 2.1 validation (real money, small): these spend inference, so they have their own
+ceilings and refuse to run without a credential.
+
+```bash
+node tools/phase2/verify-provider.ts --record   # credentials, catalogue, exercised capabilities (~$0.004)
+node tools/phase2/evaluate-models.ts --record   # 3 models x 5 cases, ceiling $3 (~$0.50)
+node tools/phase2/evaluate-models.ts --models <id> --scenarios valuation   # one cell
+node tools/phase2/seed-live-scenarios.ts --db <sqlite> --source-db <sqlite> # the five-case database
+node tools/phase2/screenshots-2-1.ts            # genuine timelines, needs a running Worker
+```
+
 Running the application locally (needs `workerd`, which ships with wrangler):
 
 ```bash
@@ -118,19 +129,30 @@ Secrets come from the environment. Never write a key into a file in this reposit
 
 ## Current state (keep this honest)
 
-Phase 0, Phase 1 and Phase 2 are complete on Devnet: durable Worker + D1 engine, staged
-pipeline, autonomous investigator, deterministic action gate, approval workflow, investigation
-timeline, 103 tests. **Not built yet:** the polished interface (Phase 3). Nothing is deployed —
-Cloudflare credentials, a dedicated RPC endpoint and an inference credential are owner tasks
-(O-2, O-5/O-7, O-6).
+Phase 0, Phase 1, Phase 2 and Phase 2.1 are complete on Devnet: durable Worker + D1 engine,
+staged pipeline, autonomous investigator, deterministic action gate, approval workflow,
+investigation timeline, 118 tests, and **genuine model-led investigations** with a measured
+choice of production model (`anthropic/claude-sonnet-5.5`, 5/5 cases grounded and concluded;
+$2.161835 of real inference spent of a $5.00 allowance). **Not built yet:** the polished
+interface (Phase 3). Nothing is deployed — Cloudflare credentials, a dedicated RPC endpoint and
+the production copies of the secrets are owner tasks (O-2, O-5/O-7, §6 of
+`docs/INFRA_REMEDIATION.md`).
 
-One Phase 2 acceptance criterion is unmet and must stay stated as unmet until it is not: **no
-model-led investigation has run here**, because there is no `OPENROUTER_API_KEY`. Traces
-produced with the scripted provider are labelled `provider: "scripted"` in the database and in
-the interface, and must never be described as model output.
+What changed in Phase 2.1, and why it is stated rather than assumed:
+
+- **The Phase 2 default model no longer exists** at the provider. Any deployment still pinned to
+  `google/gemini-2.0-flash-001` would defer every case. The default is now measured, and
+  `node tools/phase2/verify-provider.ts` is the check to run before a release.
+- **Budgets were recalibrated from measurement**, not preference: 3 → 6 turns, 1200 → 3000
+  output tokens, $0.05 → $0.15 per case, 45 s → 90 s. The first evaluation attempt measured the
+  old limits failing, not the models; that run is kept as evidence.
+- **Scripted traces are still labelled** (`provider: "scripted"`) in the database and in the
+  interface, and the genuine ones record the real provider, model id, per-turn latency and
+  cost. Nothing scripted is presented as model output, and vice versa.
 
 Two assets are involved and must never be confused: a self-issued 6-decimal Devnet test
 token (no value, not USDC) and, once funded, genuine Circle Devnet USDC. Labelling rules
 are in `docs/PHASE_1_REPORT.md` §4.
 
-See `docs/PHASE_1_REPORT.md` for the evidence and `ROADMAP.md` for what comes next.
+See `docs/PHASE_2_1_MODEL_EVALUATION.md` for the live validation and
+`docs/PHASE_1_REPORT.md` for the Phase 1 evidence; `ROADMAP.md` says what comes next.
