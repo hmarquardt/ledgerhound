@@ -125,3 +125,47 @@ demo runs locally with `tools/devnet-sim/rpc-proxy.ts`, which forwards real requ
 real Devnet and fabricates nothing.
 
 **Current status:** open; local development unblocked, hosted ingestion blocked.
+
+---
+
+## O-6 — An inference credential (blocks the last Phase 2 acceptance criterion)
+
+**Why it needs a human.** Autonomous investigation is implemented and tested, but no
+`OPENROUTER_API_KEY` exists in this environment, so no model-led investigation has been run.
+The runner handles the absence correctly (every case defers with `provider_not_configured`, no
+spend, no writes), which is why the gap is a credential rather than a defect.
+
+**Minimum action.** Provide one OpenRouter key that LedgerHound may use, with its own spend
+limit. Then either add it to `.dev.vars` for local validation or set it as a Worker secret:
+
+```bash
+echo 'OPENROUTER_API_KEY=sk-or-v1-...' >> .dev.vars   # local only, git-ignored
+npx wrangler secret put OPENROUTER_API_KEY            # hosted
+```
+
+**What it unblocks.** The genuine trace the hackathon entry needs:
+
+```bash
+node tools/phase2/run-investigations.ts --check
+node tools/phase2/run-investigations.ts --max 2 --record
+```
+
+**Cost.** Capped by construction at $0.05 per investigation and $5 for the whole Phase 2
+validation; a realistic case costs about $0.003.
+
+**Current status:** blocked; scripted traces are used everywhere a genuine one is not available,
+and every scripted trace is labelled as such in the database and in the interface.
+
+---
+
+## O-7 — Dedicated Devnet RPC key (refinement of O-5)
+
+**Why it needs a human.** See `docs/INFRA_REMEDIATION.md` §2. If the existing Helius
+entitlement allows multiple keys, create a **separate Devnet key named `ledgerhound`** rather
+than sharing the Dead Reckoning key. Sharing one key would make the two products
+indistinguishable in the provider dashboard and would let one product's traffic throttle the
+other.
+
+**Do not** create a Mainnet key for this Worker: Phase 2 requires no mainnet access.
+
+**Current status:** open; a free Devnet key is sufficient, no purchase required.

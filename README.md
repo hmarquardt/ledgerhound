@@ -59,11 +59,13 @@ tested, and it produced genuine Devnet evidence.
 | Cloudflare Worker + server-rendered interface + QR | `src/api/`, `src/index.ts` | done |
 | Read-only agent tool surface + audit trail | `src/agent/` | done, tested |
 | CSV exports | `/export/*.csv` | done |
-| Autonomous agent loop (Phase 2) | — | **not built** |
+| Autonomous investigation loop (Phase 2) | `src/agent/investigation/` | done; one credential outstanding (O-6) |
 | Polished design system (Phase 3) | — | **not built** |
 
-Evidence and findings: [docs/PHASE_1_REPORT.md](docs/PHASE_1_REPORT.md) (current) and
+Evidence and findings: [docs/PHASE_2_REPORT.md](docs/PHASE_2_REPORT.md) (current),
+[docs/PHASE_1_REPORT.md](docs/PHASE_1_REPORT.md) and
 [docs/PHASE_0_REPORT.md](docs/PHASE_0_REPORT.md) (foundation).
+Deployment blockers and owner actions: [docs/INFRA_REMEDIATION.md](docs/INFRA_REMEDIATION.md).
 Sources verified and their limits: [docs/SOURCE_REGISTRY.md](docs/SOURCE_REGISTRY.md).
 
 ## Phase 0 results at a glance
@@ -91,12 +93,18 @@ Real captures of the Phase 1 interface in `evidence/phase1/screenshots/`:
 [agent boundary](evidence/phase1/screenshots/07-agent-boundary.jpg) ·
 [public payment page](evidence/phase1/screenshots/01-public-payment-page.jpg)
 
+Phase 2 adds the investigation timeline in `evidence/phase2/screenshots/`:
+[investigation awaiting approval](evidence/phase2/screenshots/02-investigation-timeline.jpg) ·
+[after an operator decision](evidence/phase2/screenshots/03-investigation-decided.jpg)
+(these show a *scripted-model* trace; the page says so, and
+[docs/PHASE_2_REPORT.md](docs/PHASE_2_REPORT.md) §12 explains why).
+
 ## Quickstart
 
 ```bash
 npm ci
 npm run typecheck
-npm test          # 61 tests, real SQLite, no network
+npm test          # 102 tests, real SQLite, no network
 ```
 
 Run the whole application locally against Devnet:

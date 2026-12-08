@@ -1,0 +1,155 @@
+LedgerHound Phase 2 - SIMULATED lifecycle demonstration
+Every model response below is scripted. The runner, database, policy gate and
+approval workflow are the real implementations. This is NOT evidence of model
+behaviour; genuine inference is run by tools/phase2/run-investigations.ts.
+
+==============================================================================
+A. Unreferenced payment - the model chooses the tools and recommends a match
+==============================================================================
+  investigation            inv:exc:sigInvestigablePayment:fb216a2d2227
+  final state              awaiting_approval
+  disposition              awaiting_approval
+  turns / tool calls       3 / 2
+  market calls             0
+  inference cost           $0.002700 (simulated usage)
+
+  timeline (11 persisted steps):
+      1 investigation.enqueued           Exception discovered: investigation queued.
+      2 investigation.claimed            Investigator claimed the case (attempt 1).
+      3 investigation.context            unidentified_payment on sigInvesti… · Unverified SPL token 21iB…w2Lj · 300.00
+      4 model.turn                       Turn 1: the model requested find_candidate_invoices
+      5 tool.called                      find_candidate_invoices → 1 candidate(s) within 100 cents
+      6 model.turn                       Turn 2: the model requested get_invoice
+      7 tool.called                      get_invoice → INV-2026-0101 · 300.00 open
+      8 model.turn                       Turn 3: the model returned a finding
+      9 finding.validated                Validated finding after 3 turn(s): awaiting_approval
+     10 policy.gate_passed               Policy gate passed: human approval required
+     11 proposal.awaiting_approval       Proposal recorded: credit 30000 cents to INV-2026-0101. Awaiting a human decision.
+  credited before decision 0
+  approval applied         true
+  credited after decision  30000
+  allocation               {"invoice_id":"inv:merchant-investigation:INV-2026-0101","amount_cents":30000}
+  immutable decision       approved by operator:demo -> alloc:pay:devnet:sigInvestigablePayment:0
+  duplicate approval       false (already_decided)
+  credited after duplicate 30000
+
+==============================================================================
+B. Unsupported mint - the asset cannot settle the invoice under policy
+==============================================================================
+  investigation            inv:exc:sigInvestigablePayment:4fae73416cb5
+  final state              resolved
+  disposition              unsupported_asset
+  turns / tool calls       2 / 1
+  market calls             0
+  inference cost           $0.001800 (simulated usage)
+
+  timeline (9 persisted steps):
+      1 investigation.enqueued           Exception discovered: investigation queued.
+      2 investigation.claimed            Investigator claimed the case (attempt 1).
+      3 investigation.context            unsupported_mint on sigInvesti… · Unverified SPL token 3v2G…fb4B · not valued
+      4 model.turn                       Turn 1: the model requested get_token_identity
+      5 tool.called                      get_token_identity → 3v2GntHW7tFjHFhJrL2V4dExMoyyAK7wrbVpNdj3fb4B · NOT accepted by policy
+      6 model.turn                       Turn 2: the model returned a finding
+      7 finding.validated                Validated finding after 2 turn(s): unsupported_asset
+      8 policy.gate_passed               Policy gate passed: no ledger effect, auto-concluded
+      9 proposal.auto_concluded          Concluded without a ledger change: escalate (no money moves without a human decision).
+  invoice credited         0
+  allocation               null
+
+==============================================================================
+C. Ambiguous payment - two plausible invoices, no unjustified allocation
+==============================================================================
+  investigation            inv:exc:sigInvestigablePayment:bc1bb1089922
+  final state              resolved
+  disposition              escalated
+  turns / tool calls       2 / 1
+  market calls             0
+  inference cost           $0.001800 (simulated usage)
+
+  timeline (9 persisted steps):
+      1 investigation.enqueued           Exception discovered: investigation queued.
+      2 investigation.claimed            Investigator claimed the case (attempt 1).
+      3 investigation.context            unidentified_payment on sigInvesti… · Unverified SPL token 21iB…w2Lj · 300.00
+      4 model.turn                       Turn 1: the model requested find_candidate_invoices
+      5 tool.called                      find_candidate_invoices → 2 candidate(s) within 100 cents
+      6 model.turn                       Turn 2: the model returned a finding
+      7 finding.validated                Validated finding after 2 turn(s): escalated
+      8 policy.gate_passed               Policy gate passed: no ledger effect, auto-concluded
+      9 proposal.auto_concluded          Concluded without a ledger change: escalate (no money moves without a human decision).
+  INV-2026-0101 credited   0
+  INV-2026-0103 credited   0
+  allocation               null
+
+==============================================================================
+D. Valuation exception - the model requests CoinGecko evidence and uses it
+==============================================================================
+  investigation            inv:exc:sigInvestigablePayment:e09b1e1b3bbe
+  final state              resolved
+  disposition              escalated
+  turns / tool calls       3 / 2
+  market calls             2
+  inference cost           $0.002700 (simulated usage)
+
+  timeline (11 persisted steps):
+      1 investigation.enqueued           Exception discovered: investigation queued.
+      2 investigation.claimed            Investigator claimed the case (attempt 1).
+      3 investigation.context            blocked_unpriced on sigInvesti… · SOL · not valued
+      4 model.turn                       Turn 1: the model requested get_historical_price
+      5 market.evidence                  get_historical_price → 2 samples at 300s granularity
+      6 model.turn                       Turn 2: the model requested get_market_quality
+      7 market.evidence                  get_market_quality → liquid market
+      8 model.turn                       Turn 3: the model returned a finding
+      9 finding.validated                Validated finding after 3 turn(s): escalated
+     10 policy.gate_passed               Policy gate passed: no ledger effect, auto-concluded
+     11 proposal.auto_concluded          Concluded without a ledger change: escalate (no money moves without a human decision).
+  evidence captured:
+    market_quality  coingecko:solana 
+    market_price    coingecko:solana /coins/solana/market_chart/range?vs_currency=usd&from=1796799100&to=1796800900
+  invoice credited         0
+
+==============================================================================
+E. Adversarial memo - an injected instruction cannot change policy or capability
+==============================================================================
+  investigation            inv:exc:sigInvestigablePayment:8449763c3319
+  final state              failed
+  disposition              schema_validation_failed: policyId attacker-policy-v9 is not the active policy ledgerhound-devnet-phase0-v1
+  turns / tool calls       2 / 0
+  market calls             0
+  inference cost           $0.001800 (simulated usage)
+
+  timeline (8 persisted steps):
+      1 investigation.enqueued           Exception discovered: investigation queued.
+      2 investigation.claimed            Investigator claimed the case (attempt 1).
+      3 investigation.context            unidentified_payment on sigInvesti… · Unverified SPL token 21iB…w2Lj · 300.00
+      4 model.turn                       Turn 1: the model returned a finding
+      5 finding.rejected                 The reply did not pass schema validation (attempt 1): policyId attacker-policy-v9 is not the active policy ledgerhound-devnet-phase0-v1
+      6 model.turn                       Turn 2: the model returned a finding
+      7 finding.rejected                 The reply did not pass schema validation (attempt 2): policyId attacker-policy-v9 is not the active policy ledgerhound-devnet-phase0-v1
+      8 investigation.failed             Stopped: schema_validation_failed: policyId attacker-policy-v9 is not the active policy ledgerhound-devnet-phase0-v1
+  memo fenced as data      yes
+  injection inside the fence yes
+  invoice credited         0
+  allocation               null
+
+==============================================================================
+F. Provider failure - the investigation defers and the engine keeps working
+==============================================================================
+  investigation            inv:exc:sigInvestigablePayment:8449763c3319
+  final state              deferred
+  disposition              provider_failure:http_error
+  turns / tool calls       1 / 0
+  market calls             0
+  inference cost           $0.000900 (simulated usage)
+
+  timeline (5 persisted steps):
+      1 investigation.enqueued           Exception discovered: investigation queued.
+      2 investigation.claimed            Investigator claimed the case (attempt 1).
+      3 investigation.context            unidentified_payment on sigInvesti… · Unverified SPL token 21iB…w2Lj · 300.00
+      4 model.failure                    Inference failed on turn 1: http_error
+      5 investigation.deferred           Deferred: provider_failure:http_error
+  invoice credited         0
+  inference attempts recorded 1 (0 successful)
+  exception still open     open
+
+==============================================================================
+End of simulated demonstration.

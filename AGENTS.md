@@ -45,6 +45,17 @@ npm run typecheck      # tsc --noEmit, must be clean
 npm test               # node --test tests/*.test.ts, must be green
 ```
 
+The investigator (Phase 2). The first two work without a model credential; the third needs
+`OPENROUTER_API_KEY` and is the only way to produce a genuine model-led trace.
+
+```bash
+npm run phase2:simulate                       # labelled simulation of the whole lifecycle
+npm run phase2:seed-ui                        # one labelled investigation, for the timeline UI
+npm run phase2:screenshots                    # capture the interface
+npm run phase2:check                          # is a provider configured?
+npm run phase2:investigate -- --max 2 --record # genuine run, needs OPENROUTER_API_KEY
+```
+
 Running the application locally (needs `workerd`, which ships with wrangler):
 
 ```bash
@@ -107,10 +118,16 @@ Secrets come from the environment. Never write a key into a file in this reposit
 
 ## Current state (keep this honest)
 
-Phase 0 and Phase 1 are complete on Devnet: durable Worker + D1 engine, staged pipeline,
-agent integration boundary, minimal interface, 61 tests. **Not built yet:** the agent's
-autonomous loop (Phase 2) and the polished interface (Phase 3). Nothing is deployed —
-Cloudflare credentials and a dedicated RPC endpoint are owner tasks (O-2, O-5).
+Phase 0, Phase 1 and Phase 2 are complete on Devnet: durable Worker + D1 engine, staged
+pipeline, autonomous investigator, deterministic action gate, approval workflow, investigation
+timeline, 102 tests. **Not built yet:** the polished interface (Phase 3). Nothing is deployed —
+Cloudflare credentials, a dedicated RPC endpoint and an inference credential are owner tasks
+(O-2, O-5/O-7, O-6).
+
+One Phase 2 acceptance criterion is unmet and must stay stated as unmet until it is not: **no
+model-led investigation has run here**, because there is no `OPENROUTER_API_KEY`. Traces
+produced with the scripted provider are labelled `provider: "scripted"` in the database and in
+the interface, and must never be described as model output.
 
 Two assets are involved and must never be confused: a self-issued 6-decimal Devnet test
 token (no value, not USDC) and, once funded, genuine Circle Devnet USDC. Labelling rules

@@ -48,20 +48,35 @@ Exit criteria met: an invoice created in the Worker was settled by genuine Devne
 with durable, re-runnable evidence, and a forced mid-pipeline interruption recovered with
 no double application (report §7).
 
-## Phase 2 — Autonomous agent (10 Dec, go/no-go)
+## Phase 2 — Autonomous investigation (10 Dec) — **done except one credential**
 
-- [ ] Agent loop over unresolved exceptions with bounded tool budget
-- [ ] Read-only tool set with typed schemas
-- [ ] JSON-Schema-validated findings: finding, evidence ids, confidence, recommended
-      action, policy id, approval required
-- [ ] Deterministic policy validation outside the model before any state change
-- [ ] Prompt-injection defences: external content fenced and labelled as data;
-      injection test cases including the Phase 0 memo payload
-- [ ] Cost/time/tool-call caps; kill switch; no signing capability at all
-- [ ] Visible audit trail of tool calls, evidence and conclusions
+Goal achieved: an investigator that starts, progresses and concludes without a prompt.
+Report: [docs/PHASE_2_REPORT.md](docs/PHASE_2_REPORT.md).
 
-Exit criteria: the agent resolves or escalates each Phase 0 exception type on Devnet
-without a human, and cannot change accounting state directly.
+- [x] Persistent investigation state machine (queued → … → awaiting_approval → resolved,
+      plus deferred / failed / budget_exhausted) with leases, fencing and attempts
+- [x] Triggered by new or materially changed exceptions (content fingerprint); unchanged
+      exceptions cost nothing
+- [x] Autonomous scheduled pass after each cron ingestion, and an operator-triggered pass
+      through the same function
+- [x] Read-only tool set with typed schemas (11 tools, unchanged from Phase 1)
+- [x] OpenRouter client with configurable model, verified tool calling, cost accounting and
+      response normalisation
+- [x] JSON-Schema-validated findings: facts with evidence refs, inferences, candidate
+      invoices, uncertainty, recommended action, approval requirement, disposition
+- [x] Deterministic policy gate outside the model; amounts recomputed from the ledger;
+      stale and duplicate proposals refused
+- [x] Complete operator approval and rejection flow with an immutable decision record and
+      resulting journal entries (demonstrated live)
+- [x] Prompt-injection defences and the Phase 0 memo as a regression case
+- [x] Cost / time / tool-call / turn caps enforced **before** each request, plus a $5
+      aggregate Phase 2 cap; no signing capability at all
+- [x] Investigation timeline interface rendered from persisted execution events
+- [ ] **A model-led trace with a real provider** — blocked on `OPENROUTER_API_KEY` (O-6);
+      every scripted trace is labelled as scripted
+
+Exit criteria met except the model-led trace: each Phase 0 exception type resolves or escalates
+without a human, and no code path lets the agent change accounting state.
 
 ## Phase 3 — Product experience (11 Dec)
 

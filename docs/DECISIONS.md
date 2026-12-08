@@ -346,3 +346,114 @@ class of client-state bugs before the demo deadline.
 **Consequences.** Phase 3 replaces this with the polished static frontend; the routes and
 data shapes stay, so the swap is presentation-only. Screenshots in
 `evidence/phase1/screenshots/` record what Phase 1 actually looked like.
+
+---
+
+## D-019 — The ingest lease carries a fencing token
+
+**Date:** 2026-12-10 · **Status:** accepted
+
+**Decision.** `ingest_lock` gains a `generation` that increments on every takeover. A run
+records the generation it acquired, re-asserts ownership between stages, and every
+allocation insert is conditioned on `generation` still matching.
+
+**Why.** An expiring lease alone prevents two runs starting together but not a *paused*
+worker waking up after its lease was taken over and committing a decision computed against
+stale state. That was a real correctness gap in Phase 1, not a theoretical one.
+
+**Consequences.** A superseded run stops at the next stage boundary with `LeaseLost` and
+reports `state: skipped` rather than `failed`, because nothing of its own was wrong. The
+approval path passes `lease: null` because a human decision is already serialised by the
+proposal's own state transition. Tested by `tests/db.test.ts`.
+
+---
+
+## D-020 — Investigations are keyed by exception content, not by exception id
+
+**Date:** 2026-12-10 · **Status:** accepted
+
+**Decision.** `investigations` is unique on `(exception_id, fingerprint)`, where the
+fingerprint hashes the exception's kind and reason codes, the payment's value and state,
+and the outstanding balance of every open invoice.
+
+**Why.** Re-running inference over identical inputs is the most expensive way to produce
+no new information, and the Phase 2 budget is small. Keying on content also gives the
+behaviour we want for free: when the world changes materially (a revaluation, a candidate
+invoice being paid), a *new* investigation is created rather than the old one being
+re-run.
+
+**Consequences.** A resolved investigation is never reopened in place; it is superseded by
+a new one. `tests/investigation-runner.test.ts` asserts that a second sweep over unchanged
+state makes zero provider calls.
+
+---
+
+## D-021 — Only `escalate` and `no_action` may conclude without a human
+
+**Date:** 2026-12-10 · **Status:** accepted
+
+**Decision.** The auto-permitted action set is exactly `["escalate", "no_action"]`, both of
+which write no accounting state. `allocate` always requires an authenticated operator, even
+when the agent is certain and even when the engine agrees to the cent.
+
+**Why.** The product's promise is that it never guesses which invoice an anonymous payment
+belongs to. A model that can allocate without a human breaks that promise regardless of how
+well it reasons, and no confidence threshold makes an anonymous transfer attributable.
+
+**Consequences.** There is no code path from model output to a ledger entry that does not
+pass through `decideProposal` with an operator identity. The gate is tested against
+invented amounts, settled invoices, already-allocated payments and stale proposals.
+
+---
+
+## D-022 — The model never supplies an amount
+
+**Date:** 2026-12-10 | **Status:** accepted
+
+**Decision.** A finding may name an invoice; it may not name a credit amount that the engine
+did not compute. `validateFinding` compares any `amountCents` against
+`engineAllocation(...)`, and the policy gate recomputes it again before a decision.
+
+**Why.** Amounts are the one thing an LLM can produce plausibly and wrongly. Keeping the
+arithmetic in the deterministic engine means a hallucination cannot become a ledger entry,
+only a rejected finding.
+
+**Consequences.** The finding schema still contains `amountCents` (so the model's intent is
+visible and auditable), but a mismatch is a hard validation failure rather than a
+correction. `engineAllocation` is asserted equal to the reconciler's own output for a table
+of cases in `tests/investigation-policy.test.ts`.
+
+---
+
+## D-023 — A provider failure defers; a validation failure fails
+
+**Date:** 2026-12-10 | **Status:** accepted
+
+**Decision.** An unavailable model, rate limit, timeout or missing credential moves the
+investigation to `deferred` with a retry time. A reply that fails schema validation gets
+one repair turn and then `failed`.
+
+**Why.** They are different problems with different owners: an outage is transient and the
+case is still valid, whereas a model that cannot produce a valid finding has told us
+something about its capability for this case. Conflating them would either burn retries on
+hopeless cases or silently drop cases that only needed the provider to come back.
+
+**Consequences.** `deferred` is claimable again after the retry time and counts against
+`maxAttempts`; `failed` is terminal for that fingerprint. Neither writes accounting state.
+
+---
+
+## D-024 — Inference spend is metered separately from API credits
+
+**Date:** 2026-12-10 | **Status:** accepted
+
+**Decision.** `model_usage` records provider, model, turn, tokens, latency and micro-USD per
+call, with a `cost_reported` flag distinguishing provider-reported cost from a local
+estimate. CoinGecko usage stays in its own ledger.
+
+**Why.** A CoinGecko credit and a dollar of inference are different currencies, and a report
+that adds them together is not a budget. The aggregate cap is enforced against the sum of
+recorded inference cost before each request, not after.
+
+**Consequences.** An unreported cost is estimated from a published price table, rounded *up*,
+and marked as an estimate. Tested in `tests/model-openrouter.test.ts`.
