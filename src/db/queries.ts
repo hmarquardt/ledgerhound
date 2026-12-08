@@ -212,9 +212,13 @@ export function listAllocationForPayment(
  * Conservation roll-up.
  *
  * `excess` is defined as valued minus allocated, so it can never drift: it is the
- * money that arrived but was not applied to an invoice (overpayments and payments
- * parked in the exception queue). `unallocated` is the subset with no allocation at
- * all, which is what a merchant sees in the queue.
+ * money that arrived but was not applied to an invoice. It is now split into two
+ * separately reported quantities, because they mean different things to a merchant:
+ *
+ *   unallocatedCents  — valued, applied to nothing (unidentified / rejected / blocked)
+ *   overpaymentCents  — allocated to an invoice, with a surplus beyond what it needed
+ *
+ * Both must add up to `excessCents`, and the invariant check asserts that.
  */
 export async function conservation(db: D1Like, merchantId: string): Promise<{
   payments: number;
@@ -222,6 +226,7 @@ export async function conservation(db: D1Like, merchantId: string): Promise<{
   allocatedCents: number;
   excessCents: number;
   unallocatedCents: number;
+  overpaymentCents: number;
   invoicedCents: number;
   paidCents: number;
   overAllocatedInvoices: number;
@@ -245,6 +250,15 @@ export async function conservation(db: D1Like, merchantId: string): Promise<{
          AND NOT EXISTS (SELECT 1 FROM allocations a WHERE a.payment_id = p.id)`,
     merchantId,
   );
+  // Money that was allocated to an invoice and still exceeded it. Distinct from a
+  // receipt that was never allocated at all.
+  const surplus = await first<{ c: number | null }>(
+    db,
+    `SELECT COALESCE(SUM(p.value_cents - a.amount_cents),0) AS c FROM payments p
+        JOIN allocations a ON a.payment_id = p.id
+       WHERE p.merchant_id = ? AND p.value_cents IS NOT NULL AND p.value_cents > a.amount_cents`,
+    merchantId,
+  );
   const invoiceTotals = await first<{ invoiced: number | null; paid: number | null }>(
     db,
     `SELECT COALESCE(SUM(amount_due_cents),0) AS invoiced, COALESCE(SUM(paid_cents),0) AS paid FROM invoices WHERE merchant_id = ?`,
@@ -260,6 +274,8 @@ export async function conservation(db: D1Like, merchantId: string): Promise<{
   const valuedCents = valued?.v ?? 0;
   const allocatedCents = allocated?.a ?? 0;
   const excessCents = valuedCents - allocatedCents;
+  const unallocatedCents = parked?.c ?? 0;
+  const overpaymentCents = surplus?.c ?? 0;
   const overAllocatedInvoices = overAllocated?.c ?? 0;
 
   return {
@@ -267,10 +283,15 @@ export async function conservation(db: D1Like, merchantId: string): Promise<{
     valuedCents,
     allocatedCents,
     excessCents,
-    unallocatedCents: parked?.c ?? 0,
+    unallocatedCents,
+    overpaymentCents,
     invoicedCents: invoiceTotals?.invoiced ?? 0,
     paidCents: invoiceTotals?.paid ?? 0,
     overAllocatedInvoices,
-    conservationOk: allocatedCents + excessCents === valuedCents && overAllocatedInvoices === 0,
+    // Conservation holds only when the two excess components explain the whole gap.
+    conservationOk:
+      allocatedCents + excessCents === valuedCents &&
+      unallocatedCents + overpaymentCents === excessCents &&
+      overAllocatedInvoices === 0,
   };
 }
