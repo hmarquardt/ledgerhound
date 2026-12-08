@@ -43,6 +43,7 @@ export interface ReconcileInput {
 interface InvoiceState {
   readonly invoice: InvoiceRecord;
   paidCents: bigint;
+  toleranceAppliedCents: bigint;
 }
 
 const OUTCOME_APPROVAL: Record<ReconciliationOutcome, boolean> = {
@@ -56,9 +57,11 @@ const OUTCOME_APPROVAL: Record<ReconciliationOutcome, boolean> = {
   duplicate_ignored: false,
 };
 
-function statusFor(paidCents: bigint, dueCents: bigint): InvoiceStatus {
+function statusFor(paidCents: bigint, dueCents: bigint, toleranceCents: bigint): InvoiceStatus {
   if (paidCents === 0n) return "open";
-  return paidCents >= dueCents ? "paid" : "partially_paid";
+  // Settlement is satisfied when the residual shortfall is inside the tolerance
+  // declared on the invoice. The paid amount itself is never adjusted.
+  return paidCents + toleranceCents >= dueCents ? "paid" : "partially_paid";
 }
 
 function sortKey(fact: TransferFact): string {
@@ -82,7 +85,7 @@ export function reconcile(input: ReconcileInput): ReconciliationRun {
   const states = new Map<string, InvoiceState>();
   for (const invoice of input.invoices) {
     const opening = input.openingPaidCents?.get(invoice.id) ?? 0n;
-    states.set(invoice.id, { invoice, paidCents: opening });
+    states.set(invoice.id, { invoice, paidCents: opening, toleranceAppliedCents: 0n });
   }
 
   const byReference = new Map<string, InvoiceState>();
@@ -123,7 +126,8 @@ export function reconcile(input: ReconcileInput): ReconciliationRun {
       invoiceNumber: state.invoice.invoiceNumber,
       amountDueCents: state.invoice.amountDueCents,
       paidCents: state.paidCents,
-      status: statusFor(state.paidCents, state.invoice.amountDueCents),
+      toleranceAppliedCents: state.toleranceAppliedCents,
+      status: statusFor(state.paidCents, state.invoice.amountDueCents, state.invoice.settlementToleranceCents),
     }));
 
   return {
@@ -146,6 +150,7 @@ function base(
     allocation?: ReconcileDecision["allocation"];
     excessCents?: bigint;
     remainingCents?: bigint | null;
+    toleranceAppliedCents?: bigint;
     candidateInvoices?: ReconcileDecision["candidateInvoices"];
   },
 ): ReconcileDecision {
@@ -158,6 +163,7 @@ function base(
     allocation: overrides.allocation ?? null,
     excessCents: overrides.excessCents ?? 0n,
     remainingCents: overrides.remainingCents ?? null,
+    toleranceAppliedCents: overrides.toleranceAppliedCents ?? 0n,
     candidateInvoices: overrides.candidateInvoices ?? [],
     humanApprovalRequired: OUTCOME_APPROVAL[overrides.outcome],
     policyId: policy.policyId,
@@ -208,18 +214,30 @@ function apply(
         remainingCents: 0n,
       });
     }
+    // Credit is capped by what the invoice still needs. The tolerance below never
+    // increases the credit: it only decides whether the residual shortfall is
+    // acceptable as settlement.
     const credit = valueCents < outstanding ? valueCents : outstanding;
     const excess = valueCents - credit;
     state.paidCents += credit;
     const remaining = state.invoice.amountDueCents - state.paidCents;
 
+    const tolerance = state.invoice.settlementToleranceCents;
+    const settledByTolerance = remaining > 0n && remaining <= tolerance;
+    if (settledByTolerance) state.toleranceAppliedCents += remaining;
+
     const reasonCodes: ReconcileReasonCode[] = ["reference_match"];
     if (excess > 0n) reasonCodes.push("overpayment");
     else if (remaining === 0n) reasonCodes.push("exact_match", "settled");
+    else if (settledByTolerance) reasonCodes.push("partial_payment", "settled_within_tolerance");
     else reasonCodes.push("partial_payment");
 
     const outcome: ReconciliationOutcome =
-      excess > 0n ? "applied_overpaid" : remaining === 0n ? "applied_paid" : "applied_partial";
+      excess > 0n
+        ? "applied_overpaid"
+        : remaining === 0n || settledByTolerance
+          ? "applied_paid"
+          : "applied_partial";
 
     return base(fact, policy, {
       outcome,
@@ -233,6 +251,7 @@ function apply(
       },
       excessCents: excess,
       remainingCents: remaining,
+      toleranceAppliedCents: settledByTolerance ? remaining : 0n,
     });
   }
 

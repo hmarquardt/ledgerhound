@@ -359,6 +359,7 @@ export function extractTransfers(
       if (merchantOwner && destination !== merchantOwner) return;
       transfers.push({
         ingestKey: `${network}:${signature}:transfer:${transfers.length}`,
+        transferIndex: transfers.length,
         network,
         signature,
         slot: tx.slot,
@@ -386,7 +387,14 @@ export function extractTransfers(
 
     if (program === "spl-token" && (type === "transfer" || type === "transferChecked")) {
       const emitted = tokenTransferFact(context, info, type, ordinal, location, warnings);
-      if (emitted) transfers.push({ ...emitted, ingestKey: `${network}:${signature}:transfer:${transfers.length}` });
+      if (emitted) {
+        const transferIndex = transfers.length;
+        transfers.push({
+          ...emitted,
+          transferIndex,
+          ingestKey: `${network}:${signature}:transfer:${transferIndex}`,
+        });
+      }
     }
   });
 
@@ -457,6 +465,7 @@ function tokenTransferFact(
   }
 
   return {
+    transferIndex: -1, // replaced by the caller once the position is known
     network: context.network,
     signature: context.signature,
     slot: context.slot,

@@ -264,3 +264,99 @@ Conditions:
 **Stop point: Phase 0 checkpoint reached, awaiting owner review.**
 
 
+
+---
+
+## 11. Closeout corrections (requested at Phase 1 authorization)
+
+### 11.1 The one-cent shortfall, fully reconciled
+
+Everything below is from `evidence/phase0/reconciliation.json` and reproduces exactly
+with integer arithmetic (no floating point in the chain of reasoning).
+
+**Inputs**
+
+| Quantity | Value |
+|---|---|
+| Invoice INV-2026-1002 amount due | `500` cents = $5.00 |
+| Transfer amount (on chain) | `83,131,019` lamports = 0.083131019 SOL (9 dp) |
+| Price at sizing time (19:55:00 sample, live call during `devnet:pay`) | `60,146,021` µUSD = $60.146021 |
+| Payment block time | 19:59:11 UTC |
+| Price used at settlement (nearest sample: 20:00:00, 49 s away) | `60,019,018` µUSD = $60.019018 |
+
+**Step 1 — how the lamport amount was chosen.**
+
+```
+target_micros   = 500 cents × 10,000        = 5,000,000 µUSD   (= $5.00)
+lamports        = round_half_up(5,000,000 × 1e9 / 60,146,021)
+                = 83,131,019   (remainder 45,620,622 of 1e9)
+```
+
+So at the sizing price the payment was worth exactly `5,000,000 µUSD` = `500` cents.
+
+**Step 2 — what the engine actually valued it at.**
+
+```
+value_micros    = round_half_up(83,131,019 × 60,019,018 / 1e9)
+                = 4,989,442 µUSD   (exact quotient 4,989,442, remainder 125,719,342)
+value_cents     = round_half_up(4,989,442 / 10,000)
+                = 499 cents        (exact 498.9442 cents)
+```
+
+**Step 3 — what the ledger recorded.**
+
+| Field | Value |
+|---|---|
+| `value_cents` (the payment's own value) | `499` |
+| `allocated` to INV-2026-1002 | `499` (= min(value, outstanding) = min(499, 500)) |
+| `remaining` on the invoice | `1` |
+| `excess` | `0` |
+| Settlement tolerance on the invoice | `0` (Phase 0 policy) |
+| Outcome | `applied_partial`, reason `partial_payment`, not settled |
+
+**Where the cent comes from.** The market moved between the two samples:
+`60,146,021 → 60,019,018` µUSD is **−0.2111%**. In USD terms the valuation difference
+is `5,000,000 − 4,989,442 = 10,558 µUSD = $0.010558`. The cents rounding rule
+(`round_half_up(micros / 10,000)`) turns that into a **1-cent** ledger shortfall
+(`500 − 499`). Nothing else contributes: the token quantity is unchanged, the invoice
+amount is unchanged, and no rounding is applied twice.
+
+**What tolerance would change, and what it would not.** With a settlement tolerance of
+2 cents on that invoice:
+
+| Field | Without tolerance | With 2-cent tolerance |
+|---|---|---|
+| `value_cents` | `499` | `499` (**unchanged — the receivable is never rewritten**) |
+| `allocated` | `499` | `499` |
+| `tolerance_applied_cents` | `0` | `1` |
+| Invoice status | `partially_paid` | `paid` (settled within declared tolerance) |
+
+That is the design requirement in Phase 1: tolerance changes the *settlement verdict*
+and is recorded separately, while the actual amount received remains visible and
+unmodified.
+
+### 11.2 Scenario identifiers renamed
+
+The SPL scenarios were originally called `usdc-referenced` / `usdc-unreferenced`.
+That implied genuine Circle USDC had been transferred. It had not, so they are now
+`token-referenced` / `token-unreferenced`, naming the asset for what it is: a
+self-issued 6-decimal Devnet mint (`21iBJv1vsZc2DNFZ8PWZf5NLzND9CGAmQX9ZDXZGw2Lj`) with
+no monetary value.
+
+Scope of the change: presentation labels only.
+
+- Raw chain payloads in `evidence/phase0/raw/` are **byte-identical** and were not
+touched.
+- The four transaction signatures, slots and block times are unchanged, and
+  `devnet:verify` still reports 4/4 with zero mismatches.
+- `tools/phase0/scenario-labels.ts` keeps a mapping so any evidence written under the
+  old labels still resolves and the proof stays reproducible.
+- The decisions, valuations and conservation totals are unchanged by the rename
+  (`155,574 = 125,574 + 30,000`).
+
+### 11.3 Genuine Devnet USDC is an owner-assisted task
+
+No further engineering effort will be spent trying to defeat CAPTCHA-protected
+faucets. The task is recorded in [OWNER_TASKS.md](OWNER_TASKS.md) with exact steps, and
+the application supports the real mint by configuration alone (`spl:4zMMC9sr...`, 6
+decimals, declared dollar peg).

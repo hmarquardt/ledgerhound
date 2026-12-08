@@ -1,11 +1,11 @@
 {
   "network": "devnet",
   "rpcEndpoint": "https://api.devnet.solana.com",
-  "verifiedAt": "2026-12-08T20:06:16.149Z",
+  "verifiedAt": "2026-12-08T20:41:41.746Z",
   "disclaimer": "Devnet only, no monetary value. Amounts are integer base units; native SOL amounts are lamports.",
   "transactions": [
     {
-      "scenario": "usdc-referenced",
+      "scenario": "token-referenced",
       "signature": "3xMEaxt8EEEghKz2EEV9bf6W24nEsMkc6397z1VNKfpgiwoWpUb2JAUFwHdnN2NvZBeqnXwwuNLV1JtVoALGZsTK",
       "network": "devnet",
       "confirmationStatus": "finalized",
@@ -37,7 +37,7 @@
       "mismatches": []
     },
     {
-      "scenario": "usdc-unreferenced",
+      "scenario": "token-unreferenced",
       "signature": "5gJmvqye3QMpc2pdiFtRycbq8jJTidvmMfGGnRsyAYfjMzC49Un9cBeDNPDN9Z6XvhYTPgzufKeq4Sg1vaLwrNLP",
       "network": "devnet",
       "confirmationStatus": "finalized",

@@ -45,8 +45,8 @@ const MEMO_PROGRAM = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
 const PAYMENTS_PATH = join(EVIDENCE_DIR, "payments.json");
 
 export type ScenarioName =
-  | "usdc-referenced"
-  | "usdc-unreferenced"
+  | "token-referenced"
+  | "token-unreferenced"
   | "sol-valued"
   | "unsupported-mint";
 
@@ -165,7 +165,7 @@ async function sendTokenPayment(options: {
     to: merchant.publicKey.toBase58(),
     reference: options.reference,
     invoiceNumber:
-      options.scenario === "usdc-referenced"
+      options.scenario === "token-referenced"
         ? "INV-2026-1001"
         : options.scenario === "sol-valued"
           ? "INV-2026-1002"
@@ -203,10 +203,10 @@ async function main(): Promise<void> {
 
   const persist = () => writeJson(PAYMENTS_PATH, records);
 
-  if (shouldRun("usdc-referenced")) {
+  if (shouldRun("token-referenced")) {
     records.push(
       await sendTokenPayment({
-        scenario: "usdc-referenced",
+        scenario: "token-referenced",
         payerRole: "customer_a",
         mint: testUsdc.address,
         decimals: testUsdc.decimals,
@@ -218,15 +218,15 @@ async function main(): Promise<void> {
         note: "Self-issued 6-decimal Devnet test token (NOT Circle USDC). Reference and memo present.",
       }),
     );
-    console.log(`usdc-referenced    ${records[records.length - 1]?.signature}`);
+    console.log(`token-referenced   ${records[records.length - 1]?.signature}`);
     persist();
     await sleep(2_000);
   }
 
-  if (shouldRun("usdc-unreferenced")) {
+  if (shouldRun("token-unreferenced")) {
     records.push(
       await sendTokenPayment({
-        scenario: "usdc-unreferenced",
+        scenario: "token-unreferenced",
         payerRole: "customer_b",
         mint: testUsdc.address,
         decimals: testUsdc.decimals,
@@ -238,7 +238,7 @@ async function main(): Promise<void> {
         note: "No reference and no memo, matching a customer who simply sent tokens to the address.",
       }),
     );
-    console.log(`usdc-unreferenced  ${records[records.length - 1]?.signature}`);
+    console.log(`token-unreferenced ${records[records.length - 1]?.signature}`);
     persist();
     await sleep(2_000);
   }

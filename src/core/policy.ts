@@ -42,7 +42,20 @@ export interface MerchantPolicy {
   readonly autoApplyUnreferenced: false;
   /** Candidate window for unreferenced payments, in USD cents. */
   readonly unreferencedCandidateWindowCents: bigint;
+  /**
+   * Default shortfall (USD cents) stamped onto new invoices as acceptable
+   * settlement. New invoices copy this value, so changing the policy later cannot
+   * re-settle an invoice that was already issued.
+   */
+  readonly defaultSettlementToleranceCents: bigint;
 }
+
+/**
+ * Hard ceiling on settlement tolerance. Above this, a "settled" invoice would hide
+ * a discrepancy material enough that a human must decide, so the policy is refused
+ * rather than trusted.
+ */
+export const MAX_SETTLEMENT_TOLERANCE_CENTS = 5000n;
 
 export class PolicyError extends Error {
   readonly code: string;
@@ -88,6 +101,15 @@ export function assertPolicyIsSound(policy: MerchantPolicy): void {
   }
   if (policy.priceMaxSkewSeconds <= 0) {
     throw new PolicyError("invalid_skew", "priceMaxSkewSeconds must be positive");
+  }
+  if (policy.defaultSettlementToleranceCents < 0n) {
+    throw new PolicyError("invalid_tolerance", "settlement tolerance cannot be negative");
+  }
+  if (policy.defaultSettlementToleranceCents > MAX_SETTLEMENT_TOLERANCE_CENTS) {
+    throw new PolicyError(
+      "tolerance_too_large",
+      `settlement tolerance ${policy.defaultSettlementToleranceCents} exceeds the ${MAX_SETTLEMENT_TOLERANCE_CENTS} cent ceiling`,
+    );
   }
   if (policy.autoApplyUnreferenced !== false) {
     throw new PolicyError(

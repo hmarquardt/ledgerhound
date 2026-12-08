@@ -25,6 +25,7 @@ import { reconcile } from "../../src/core/reconcile.ts";
 import { formatUsdCents } from "../../src/core/money.ts";
 import type { TransferFact, Valuation } from "../../src/core/types.ts";
 import { buildInvoices, buildPolicy } from "../phase0/scenario.ts";
+import { canonicalScenario } from "./scenario-labels.ts";
 import { loadRegistry } from "../devnet-sim/assets.ts";
 import { EVIDENCE_DIR, readJson, writeJson } from "../devnet-sim/lib.ts";
 
@@ -218,7 +219,7 @@ async function main(): Promise<void> {
 
   const summary = (run: ReturnType<typeof reconcile>) =>
     run.decisions.map((decision) => ({
-      scenario: scenarioBySignature.get(decision.signature) ?? "unknown",
+      scenario: canonicalScenario(scenarioBySignature.get(decision.signature) ?? "unknown"),
       signature: decision.signature,
       outcome: decision.outcome,
       reasonCodes: decision.reasonCodes,
@@ -276,7 +277,7 @@ async function main(): Promise<void> {
   });
 
   for (const decision of run1.decisions) {
-    const scenario = scenarioBySignature.get(decision.signature) ?? "unknown";
+    const scenario = canonicalScenario(scenarioBySignature.get(decision.signature) ?? "unknown");
     const value = decision.valuation.valueCents;
     console.log(
       `${scenario.padEnd(18)} ${decision.outcome.padEnd(24)} value=${value === null ? "-" : `$${formatUsdCents(value)}`} ` +

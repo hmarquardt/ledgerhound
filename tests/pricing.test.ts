@@ -42,6 +42,7 @@ function policy(overrides: Partial<MerchantPolicy> = {}): MerchantPolicy {
     minimumConfirmation: "confirmed",
     autoApplyUnreferenced: false,
     unreferencedCandidateWindowCents: 100n,
+    defaultSettlementToleranceCents: 0n,
     ...overrides,
   };
 }
@@ -49,6 +50,7 @@ function policy(overrides: Partial<MerchantPolicy> = {}): MerchantPolicy {
 function solFact(overrides: Partial<TransferFact> = {}): TransferFact {
   return {
     ingestKey: "k",
+    transferIndex: 0,
     network: "devnet",
     signature: "sig",
     slot: 1,

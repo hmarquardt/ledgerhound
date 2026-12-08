@@ -51,6 +51,12 @@ export type ConfirmationStatus = "processed" | "confirmed" | "finalized";
 export interface TransferFact {
   /** Deterministic ingestion key: `network:signature:transfer:<index>`. */
   readonly ingestKey: string;
+  /**
+   * Position of this credit within its transaction. Chain identity of a payment
+   * is (network, signature, transferIndex): a transaction may carry several
+   * credits to the merchant, and each is a separate receivable event.
+   */
+  readonly transferIndex: number;
   readonly network: Network;
   readonly signature: string;
   readonly slot: number;
@@ -101,6 +107,12 @@ export interface InvoiceRecord {
   readonly issuedAt: string;
   readonly dueAt: string | null;
   readonly memoLabel: string;
+  /**
+   * Declared shortfall (in USD cents) that is still accepted as full settlement.
+   * Captured on the invoice at creation so a later policy change cannot
+   * retroactively re-settle or un-settle historical invoices.
+   */
+  readonly settlementToleranceCents: bigint;
 }
 
 // ---------------------------------------------------------------------------
@@ -177,7 +189,9 @@ export type ReconcileReasonCode =
   /** Value exceeds the outstanding balance. */
   | "overpayment"
   /** Invoice settled by this ingestion. */
-  | "settled";
+  | "settled"
+  /** Settled only because the declared tolerance covered the residual shortfall. */
+  | "settled_within_tolerance";
 
 export type ReconciliationOutcome =
   /** Applied to an invoice and the invoice is now paid. */
@@ -223,6 +237,12 @@ export interface ReconcileDecision {
   readonly excessCents: bigint;
   /** Remaining balance on the matched invoice after this decision. */
   readonly remainingCents: bigint | null;
+  /**
+   * Shortfall that the invoice's declared tolerance absorbed in order to settle.
+   * Always separate from `valuation.valueCents`: the amount received is never
+   * rewritten to match the invoice.
+   */
+  readonly toleranceAppliedCents: bigint;
   readonly candidateInvoices: readonly CandidateInvoice[];
   readonly humanApprovalRequired: boolean;
   readonly policyId: string;
@@ -233,6 +253,7 @@ export interface InvoiceStateAfterRun {
   readonly invoiceNumber: string;
   readonly amountDueCents: bigint;
   readonly paidCents: bigint;
+  readonly toleranceAppliedCents: bigint;
   readonly status: InvoiceStatus;
 }
 

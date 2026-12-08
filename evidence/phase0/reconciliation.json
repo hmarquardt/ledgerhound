@@ -3,7 +3,7 @@
     "engine": "ledgerhound/src/core/reconcile.ts",
     "policyId": "ledgerhound-devnet-phase0-v1",
     "network": "devnet",
-    "generatedAt": "2026-12-08T20:06:18.680Z",
+    "generatedAt": "2026-12-08T20:41:42.025Z",
     "disclaimer": "Devnet only. Values are simulated reference valuations of valueless Devnet assets, produced with integer arithmetic.",
     "inputs": {
       "transactions": "evidence/phase0/transactions.json",
@@ -167,7 +167,7 @@
   "run1_first_ingestion": {
     "decisions": [
       {
-        "scenario": "usdc-referenced",
+        "scenario": "token-referenced",
         "signature": "3xMEaxt8EEEghKz2EEV9bf6W24nEsMkc6397z1VNKfpgiwoWpUb2JAUFwHdnN2NvZBeqnXwwuNLV1JtVoALGZsTK",
         "outcome": "applied_paid",
         "reasonCodes": [
@@ -186,7 +186,7 @@
         "priceAsOfIso": "2026-12-08T19:58:56.000Z"
       },
       {
-        "scenario": "usdc-unreferenced",
+        "scenario": "token-unreferenced",
         "signature": "5gJmvqye3QMpc2pdiFtRycbq8jJTidvmMfGGnRsyAYfjMzC49Un9cBeDNPDN9Z6XvhYTPgzufKeq4Sg1vaLwrNLP",
         "outcome": "unidentified_payment",
         "reasonCodes": [
@@ -275,7 +275,7 @@
   "run2_idempotent_reingest": {
     "decisions": [
       {
-        "scenario": "usdc-referenced",
+        "scenario": "token-referenced",
         "signature": "3xMEaxt8EEEghKz2EEV9bf6W24nEsMkc6397z1VNKfpgiwoWpUb2JAUFwHdnN2NvZBeqnXwwuNLV1JtVoALGZsTK",
         "outcome": "duplicate_ignored",
         "reasonCodes": [
@@ -292,7 +292,7 @@
         "priceAsOfIso": "2026-12-08T19:58:56.000Z"
       },
       {
-        "scenario": "usdc-unreferenced",
+        "scenario": "token-unreferenced",
         "signature": "5gJmvqye3QMpc2pdiFtRycbq8jJTidvmMfGGnRsyAYfjMzC49Un9cBeDNPDN9Z6XvhYTPgzufKeq4Sg1vaLwrNLP",
         "outcome": "duplicate_ignored",
         "reasonCodes": [
@@ -377,7 +377,7 @@
   "run3_duplicate_payment": {
     "decisions": [
       {
-        "scenario": "usdc-referenced",
+        "scenario": "token-referenced",
         "signature": "3xMEaxt8EEEghKz2EEV9bf6W24nEsMkc6397z1VNKfpgiwoWpUb2JAUFwHdnN2NvZBeqnXwwuNLV1JtVoALGZsTK",
         "outcome": "applied_paid",
         "reasonCodes": [
@@ -396,7 +396,7 @@
         "priceAsOfIso": "2026-12-08T19:58:56.000Z"
       },
       {
-        "scenario": "usdc-unreferenced",
+        "scenario": "token-unreferenced",
         "signature": "5gJmvqye3QMpc2pdiFtRycbq8jJTidvmMfGGnRsyAYfjMzC49Un9cBeDNPDN9Z6XvhYTPgzufKeq4Sg1vaLwrNLP",
         "outcome": "unidentified_payment",
         "reasonCodes": [
@@ -502,7 +502,7 @@
   "run4_stale_price": {
     "decisions": [
       {
-        "scenario": "usdc-referenced",
+        "scenario": "token-referenced",
         "signature": "3xMEaxt8EEEghKz2EEV9bf6W24nEsMkc6397z1VNKfpgiwoWpUb2JAUFwHdnN2NvZBeqnXwwuNLV1JtVoALGZsTK",
         "outcome": "applied_paid",
         "reasonCodes": [
@@ -521,7 +521,7 @@
         "priceAsOfIso": "2026-12-08T19:58:56.000Z"
       },
       {
-        "scenario": "usdc-unreferenced",
+        "scenario": "token-unreferenced",
         "signature": "5gJmvqye3QMpc2pdiFtRycbq8jJTidvmMfGGnRsyAYfjMzC49Un9cBeDNPDN9Z6XvhYTPgzufKeq4Sg1vaLwrNLP",
         "outcome": "unidentified_payment",
         "reasonCodes": [
@@ -609,7 +609,7 @@
   "run5_price_unavailable": {
     "decisions": [
       {
-        "scenario": "usdc-referenced",
+        "scenario": "token-referenced",
         "signature": "3xMEaxt8EEEghKz2EEV9bf6W24nEsMkc6397z1VNKfpgiwoWpUb2JAUFwHdnN2NvZBeqnXwwuNLV1JtVoALGZsTK",
         "outcome": "applied_paid",
         "reasonCodes": [
@@ -628,7 +628,7 @@
         "priceAsOfIso": "2026-12-08T19:58:56.000Z"
       },
       {
-        "scenario": "usdc-unreferenced",
+        "scenario": "token-unreferenced",
         "signature": "5gJmvqye3QMpc2pdiFtRycbq8jJTidvmMfGGnRsyAYfjMzC49Un9cBeDNPDN9Z6XvhYTPgzufKeq4Sg1vaLwrNLP",
         "outcome": "unidentified_payment",
         "reasonCodes": [

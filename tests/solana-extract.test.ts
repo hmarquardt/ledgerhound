@@ -50,8 +50,8 @@ function extract(scenario: string) {
 }
 
 test("referenced token payment yields one credit with mint, amount and reference", () => {
-  const { entry } = load("usdc-referenced");
-  const result = extract("usdc-referenced");
+  const { entry } = load("token-referenced");
+  const result = extract("token-referenced");
 
   assert.equal(result.transfers.length, 1);
   assert.equal(result.transactionError, null);
@@ -68,7 +68,7 @@ test("referenced token payment yields one credit with mint, amount and reference
 });
 
 test("reference candidates exclude programs, the mint and the merchant", () => {
-  const result = extract("usdc-referenced");
+  const result = extract("token-referenced");
   const candidates = result.referenceCandidates;
   for (const key of [
     "11111111111111111111111111111111",
@@ -83,7 +83,7 @@ test("reference candidates exclude programs, the mint and the merchant", () => {
 });
 
 test("unreferenced token payment carries no reference and no memo", () => {
-  const result = extract("usdc-unreferenced");
+  const result = extract("token-unreferenced");
   assert.equal(result.transfers.length, 1);
   const credit = result.transfers[0]!;
   assert.equal(credit.amountMinor, 300_000_000n);

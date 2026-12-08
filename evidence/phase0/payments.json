@@ -1,6 +1,6 @@
 [
   {
-    "scenario": "usdc-referenced",
+    "scenario": "token-referenced",
     "signature": "3xMEaxt8EEEghKz2EEV9bf6W24nEsMkc6397z1VNKfpgiwoWpUb2JAUFwHdnN2NvZBeqnXwwuNLV1JtVoALGZsTK",
     "explorerUrl": "https://explorer.solana.com/tx/3xMEaxt8EEEghKz2EEV9bf6W24nEsMkc6397z1VNKfpgiwoWpUb2JAUFwHdnN2NvZBeqnXwwuNLV1JtVoALGZsTK?cluster=devnet",
     "sentAt": "2026-12-08T19:58:57.405Z",
@@ -15,10 +15,10 @@
     "invoiceNumber": "INV-2026-1001",
     "memo": "INV-2026-1001 Brand identity sprint",
     "solPriceUsdMicrosAtSizing": null,
-    "note": "Self-issued 6-decimal Devnet test token (NOT Circle USDC). Reference and memo present."
+    "note": "Self-issued 6-decimal Devnet test token (NOT USDC, NOT an asset with monetary value). Reference and memo present."
   },
   {
-    "scenario": "usdc-unreferenced",
+    "scenario": "token-unreferenced",
     "signature": "5gJmvqye3QMpc2pdiFtRycbq8jJTidvmMfGGnRsyAYfjMzC49Un9cBeDNPDN9Z6XvhYTPgzufKeq4Sg1vaLwrNLP",
     "explorerUrl": "https://explorer.solana.com/tx/5gJmvqye3QMpc2pdiFtRycbq8jJTidvmMfGGnRsyAYfjMzC49Un9cBeDNPDN9Z6XvhYTPgzufKeq4Sg1vaLwrNLP?cluster=devnet",
     "sentAt": "2026-12-08T19:59:00.319Z",

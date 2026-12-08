@@ -97,6 +97,10 @@ export function buildInvoices(assets: ScenarioAssetSet): InvoiceRecord[] {
     issuedAt,
     dueAt: definition.dueAt,
     memoLabel: definition.memoLabel,
+    // Phase 0 intentionally declares zero tolerance so the committed evidence
+    // keeps showing the raw 1-cent shortfall. Tolerance is exercised in Phase 1
+    // tests and in the demo scenario instead.
+    settlementToleranceCents: 0n,
   }));
 }
 
@@ -127,6 +131,7 @@ export function buildPolicy(assets: ScenarioAssetSet): MerchantPolicy {
     minimumConfirmation: "confirmed",
     autoApplyUnreferenced: false,
     unreferencedCandidateWindowCents: 100n,
+    defaultSettlementToleranceCents: 0n,
   };
   assertPolicyIsSound(policy);
   return policy;

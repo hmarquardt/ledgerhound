@@ -23,6 +23,7 @@ function policy(): MerchantPolicy {
     minimumConfirmation: "confirmed",
     autoApplyUnreferenced: false,
     unreferencedCandidateWindowCents: 100n,
+    defaultSettlementToleranceCents: 0n,
   };
 }
 
@@ -41,6 +42,7 @@ function invoice(
     issuedAt: "2026-12-08T00:00:00.000Z",
     dueAt: overrides.dueAt ?? null,
     memoLabel: "test",
+    settlementToleranceCents: overrides.settlementToleranceCents ?? 0n,
   };
 }
 
@@ -50,6 +52,7 @@ function fact(overrides: Partial<TransferFact> = {}): TransferFact {
   factCounter += 1;
   return {
     ingestKey: overrides.ingestKey ?? `devnet:sig${factCounter}:transfer:0`,
+    transferIndex: 0,
     network: "devnet",
     signature: overrides.signature ?? `sig${factCounter}`,
     slot: overrides.slot ?? 100 + factCounter,
