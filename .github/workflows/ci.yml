@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          # Node 22.6+ runs TypeScript directly via type stripping, which is how
+          # the test suite and local tooling execute.
+          node-version: "22.14.0"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Guard against committed secrets
+        run: |
+          set -euo pipefail
+          # Committed key material, env files or wallet dumps fail the build.
+          if git ls-files | grep -E '(^|/)\.env$|\.dev\.vars$|(^|/)\.wallets/|\.pem$|id\.json$'; then
+            echo "Refusing to accept committed secret material." >&2
+            exit 1
+          fi
+          # Key-shaped strings in tracked files (base58 43/44-char secrets are not
+          # detectable, but obvious API key prefixes are).
+          if git grep -nIE 'x-cg-(pro|demo)-api-key[[:space:]]*[:=][[:space:]]*[A-Za-z0-9]{10,}' -- . ':!*.md' ':!docs/*'; then
+            echo "Hard-coded CoinGecko key found." >&2
+            exit 1
+          fi

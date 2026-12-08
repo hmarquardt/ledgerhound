@@ -1,0 +1,38 @@
+{
+  "purpose": "Phase 0 Devnet funding",
+  "network": "devnet",
+  "note": "Devnet SOL has no monetary value. Sourced from an existing Elastic Banana Devnet-only wallet because the RPC airdrop is closed and the web faucet requires a human captcha.",
+  "createdAt": "2026-12-08T19:59:08.353Z",
+  "sourceWallet": "6opBRnfeinTk5aeTErx59XPjNqZgof4pAtErQmUSTB48",
+  "sourceBalanceBeforeLamports": "878770000",
+  "totalLamportsSent": "147197300",
+  "signature": "3nWdwBAhjmt4h5zUAMpgZtft7MB3B7fW3Gxd5vhYbZUVybziqdnd5QGWCriMxVGCrdmEJ9BPAutydE12efmdFDwd",
+  "explorerUrl": "https://explorer.solana.com/tx/3nWdwBAhjmt4h5zUAMpgZtft7MB3B7fW3Gxd5vhYbZUVybziqdnd5QGWCriMxVGCrdmEJ9BPAutydE12efmdFDwd?cluster=devnet",
+  "wallets": [
+    {
+      "role": "merchant",
+      "publicKey": "2M7jpeCj4jhuZBfoycTy1zda5BAKK463KSApGYbJpY3t",
+      "lamports": "20000000"
+    },
+    {
+      "role": "customer_a",
+      "publicKey": "9AzthZNHXX6uw4EEDx7B4JCaDQUZ3FibPDjnHHm7doWZ",
+      "lamports": "15000000"
+    },
+    {
+      "role": "customer_b",
+      "publicKey": "9L92F5NoTXVViBoLvtYmrJ8CqHzpc7QUcYX9U5BbW69d",
+      "lamports": "10000000"
+    },
+    {
+      "role": "customer_c",
+      "publicKey": "5J3mcqgDSMSNYhRrnb5HccS3LKedL8iXSUpaRNT5HZAC",
+      "lamports": "200000000"
+    },
+    {
+      "role": "issuer",
+      "publicKey": "7hnSGNMny4kwZVGEHFAd9cPPrnj6CrRHv1Ega8PgrS5N",
+      "lamports": "15000000"
+    }
+  ]
+}

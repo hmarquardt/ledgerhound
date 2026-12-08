@@ -1,0 +1,113 @@
+{
+  "status": {
+    "confirmationStatus": "finalized",
+    "confirmations": null,
+    "err": null,
+    "slot": 530935443,
+    "status": {
+      "Ok": null
+    }
+  },
+  "transaction": {
+    "blockTime": 1796759951,
+    "meta": {
+      "computeUnitsConsumed": 12386,
+      "costUnits": 13740,
+      "err": null,
+      "fee": 5000,
+      "innerInstructions": [],
+      "logMessages": [
+        "Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr invoke [1]",
+        "Program log: Memo (len 30): \"INV-2026-1002 Monthly retainer\"",
+        "Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr consumed 12236 of 203000 compute units",
+        "Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr success",
+        "Program 11111111111111111111111111111111 invoke [1]",
+        "Program 11111111111111111111111111111111 success"
+      ],
+      "postBalances": [
+        116863981,
+        103131019,
+        1,
+        0,
+        41509619334
+      ],
+      "postTokenBalances": [],
+      "preBalances": [
+        200000000,
+        20000000,
+        1,
+        0,
+        41509619334
+      ],
+      "preTokenBalances": [],
+      "rewards": [],
+      "status": {
+        "Ok": null
+      }
+    },
+    "slot": 530935443,
+    "transaction": {
+      "message": {
+        "accountKeys": [
+          {
+            "pubkey": "5J3mcqgDSMSNYhRrnb5HccS3LKedL8iXSUpaRNT5HZAC",
+            "signer": true,
+            "source": "transaction",
+            "writable": true
+          },
+          {
+            "pubkey": "2M7jpeCj4jhuZBfoycTy1zda5BAKK463KSApGYbJpY3t",
+            "signer": false,
+            "source": "transaction",
+            "writable": true
+          },
+          {
+            "pubkey": "11111111111111111111111111111111",
+            "signer": false,
+            "source": "transaction",
+            "writable": false
+          },
+          {
+            "pubkey": "4W8Lgp7x5TBt8wCsxcCpQb1EFqUg8RjMnpyTcWDpk96z",
+            "signer": false,
+            "source": "transaction",
+            "writable": false
+          },
+          {
+            "pubkey": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
+            "signer": false,
+            "source": "transaction",
+            "writable": false
+          }
+        ],
+        "instructions": [
+          {
+            "parsed": "INV-2026-1002 Monthly retainer",
+            "program": "spl-memo",
+            "programId": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
+            "stackHeight": 1
+          },
+          {
+            "parsed": {
+              "info": {
+                "destination": "2M7jpeCj4jhuZBfoycTy1zda5BAKK463KSApGYbJpY3t",
+                "lamports": 83131019,
+                "source": "5J3mcqgDSMSNYhRrnb5HccS3LKedL8iXSUpaRNT5HZAC"
+              },
+              "type": "transfer"
+            },
+            "program": "system",
+            "programId": "11111111111111111111111111111111",
+            "stackHeight": 1
+          }
+        ],
+        "recentBlockhash": "AaGGS3jRqqwNeaWL2f2GrufXfYHwwg7rPdZzS7aqwhYo"
+      },
+      "signatures": [
+        "5fBQ86ZKJr1FUSr2qpMCGE4szHkV7DRKfBUfb2hnoSCG1qFP5cSYLRicKkkBuEyTMapu2HqsLRHxriA6ZkwG1ESW"
+      ]
+    },
+    "transactionIndex": 0,
+    "version": "legacy"
+  }
+}

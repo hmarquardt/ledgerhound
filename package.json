@@ -1,0 +1,32 @@
+{
+  "name": "ledgerhound",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Autonomous crypto accounts receivable. An Elastic Banana product.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "wallets:init": "node tools/devnet-sim/wallets.ts init",
+    "wallets:show": "node tools/devnet-sim/wallets.ts show",
+    "devnet:fund": "node tools/devnet-sim/fund.ts",
+    "devnet:usdc": "node tools/devnet-sim/usdc.ts",
+    "devnet:pay": "node tools/devnet-sim/pay.ts",
+    "devnet:verify": "node tools/devnet-sim/verify.ts",
+    "phase0:evidence": "node tools/phase0/build-evidence.ts",
+    "phase0:pricing": "node tools/phase0/capture-pricing.ts",
+    "phase0:report": "node tools/phase0/report.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260101.0",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/web3.js": "^1.98.4",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0",
+    "wrangler": "^4.172.0"
+  }
+}

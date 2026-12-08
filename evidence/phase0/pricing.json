@@ -1,0 +1,105 @@
+{
+  "purpose": "Historical SOL/USD price evidence for the Phase 0 Devnet SOL payment",
+  "networkOfPayment": "devnet",
+  "createdAt": "2026-12-08T20:00:10.089Z",
+  "disclaimer": "Devnet SOL is not real SOL. A market price applied to a Devnet transfer is a simulated reference valuation, not an execution price.",
+  "payment": {
+    "signature": "5fBQ86ZKJr1FUSr2qpMCGE4szHkV7DRKfBUfb2hnoSCG1qFP5cSYLRicKkkBuEyTMapu2HqsLRHxriA6ZkwG1ESW",
+    "blockTime": 1796759951,
+    "blockTimeIso": "2026-12-08T19:59:11.000Z",
+    "lamports": "83131019"
+  },
+  "endpoint": {
+    "host": "pro-api.coingecko.com",
+    "path": "/coins/solana/market_chart/range?vs_currency=usd&from=1796759051&to=1796760851",
+    "authHeader": "x-cg-pro-api-key",
+    "requestedFrom": "2026-12-08T19:44:11.000Z",
+    "requestedTo": "2026-12-08T20:14:11.000Z",
+    "requestedFromUnix": 1796759051,
+    "requestedToUnix": 1796760851
+  },
+  "observed": {
+    "httpStatus": 200,
+    "samplesReturned": 3,
+    "granularitySeconds": 300,
+    "firstSampleIso": "2026-12-08T19:45:00.000Z",
+    "lastSampleIso": "2026-12-08T19:55:00.000Z",
+    "samples": [
+      {
+        "asOfUnix": 1796759100,
+        "asOfIso": "2026-12-08T19:45:00.000Z",
+        "priceUsdMicros": "60320335",
+        "priceUsd": 60.320335
+      },
+      {
+        "asOfUnix": 1796759400,
+        "asOfIso": "2026-12-08T19:50:00.000Z",
+        "priceUsdMicros": "60181663",
+        "priceUsd": 60.181663
+      },
+      {
+        "asOfUnix": 1796759700,
+        "asOfIso": "2026-12-08T19:55:00.000Z",
+        "priceUsdMicros": "60146021",
+        "priceUsd": 60.146021
+      }
+    ]
+  },
+  "unavailableProbe": {
+    "outcome": "error",
+    "message": "CoinGecko HTTP 404: {\"error\":\"coin not found\"}",
+    "interpretation": "An unknown coin id fails loudly. LedgerHound treats this as price_unavailable and blocks the accounting change rather than substituting a guess."
+  },
+  "credits": {
+    "pricingCallsThisRun": 4,
+    "requested": [
+      {
+        "at": "2026-12-08T20:00:08.000Z",
+        "host": "pro-api.coingecko.com",
+        "endpoint": "/key",
+        "httpStatus": 200,
+        "credits": 1,
+        "note": "ok"
+      },
+      {
+        "at": "2026-12-08T20:00:09.000Z",
+        "host": "pro-api.coingecko.com",
+        "endpoint": "/coins/solana/market_chart/range",
+        "httpStatus": 200,
+        "credits": 1,
+        "note": "ok"
+      },
+      {
+        "at": "2026-12-08T20:00:09.000Z",
+        "host": "pro-api.coingecko.com",
+        "endpoint": "/coins/ledgerhound-nonexistent-asset/market_chart/range",
+        "httpStatus": 404,
+        "credits": 1,
+        "note": "error"
+      },
+      {
+        "at": "2026-12-08T20:00:10.000Z",
+        "host": "pro-api.coingecko.com",
+        "endpoint": "/key",
+        "httpStatus": 200,
+        "credits": 1,
+        "note": "ok"
+      }
+    ],
+    "meterBefore": {
+      "plan": "Other",
+      "requestsPerMinute": 500,
+      "monthlyCreditLimit": 500000,
+      "monthlyCallsUsed": 3328,
+      "monthlyCallsRemaining": 496672
+    },
+    "meterAfter": {
+      "plan": "Other",
+      "requestsPerMinute": 500,
+      "monthlyCreditLimit": 500000,
+      "monthlyCallsUsed": 3329,
+      "monthlyCallsRemaining": 496671
+    },
+    "deltaMonthlyCalls": 1
+  }
+}

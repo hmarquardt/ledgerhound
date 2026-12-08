@@ -1,0 +1,23 @@
+# Secrets and local state — never committed
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.wallets/
+.private/
+
+# Node
+node_modules/
+npm-debug.log*
+*.tsbuildinfo
+
+# Wrangler / Cloudflare
+.wrangler/
+dist/
+
+# OS and editor noise
+.DS_Store
+.idea/
+.vscode/
+*.swp

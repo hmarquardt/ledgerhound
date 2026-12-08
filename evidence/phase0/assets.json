@@ -1,0 +1,51 @@
+{
+  "network": "devnet",
+  "createdAt": "2026-12-08T19:59:51.603Z",
+  "disclaimer": "Devnet assets have no monetary value. `test-usdc` is a self-issued test token and is NOT Circle USDC.",
+  "mints": [
+    {
+      "assetKey": "test-usdc",
+      "address": "21iBJv1vsZc2DNFZ8PWZf5NLzND9CGAmQX9ZDXZGw2Lj",
+      "decimals": 6,
+      "mintAuthority": "7hnSGNMny4kwZVGEHFAd9cPPrnj6CrRHv1Ega8PgrS5N",
+      "supply": "1700000000",
+      "purpose": "Self-issued 6-decimal test token used in place of Devnet USDC while the Circle faucet is captcha-gated. Not USDC.",
+      "genuineUsdc": false
+    },
+    {
+      "assetKey": "unsupported",
+      "address": "3v2GntHW7tFjHFhJrL2V4dExMoyyAK7wrbVpNdj3fb4B",
+      "decimals": 9,
+      "mintAuthority": "7hnSGNMny4kwZVGEHFAd9cPPrnj6CrRHv1Ega8PgrS5N",
+      "supply": "1000000000",
+      "purpose": "Deliberately unsupported mint used to prove the engine rejects assets outside the merchant allow-list.",
+      "genuineUsdc": false
+    }
+  ],
+  "distributions": [
+    {
+      "assetKey": "21iBJv1vsZc2DNFZ8PWZf5NLzND9CGAmQX9ZDXZGw2Lj",
+      "mint": "21iBJv1vsZc2DNFZ8PWZf5NLzND9CGAmQX9ZDXZGw2Lj",
+      "to": "9AzthZNHXX6uw4EEDx7B4JCaDQUZ3FibPDjnHHm7doWZ",
+      "tokenAccount": "CDGJf65E9jzL8QXogDZzuxxqZLhmjoaNgJVyArG2xD9n",
+      "amountMinor": "1300000000",
+      "signature": "4got6n5HYqpLibqkDMqbQU1H7ss97PsxwMPLKKTiDhsSAjj8LeovjN71EFDu7UAL5M1pDAtJNan5eLuhYL5ZBM56"
+    },
+    {
+      "assetKey": "21iBJv1vsZc2DNFZ8PWZf5NLzND9CGAmQX9ZDXZGw2Lj",
+      "mint": "21iBJv1vsZc2DNFZ8PWZf5NLzND9CGAmQX9ZDXZGw2Lj",
+      "to": "9L92F5NoTXVViBoLvtYmrJ8CqHzpc7QUcYX9U5BbW69d",
+      "tokenAccount": "CkeFvgrUk1YBjfHwvXqHZr5GmW1h7pxhupt9Z8y9XhML",
+      "amountMinor": "400000000",
+      "signature": "23msXvDMsVyYpqW4mpDhXa2C1XH2XX2aUpjUa3ci9kw4FcdNTcUh6oXQKyr2m1XnVekhEDqb6BVTcRo9Mrvf225R"
+    },
+    {
+      "assetKey": "3v2GntHW7tFjHFhJrL2V4dExMoyyAK7wrbVpNdj3fb4B",
+      "mint": "3v2GntHW7tFjHFhJrL2V4dExMoyyAK7wrbVpNdj3fb4B",
+      "to": "9L92F5NoTXVViBoLvtYmrJ8CqHzpc7QUcYX9U5BbW69d",
+      "tokenAccount": "5bPLw6ja3AE2Z3uq9Ajr6SF8SAbYeWQiHD1y1DpjS2nS",
+      "amountMinor": "1000000000",
+      "signature": "4rrXoCL3Z35wvD6wandSCSYXVEJsdeNcyqkkouohtjwsQfDF5yWtHk6Qb6xdQjPiKu57AZDyyMpzLJBTXiWdy7X2"
+    }
+  ]
+}

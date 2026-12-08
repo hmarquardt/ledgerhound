@@ -1,0 +1,150 @@
+# LedgerHound
+
+**Accept crypto. Get paid. Let LedgerHound figure out the paperwork.**
+
+LedgerHound is an AI accounts-receivable department for small businesses that get
+paid in cryptocurrency. A business issues a dollar-denominated invoice, the
+customer pays in crypto straight to the business's own wallet, and LedgerHound
+independently discovers, verifies, values, reconciles and explains what arrived.
+
+It is not a wallet, an exchange, a trading system, a payment custodian or an
+investment product. It never holds funds and never signs transactions.
+
+An **Elastic Banana** product. Built for the **Long Tail: a CoinGecko API
+Hackathon on Solana**, AI Agents track.
+
+- License: MIT
+- Status: **Phase 0 complete** (feasibility + deterministic foundation).
+  Phases 1–5 are specified in [ROADMAP.md](ROADMAP.md) and not yet built.
+
+---
+
+## Why this exists
+
+A business that accepts crypto can see money land in its wallet, but accounting
+still has to answer four questions a wallet cannot:
+
+1. **Which invoice is this?** A transfer carries no natural link to an invoice
+   unless the payer includes one. LedgerHound uses Solana Pay references so the
+   link is on chain and verifiable, and escalates the ones without a reference
+   rather than guessing.
+2. **What was it worth when it arrived?** A dollar invoice paid in SOL needs a
+   price at the payment instant, with evidence — not a price from whenever
+   somebody happened to look.
+3. **Was it already counted?** Retries, re-orgs and duplicate ingestion must never
+   pay an invoice twice.
+4. **Can I explain it to my accountant?** Every conclusion has to point at
+   immutable evidence: signature, slot, block time, mint, integer amount, decimals
+   and the exact price sample used.
+
+LedgerHound answers those with deterministic code and integer arithmetic. The AI
+agent's job is to investigate and recommend — never to be the authoritative
+calculator or the source of financial facts.
+
+## What is actually built today
+
+Phase 0 delivered the foundation everything else depends on. It runs, it is
+tested, and it produced genuine Devnet evidence.
+
+| Piece | Where | State |
+|---|---|---|
+| Integer/fixed-point money engine (no floats in accounting) | `src/core/money.ts` | Done, tested |
+| Deterministic reconciliation engine + reason codes | `src/core/reconcile.ts` | Done, tested |
+| Valuation with price-evidence freshness rules | `src/core/pricing.ts` | Done, tested |
+| CoinGecko client with per-call credit ledger | `src/core/coingecko.ts` | Done |
+| Solana evidence layer (fetch-only JSON-RPC, `jsonParsed`) | `src/core/solana.ts` | Done, tested on recorded chain data |
+| Merchant policy as data, with safety assertions | `src/core/policy.ts` | Done, tested |
+| Devnet harness (wallets, funding, assets, payments) | `tools/devnet-sim/` | Done, executed |
+| Reconciliation proof builder | `tools/phase0/build-evidence.ts` | Done, executed |
+| Worker API, D1 persistence, UI, agent | — | **Not built (Phases 1–3)** |
+
+Evidence and findings: [docs/PHASE_0_REPORT.md](docs/PHASE_0_REPORT.md).
+Sources verified and their limits: [docs/SOURCE_REGISTRY.md](docs/SOURCE_REGISTRY.md).
+
+## Phase 0 results at a glance
+
+Four genuine Devnet transactions, each independently re-verified from chain data:
+
+| Scenario | Outcome | Value |
+|---|---|---|
+Re-ingesting the same four transfers changes nothing (`duplicate_ignored`), and
+the proof conserves value exactly: `125575` cents allocated + `30000` cents
+recorded as unidentified excess = `155575` cents valued.
+
+## Quickstart
+
+```bash
+npm ci
+npm run typecheck
+npm test
+```
+
+Devnet experiment (local keys land in `.wallets/`, which is git-ignored):
+
+```bash
+npm run wallets:init
+npm run devnet:fund -- --from-pem <devnet-signer.json> --expect <pubkey>
+npm run devnet:assets
+npm run devnet:pay          # needs COINGECKO_API_KEY to size the SOL payment
+npm run devnet:verify       # re-reads every signature from chain
+npm run phase0:pricing      # needs COINGECKO_API_KEY
+npm run phase0:evidence
+```
+
+## Design rules the code enforces
+
+- **No floating point in the accounting path.** Amounts are integers in declared
+  minor units; the single float conversion (a JSON price) happens once, at the
+  boundary, and is tested.
+- **No guessing.** An unvalued asset blocks the accounting change. An
+  unreferenced payment is recorded and escalated, never auto-allocated.
+- **Evidence over narrative.** Every decision carries reason codes and links to a
+  signature, slot, block time and price sample.
+- **Untrusted input stays data.** Memos and token metadata are never treated as
+  instructions, and mint identity is an address, never a symbol.
+- **Idempotent by construction.** Ingestion keys make duplicate processing a
+  no-op, and re-running the proof reproduces the same output.
+
+## Repository map
+
+```
+src/core/          runtime-agnostic engine (no Node, no Cloudflare APIs)
+tools/devnet-sim/  Devnet experiment harness (local only)
+tools/phase0/      scenario definition and evidence builders
+tests/             node:test suites, including real recorded chain fixtures
+evidence/phase0/   committed machine-readable evidence + raw RPC payloads
+docs/              source registry, decisions, hackathon requirements, report
+```
+
+## Honest limitations
+
+- Devnet USDC is **not** used in the committed Phase 0 evidence. The Circle
+  faucet is captcha-gated and the mint authority is a 2-of-3 Circle-controlled
+  multisig, so no automated acquisition path exists. The SPL scenarios therefore
+  use a **self-issued 6-decimal Devnet test token**, labelled as such in every
+  artefact. See [docs/SOURCE_REGISTRY.md](docs/SOURCE_REGISTRY.md) § Devnet USDC;
+  real Devnet USDC can be added later with no code change.
+- Devnet assets have no monetary value. Applying a market price to them is a
+  **simulated reference valuation**, not an execution price.
+- No Cloudflare Worker, database or interface exists yet, and nothing here claims
+  otherwise.
+
+## Safety and independence
+
+LedgerHound has no authority to move funds. It reads public chain data, calls
+market-data APIs and writes to its own database. Wallet keys live only in the
+local, git-ignored Devnet harness and are never part of the application.
+
+This repository is an independent project with its own Workers, database and
+deployment configuration. It shares no runtime dependency with Dead Reckoning,
+BananaGate or any other Elastic Banana application. See
+[SECURITY.md](SECURITY.md) and [AGENTS.md](AGENTS.md).
+
+| Referenced 6-decimal token payment | `applied_paid` — exact match to INV-2026-1001 | $1250.75 |
+| Unreferenced token payment | `unidentified_payment` — two candidate invoices reported, nothing applied, human approval required | $300.00 |
+| Native SOL payment needing historical valuation | `applied_paid` — valued from CoinGecko evidence at block time (251s skew) | $5.00 |
+| Unsupported 9-decimal mint with an injection-style memo | `rejected_unsupported_mint` — memo treated as inert data | rejected |
+
+Re-ingesting the same four transfers changes nothing (`duplicate_ignored`), and
+the proof conserves value exactly: `125575` cents allocated + `30000` cents
+recorded as unidentified excess = `155575` cents valued.
