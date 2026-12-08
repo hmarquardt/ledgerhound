@@ -1,0 +1,65 @@
+LedgerHound Phase 2 - GENUINE provider-unavailable path (no OPENROUTER_API_KEY configured)
+captured: 2026-12-08T22:02:12Z against http://127.0.0.1:8788 (wrangler dev, local D1, live Devnet data)
+
+POST /api/investigations/run
+{
+  "enqueued": 0,
+  "reaped": 0,
+  "attempted": 2,
+  "outcomes": [
+    {
+      "investigationId": "inv:exc:pay:devnet:5gJmvqye3QMpc2pdiFtRycbq8jJTidvmMfGGnRsyAYfjMzC49Un9cBeDNPDN9Z6XvhYTPgzufKeq4Sg1vaLwrNLP:0:unidentified_payment:1881c1c59abd",
+      "state": "deferred",
+      "disposition": null,
+      "reason": "provider_not_configured",
+      "turns": 1,
+      "toolCalls": 0,
+      "priceCalls": 0,
+      "costMicros": 0,
+      "elapsedMs": 6,
+      "proposalId": null
+    },
+    {
+      "investigationId": "inv:exc:pay:devnet:3xMEaxt8EEEghKz2EEV9bf6W24nEsMkc6397z1VNKfpgiwoWpUb2JAUFwHdnN2NvZBeqnXwwuNLV1JtVoALGZsTK:0:unidentified_payment:c040e4cebf5a",
+      "state": "deferred",
+      "disposition": null,
+      "reason": "provider_not_configured",
+      "turns": 1,
+      "toolCalls": 0,
+      "priceCalls": 0,
+      "costMicros": 0,
+      "elapsedMs": 5,
+      "proposalId": null
+    }
+  ],
+  "idempotencyKey": null
+}
+GET /api/status
+{
+  "payments": 9,
+  "valuedCents": 226194,
+  "allocatedCents": 30000,
+  "excessCents": 196194,
+  "unallocatedCents": 196194,
+  "overpaymentCents": 0,
+  "invoicedCents": 155075,
+  "paidCents": 30000,
+  "overAllocatedInvoices": 0,
+  "conservationOk": true
+}
+GET /api/investigations-json (inference ledger: scripted harness rows are excluded from costMicros)
+{
+  "providerConfigured": false,
+  "inference": {
+    "calls": 15,
+    "failures": 6,
+    "turns": 9,
+    "promptTokens": 10800,
+    "completionTokens": 1620,
+    "costMicros": 0,
+    "reportedCalls": 0,
+    "averageLatencyMs": 240,
+    "scriptedCalls": 9,
+    "scriptedCostMicros": 8100
+  }
+}

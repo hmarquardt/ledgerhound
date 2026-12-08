@@ -679,9 +679,19 @@ export async function recordModelUsage(
   ]);
 }
 
-/** Total inference spend recorded so far, in USD micro-units. */
+/**
+ * Total **real** inference spend recorded so far, in USD micro-units.
+ *
+ * Rows from the `scripted` provider are excluded on purpose: a scripted model costs nothing,
+ * and letting its simulated cost count against the aggregate cap would either block real
+ * investigations or, worse, make the spend meter meaningless. The cap must only ever measure
+ * money that could actually be spent.
+ */
 export async function totalInferenceSpendMicros(db: D1Like): Promise<number> {
-  const row = await first<{ total: number | null }>(db, `SELECT COALESCE(SUM(cost_micros),0) AS total FROM model_usage`);
+  const row = await first<{ total: number | null }>(
+    db,
+    `SELECT COALESCE(SUM(cost_micros),0) AS total FROM model_usage WHERE provider != 'scripted'`,
+  );
   return row?.total ?? 0;
 }
 
@@ -691,9 +701,13 @@ export async function inferenceUsageRollup(db: D1Like): Promise<{
   turns: number;
   promptTokens: number;
   completionTokens: number;
+  /** Real, potentially-charged spend only (scripted rows excluded). */
   costMicros: number;
   reportedCalls: number;
   averageLatencyMs: number;
+  /** Scripted harness rows, reported separately so simulated cost is never mistaken for spend. */
+  scriptedCalls: number;
+  scriptedCostMicros: number;
 }> {
   const row = await first<{
     calls: number;
@@ -704,6 +718,8 @@ export async function inferenceUsageRollup(db: D1Like): Promise<{
     cost: number | null;
     reported: number | null;
     latency: number | null;
+    scripted: number | null;
+    scripted_cost: number | null;
   }>(
     db,
     `SELECT COUNT(*) AS calls,
@@ -711,9 +727,11 @@ export async function inferenceUsageRollup(db: D1Like): Promise<{
             COUNT(DISTINCT investigation_id) AS turns,
             COALESCE(SUM(prompt_tokens),0) AS prompt,
             COALESCE(SUM(completion_tokens),0) AS completion,
-            COALESCE(SUM(cost_micros),0) AS cost,
-            COALESCE(SUM(cost_reported),0) AS reported,
-            CAST(COALESCE(AVG(latency_ms),0) AS INTEGER) AS latency
+            COALESCE(SUM(CASE WHEN provider != 'scripted' THEN cost_micros ELSE 0 END),0) AS cost,
+            COALESCE(SUM(CASE WHEN provider != 'scripted' THEN cost_reported ELSE 0 END),0) AS reported,
+            CAST(COALESCE(AVG(latency_ms),0) AS INTEGER) AS latency,
+            COALESCE(SUM(CASE WHEN provider = 'scripted' THEN 1 ELSE 0 END),0) AS scripted,
+            COALESCE(SUM(CASE WHEN provider = 'scripted' THEN cost_micros ELSE 0 END),0) AS scripted_cost
        FROM model_usage`,
   );
   return {
@@ -725,5 +743,7 @@ export async function inferenceUsageRollup(db: D1Like): Promise<{
     costMicros: row?.cost ?? 0,
     reportedCalls: row?.reported ?? 0,
     averageLatencyMs: row?.latency ?? 0,
+    scriptedCalls: row?.scripted ?? 0,
+    scriptedCostMicros: row?.scripted_cost ?? 0,
   };
 }

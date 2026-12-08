@@ -525,3 +525,41 @@ test("a worker whose lease was taken over cannot write", async () => {
   const row = await getInvestigation(seed.db, queued.id);
   assert.equal(row?.lease_holder, "worker:b");
 });
+
+test("simulated inference spend never counts against the real budget", async () => {
+  const seed = await seedCase();
+  const config = await buildConfig(seed.db, [
+    { content: findingFixture({
+        paymentId: seed.paymentId,
+        signature: seed.signature,
+        policyId: fixturePolicy.policyId,
+        evidenceRef: `payment:${seed.paymentId}`,
+        disposition: "escalated",
+        recommended: { kind: "escalate" },
+      }) },
+  ], { limits: { aggregateCostCapMicros: 5 } });
+
+  // A scripted harness may have recorded a large simulated cost. It must not block a real
+  // investigation, because simulated cost is not money.
+  seed.db.db
+    .prepare(
+      `INSERT INTO model_usage (at, investigation_id, provider, model, turn, prompt_tokens, completion_tokens, latency_ms, cost_micros, cost_reported, ok, error)
+       VALUES (?, NULL, 'scripted', 'scripted-investigator-v1', 1, 100, 100, 1, 999999, 1, 1, NULL)`,
+    )
+    .run(NOW);
+
+  const sweep = await runInvestigationSweep(config, 1);
+  assert.equal(sweep.outcomes[0]!.state, "resolved");
+  assert.equal(config.provider.requests.length, 1, "the real budget was not consumed by simulated spend");
+
+  const rollup = seed.db.db
+    .prepare(
+      `SELECT COALESCE(SUM(CASE WHEN provider != 'scripted' THEN cost_micros ELSE 0 END),0) AS real,
+              COALESCE(SUM(CASE WHEN provider = 'scripted' THEN 1 ELSE 0 END),0) AS scripted FROM model_usage`,
+    )
+    .get() as { real: number; scripted: number };
+  // Two scripted rows: the seeded 999999 one and this run's own call. Neither is chargeable,
+  // so real spend stays at zero and the aggregate cap was never touched.
+  assert.equal(rollup.scripted, 2);
+  assert.equal(rollup.real, 0, "scripted calls record no chargeable spend");
+});

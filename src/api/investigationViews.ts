@@ -102,6 +102,7 @@ export async function investigationsView(
     modelName: services.settings.openRouterModel,
     pendingApprovals: items.filter((item) => item.proposalState === "awaiting_approval").length,
     spendMicros: usage.costMicros,
+    scriptedCalls: usage.scriptedCalls,
   });
 }
 

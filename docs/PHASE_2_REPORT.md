@@ -99,7 +99,7 @@ resurrected in place, and that every non-terminal state has an exit.
 | Self-issued Devnet assets never presented as USDC | Symbol-trusting was possible in principle; labels were per-surface strings | `src/core/assets.ts` resolves labels by **address only**. Only the published Circle mints display `USDC`; anything else renders as `Unverified SPL token <addr>`, `isGenuineUsdc: false`, `carriesMonetaryValue: false`, with an explicit "must not be presented as USDC" note. Tested with the Devnet test mint *declaring* the symbol "USDC" |
 | Unallocated receipts vs genuine overpayments | Conservation lumped both into `excess` | `src/core/receipts.ts` classifies `settled / partial / overpayment / unallocated_receipt / unvalued`; `conservation()` returns `unallocatedCents` and `overpaymentCents` separately and requires `unallocated + overpayment === excess`. Live: `unallocated 196194, overpayment 0, conservationOk true` |
 | Stale workers cannot commit after lease recovery | **Real gap.** A paused run could commit a decision computed under a superseded lease | Fencing token: `ingest_lock.generation`, `assertLease()` between stages, and the allocation insert conditioned on the generation still holding. Proven in `tests/db.test.ts`: the stale worker applies 0 rows, the current holder applies 1 |
-| Existing coverage and invariants preserved | — | 61 -> **102 tests**, all Phase 1 suites unchanged and green; `tools/phase1/check-invariants.ts` still passes against the rebuilt database |
+| Existing coverage and invariants preserved | — | 61 -> **103 tests**, all Phase 1 suites unchanged and green; `tools/phase1/check-invariants.ts` still passes against the rebuilt database |
 
 ## 4. Model selection and compatibility findings
 
@@ -363,7 +363,7 @@ verbatim in `tests/investigation-runner.test.ts` and in scenario E.
 
 ```
 npm run typecheck   -> clean (strict, noUncheckedIndexedAccess, verbatimModuleSyntax)
-npm test            -> 102 tests, 102 pass, 0 fail
+npm test            -> 103 tests, 103 pass, 0 fail
 ```
 
 | Suite | Tests cover |
@@ -376,9 +376,14 @@ npm test            -> 102 tests, 102 pass, 0 fail
 | `investigation-state` | closed transition set, terminal rules, fingerprint stability |
 | `investigation-findings` | schema validation against fabricated evidence, amounts, policies, keys |
 | `investigation-policy` | gate refusals, reconciler parity, approve/reject/stale/duplicate |
-| `investigation-runner` | autonomous sweep, model tool selection, budgets, injection, market evidence, dedupe, lease loss |
+| `investigation-runner` | autonomous sweep, model tool selection, budgets, injection, market evidence, dedupe, lease loss, real-vs-simulated spend metering |
 | `model-openrouter` | tool-call normalisation, cost reporting vs estimate, HTTP/malformed/timeout, no-key |
 | `router` | investigation ids survive percent-encoding (a bug this suite caught) |
+
+Two defects were found by the suite during Phase 2 and fixed rather than worked around:
+`claimInvestigation` refused to take over an abandoned `claimed` row (a dead worker would have
+stalled a case), and scripted harness cost was counting against the real inference cap. Both
+now have regression tests.
 
 ## 11. Consumption: inference, CoinGecko and RPC
 
@@ -386,8 +391,8 @@ Measured from LedgerHound's own ledgers, not estimated.
 
 | Provider | Calls | Cost | Notes |
 |---|---|---|---|
-| OpenRouter (inference) | **0** | **$0.000000** | no credential in this environment; every investigation would defer |
-| Scripted runs (local harness only) | 6 | n/a | the simulated usage figures ($0.0009 - $0.0027 per case) are produced by the scripted provider and are **not** real spend |
+| OpenRouter (real inference) | **0** | **$0.000000** | no credential in this environment; every investigation defers |
+| Scripted harness calls (local only) | 9 | excluded from the meter | `provider = 'scripted'` rows are reported separately as `scriptedCalls` / `scriptedCostMicros` and never count against the aggregate cap, because simulated cost is not money |
 | CoinGecko `market_chart/range` | 2 | 2 credits | real calls during ingestion valuation of the SOL payment |
 | Solana RPC `getSignaturesForAddress` | 1 | — | 1 ok |
 | Solana RPC `getSignatureStatuses` | 18 | — | 10 ok, 8 transient 429s through the local proxy |
@@ -501,8 +506,8 @@ trace; it is a single command once O-6 is resolved.
 | Injection regression tests pass | **met** — real Phase 0 memo |
 | Failure recovery and duplicate prevention demonstrated | **met** — provider failure defers, lease recovery, duplicate approval 409 |
 | Timeline reflects actual execution | **met** — rendered from `investigation_events` only |
-| Inference within budget | **met trivially** ($0 spent); the caps are enforced before each request and tested |
-| Previous invariants and tests intact | **met** — 102/102, invariants script passes |
+| Inference within budget | **met trivially** ($0 real spend); the caps are enforced before each request and tested |
+| Previous invariants and tests intact | **met** — 103/103, invariants script passes |
 | Infrastructure remediation documented | **met** — `docs/INFRA_REMEDIATION.md` |
 | Dead Reckoning and BananaGate unchanged | **met** — no file outside this repository was modified |
 
