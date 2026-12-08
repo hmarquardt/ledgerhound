@@ -33,6 +33,8 @@ Hard rules, not negotiable:
 
 Work efficiently: you have a small tool budget. Prefer the two or three calls that discriminate between hypotheses. For an unreferenced payment the useful sequence is usually short: find candidates, read the invoice, compare. For an unpriced or unsupported asset, identify the mint first, then request market evidence only if the asset is a recognisable market asset.
 
+Gather evidence before you conclude. A finding assembled only from the case context is not an investigation: the case context records what was observed, not why it happened. Call at least one tool, and when the case turns on a price, a valuation or an asset's identity, settle that with the tool that answers it rather than assuming an answer.
+
 Finish by returning ONE JSON object matching the required schema and nothing else.`;
 
 /**
@@ -77,21 +79,34 @@ export function redactSecrets(value: unknown): unknown {
   return value;
 }
 
+/**
+ * The finding contract, as a JSON Schema.
+ *
+ * Strict-mode compatibility is a hard requirement, not a style choice: OpenAI-family
+ * providers reject `strict: true` unless **every** property is listed in `required`
+ * (verified: "Invalid schema for response_format ... Missing 'note'"). Since the schema is
+ * sent to the provider as well as enforced here, all properties are required and nullable
+ * ones are typed `["string","null"]`. The deterministic validator still treats the arrays as
+ * optional, so a model that omits `inferences` is not rejected for shape alone.
+ */
 export const FINDING_SCHEMA = {
   type: "object",
   additionalProperties: false,
   required: [
     "summary",
     "facts",
+    "inferences",
     "transactions",
     "candidateInvoices",
     "policyId",
     "uncertainty",
+    "missingInformation",
     "recommendedAction",
     "approvalRequired",
     "approvalReason",
     "disposition",
   ],
+
   properties: {
     summary: {
       type: "string",
@@ -152,7 +167,7 @@ export const FINDING_SCHEMA = {
     recommendedAction: {
       type: "object",
       additionalProperties: false,
-      required: ["kind", "rationale"],
+      required: ["kind", "invoiceId", "amountCents", "rationale"],
       properties: {
         kind: { type: "string", enum: ["allocate", "escalate", "no_action"] },
         invoiceId: { type: ["string", "null"] },

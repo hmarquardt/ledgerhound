@@ -116,15 +116,24 @@ export interface InvestigationLimits {
 }
 
 /**
- * Defaults are deliberately small. A $0.05 cap per investigation and a $5 aggregate
- * cap mean the worst case for the whole Phase 2 validation is one coffee, not a
- * surprise invoice.
+ * Defaults are deliberately small, and were adjusted once — with measurement — in Phase 2.1.
+ *
+ * Phase 2 shipped `maxTurns: 3` because the only investigator available then was a scripted
+ * model that used exactly three turns. Real models spend one turn per tool call and one turn
+ * to conclude, so three turns means at most two tools: measured live, every capable model hit
+ * `turn_budget_exhausted` mid-investigation. Six turns allows five discriminating calls plus a
+ * conclusion, while `maxToolCalls` and the cost cap still bound the work.
+ *
+ * `maxCostMicros` moves from $0.05 to $0.15 for the same reason: a six-turn run on the most
+ * expensive candidate measured about $0.015 per turn, so the old cap would have stopped the
+ * most capable model part-way and quietly biased the product toward cheaper ones. The
+ * aggregate cap for the whole Phase 2.1 validation stays at $5.
  */
 export const DEFAULT_LIMITS: InvestigationLimits = {
-  maxTurns: 3,
+  maxTurns: 6,
   maxToolCalls: 8,
-  maxElapsedMs: 45_000,
-  maxCostMicros: 50_000,
+  maxElapsedMs: 90_000,
+  maxCostMicros: 150_000,
   maxPriceCalls: 3,
   aggregateCostCapMicros: 5_000_000,
   maxAttempts: 3,

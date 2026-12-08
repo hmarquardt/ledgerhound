@@ -4,6 +4,8 @@
 !.env.example
 .dev.vars
 .dev.vars.*
+# The example file is documentation, not a secret: placeholders only, safe to commit.
+!.dev.vars.example
 .wallets/
 .private/
 

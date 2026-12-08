@@ -46,6 +46,13 @@ export interface CaseOptions {
   readonly invoiceDueCents?: bigint | null;
   readonly invoiceNumber?: string;
   readonly extraInvoice?: { invoiceNumber: string; dueCents: bigint };
+  /**
+   * Overrides the transfer's block time. Defaults to the Phase 0 reference instant so the
+   * existing tests stay byte-stable; a case that needs real historical market evidence must
+   * pass the block time of the transaction it mirrors, because a future timestamp has no
+   * price samples at all.
+   */
+  readonly blockTime?: number;
 }
 
 export interface Case {
@@ -118,13 +125,14 @@ export async function seedCase(options: CaseOptions = {}): Promise<Case> {
     });
   }
 
+  const blockTime = options.blockTime ?? 1_796_800_000;
   const fact: TransferFact = {
     ingestKey: `devnet:${signature}:transfer:0`,
     transferIndex: 0,
     network: "devnet",
     signature,
     slot: 42,
-    blockTime: 1_796_800_000,
+    blockTime,
     confirmationStatus: "finalized",
     feePayer: "payer",
     fromAccount: "fromAta",
@@ -148,7 +156,7 @@ export async function seedCase(options: CaseOptions = {}): Promise<Case> {
     network: "devnet",
     signature,
     slot: 42,
-    blockTime: 1_796_800_000,
+    blockTime,
     confirmationStatus: "finalized",
     evidenceId: `ev:${signature}`,
     payloadJson: "{}",
@@ -178,7 +186,7 @@ export async function seedCase(options: CaseOptions = {}): Promise<Case> {
             source: "issuer_peg",
             sourceRef: "test",
             priceUsdMicros: 1_000_000n,
-            asOfUnix: 1_796_800_000,
+            asOfUnix: blockTime,
             retrievedAtUnix: 1_796_800_010,
             skewSeconds: 0,
           },

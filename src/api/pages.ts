@@ -450,14 +450,17 @@ export function investigationsPage(
     spendMicros: number;
     /** Rows written by the local scripted harness, shown separately from real spend. */
     scriptedCalls: number;
+    /** The limits actually in force, so the page cannot drift from the configuration. */
+    limits: { readonly maxTurns: number; readonly maxToolCalls: number; readonly maxCostMicros: number };
   },
 ): string {
   const scriptedNote =
     input.scriptedCalls > 0
       ? ` ${input.scriptedCalls} additional inference call(s) were made by the <em>scripted</em> test harness and are excluded from that figure because they cost nothing.`
       : "";
+  const capNote = `Each case is capped at ${input.limits.maxTurns} model turns, ${input.limits.maxToolCalls} tool calls and $${(input.limits.maxCostMicros / 1_000_000).toFixed(2)} of inference.`;
   const banner = input.providerConfigured
-    ? `<div class="banner" style="border-left-color:var(--info);background:#eff3fa">Investigating with <strong>${esc(input.modelName)}</strong>. Each case is capped at 3 model turns, 8 tool calls and $0.05 of inference. Phase 2 inference spend so far: <strong>$${(input.spendMicros / 1_000_000).toFixed(4)}</strong>.${scriptedNote}</div>`
+    ? `<div class="banner" style="border-left-color:var(--info);background:#eff3fa">Investigating with <strong>${esc(input.modelName)}</strong>. ${capNote} Phase 2 inference spend so far: <strong>$${(input.spendMicros / 1_000_000).toFixed(4)}</strong>.${scriptedNote}</div>`
     : `<div class="banner">No model credential is configured, so investigations will defer rather than run. Set <code>OPENROUTER_API_KEY</code> as a Worker secret to enable autonomous investigation. Nothing else in LedgerHound depends on it.${scriptedNote}</div>`;
 
   return shell(

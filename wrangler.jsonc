@@ -41,13 +41,16 @@
     "PUBLIC_BASE_URL": "https://ledgerhound.elasticbanana.com",
     // Phase 2. OPENROUTER_API_KEY is a secret (wrangler secret put), never a var.
     // Without it, investigations defer instead of spending anything.
-    "OPENROUTER_MODEL": "google/gemini-2.0-flash-001",
+    // Measured in the Phase 2.1 evaluation (docs/PHASE_2_1_MODEL_EVALUATION.md): 5/5 cases
+    // concluded with grounded findings. The former default, google/gemini-2.0-flash-001, is
+    // no longer listed by the provider at all. Override per deployment; no code change needed.
+    "OPENROUTER_MODEL": "anthropic/claude-sonnet-5.5",
     "INVESTIGATIONS_ENABLED": "1",
     "MAX_INVESTIGATIONS_PER_RUN": "2",
-    "MAX_TURNS_PER_INVESTIGATION": "3",
+    "MAX_TURNS_PER_INVESTIGATION": "6",
     "MAX_TOOL_CALLS_PER_INVESTIGATION": "8",
     "MAX_PRICE_CALLS_PER_INVESTIGATION": "3",
-    "MAX_COST_MICROS_PER_INVESTIGATION": "50000",
+    "MAX_COST_MICROS_PER_INVESTIGATION": "150000",
     "PHASE2_INFERENCE_CAP_MICROS": "5000000"
   }
 }

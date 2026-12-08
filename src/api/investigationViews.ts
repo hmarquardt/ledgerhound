@@ -34,7 +34,8 @@ interface ListRow {
   turns_used: number;
   tool_calls_used: number;
   cost_micros: number;
-  summary: string | null;
+  /** The validated finding, when one exists. Named for the column it is selected as. */
+  finding_json: string | null;
   proposal_state: string | null;
   proposed_cents: number | null;
   invoice_number: string | null;
@@ -65,15 +66,15 @@ export async function investigationsView(
   );
 
   const items: InvestigationListItem[] = rows.map((row) => {
+    // The list column is "what the agent concluded", so it shows the validated finding's own
+    // summary. Before this, the query selected the finding under a name the mapper never read,
+    // and every row rendered the fallback text — a display bug the Phase 2.1 screenshots caught.
     let summary: string | null = null;
-    if (row.summary === null) {
-      const payload = (row as unknown as { finding_json?: string | null }).finding_json;
-      if (payload) {
-        try {
-          summary = (JSON.parse(payload) as { summary?: string }).summary ?? null;
-        } catch {
-          summary = null;
-        }
+    if (row.finding_json) {
+      try {
+        summary = (JSON.parse(row.finding_json) as { summary?: string }).summary ?? null;
+      } catch {
+        summary = null;
       }
     }
     return {
@@ -103,6 +104,11 @@ export async function investigationsView(
     pendingApprovals: items.filter((item) => item.proposalState === "awaiting_approval").length,
     spendMicros: usage.costMicros,
     scriptedCalls: usage.scriptedCalls,
+    limits: {
+      maxTurns: services.settings.investigationLimits.maxTurns,
+      maxToolCalls: services.settings.investigationLimits.maxToolCalls,
+      maxCostMicros: services.settings.investigationLimits.maxCostMicros,
+    },
   });
 }
 

@@ -152,19 +152,24 @@ export function loadSettings(env: Env): Settings {
     ingestDebugOverrides: (env.INGEST_DEBUG_OVERRIDES ?? "0") === "1",
     openRouterKey:
       env.OPENROUTER_API_KEY && env.OPENROUTER_API_KEY.trim().length > 0 ? env.OPENROUTER_API_KEY.trim() : null,
-    // A cheap, fast model with reliable tool calling. Configurable on purpose: the
-    // model is a deployment decision, not a hard-coded dependency.
-    openRouterModel: env.OPENROUTER_MODEL?.trim() || "google/gemini-2.0-flash-001",
+    // Measured choice, not a guess: the Phase 2.1 evaluation ran three candidates over five
+    // exception snapshots. This model concluded 5/5 with 5/5 grounded findings; the cheaper
+    // alternatives either never called a tool (0/5) or hallucinated evidence references and
+    // stopped at 3/5. It costs about $0.09 per case, which is the price of not guessing.
+    // Override with OPENROUTER_MODEL — the model is a deployment decision, not a dependency.
+    openRouterModel: env.OPENROUTER_MODEL?.trim() || "anthropic/claude-sonnet-5.5",
     openRouterBaseUrl: env.OPENROUTER_BASE_URL?.trim() || "https://openrouter.ai/api/v1",
     investigationsEnabled: (env.INVESTIGATIONS_ENABLED ?? "1") === "1",
     maxInvestigationsPerRun: intOr(env, "MAX_INVESTIGATIONS_PER_RUN", 2),
     investigationLimits: {
-      maxTurns: intOr(env, "MAX_TURNS_PER_INVESTIGATION", 3),
+      maxTurns: intOr(env, "MAX_TURNS_PER_INVESTIGATION", 6),
       maxToolCalls: intOr(env, "MAX_TOOL_CALLS_PER_INVESTIGATION", 8),
-      maxCostMicros: intOr(env, "MAX_COST_MICROS_PER_INVESTIGATION", 50_000),
+      maxCostMicros: intOr(env, "MAX_COST_MICROS_PER_INVESTIGATION", 150_000),
       maxPriceCalls: intOr(env, "MAX_PRICE_CALLS_PER_INVESTIGATION", 3),
       aggregateCostCapMicros: intOr(env, "PHASE2_INFERENCE_CAP_MICROS", 5_000_000),
-      maxElapsedMs: 45_000,
+      // Six turns at the slowest measured per-turn latency plus tool execution, still well
+      // inside the 180s lease so an abandoned run is recoverable.
+      maxElapsedMs: 90_000,
       maxAttempts: 3,
       leaseSeconds: 180,
     },

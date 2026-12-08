@@ -18,6 +18,7 @@ const BASE = process.env.LEDGERHOUND_BASE_URL ?? "http://127.0.0.1:8788";
 const TOKEN = process.env.LEDGERHOUND_ADMIN_TOKEN ?? "dev-local-admin-token-please-rotate";
 
 interface Args {
+  readonly out: string;
   readonly check: boolean;
   readonly max: number;
   readonly record: boolean;
@@ -35,6 +36,7 @@ function parseArgs(argv: readonly string[]): Args {
   };
   const decision = value("--decide");
   return {
+    out: value("--out") ?? "evidence/phase2",
     check: argv.includes("--check"),
     max: Number(value("--max") ?? "2"),
     record: argv.includes("--record"),
@@ -78,7 +80,7 @@ interface InvestigationSummary {
   readonly error: string | null;
 }
 
-async function printTrace(investigationId: string, record: boolean): Promise<Record<string, unknown> | null> {
+async function printTrace(investigationId: string, record: boolean, outDir = "evidence/phase2"): Promise<Record<string, unknown> | null> {
   const response = await api(`/api/investigations/${encodeURIComponent(investigationId)}.json`);
   if (response.status !== 200 || response.body === null) {
     console.log(`  could not read trace for ${investigationId} (HTTP ${response.status})`);
@@ -127,10 +129,10 @@ async function printTrace(investigationId: string, record: boolean): Promise<Rec
   }
 
   if (record) {
-    mkdirSync("evidence/phase2", { recursive: true });
+    mkdirSync(outDir, { recursive: true });
     const safe = investigationId.replace(/[^A-Za-z0-9._-]+/g, "_");
-    writeFileSync(`evidence/phase2/trace-${safe}.json`, JSON.stringify(trace, null, 2));
-    console.log(`\n  recorded: evidence/phase2/trace-${safe}.json`);
+    writeFileSync(`${outDir}/trace-${safe}.json`, JSON.stringify(trace, null, 2));
+    console.log(`\n  recorded: ${outDir}/trace-${safe}.json`);
   }
 
   return trace as unknown as Record<string, unknown>;
@@ -194,7 +196,7 @@ async function main(): Promise<void> {
     });
     console.log(`\nDECISION ${args.decide} -> HTTP ${response.status}`);
     if (response.status >= 400) console.log(`  ${(await response.text()).slice(0, 400)}`);
-    await printTrace(args.investigation, args.record);
+    await printTrace(args.investigation, args.record, args.out);
     return;
   }
 
@@ -229,7 +231,7 @@ async function main(): Promise<void> {
     line("market calls", String(investigation.priceCallsUsed));
     line("cost", `$${(investigation.costMicros / 1_000_000).toFixed(6)}`);
     line("disposition", investigation.disposition ?? investigation.deferReason ?? investigation.error ?? "-");
-    await printTrace(investigation.id, args.record);
+    await printTrace(investigation.id, args.record, args.out);
   }
 
   const final = await api("/api/investigations-json");

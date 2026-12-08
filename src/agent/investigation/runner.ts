@@ -97,7 +97,18 @@ const MARKET_TOOLS = new Set(["get_historical_price", "get_market_quality"]);
 
 function policySummary(policy: MerchantPolicy): string[] {
   return [
-    `accepted assets: ${policy.acceptedMints.map((mint) => (mint.mint.kind === "native" ? "native:SOL" : `spl:${mint.mint.address}`)).join(", ")}`,
+    // The valuation method per accepted asset is stated because it is a policy fact: an
+    // investigator cannot judge "the engine could not price this" without knowing how the
+    // asset is meant to be priced.
+    `accepted assets: ${policy.acceptedMints
+      .map((mint) => {
+        const key = mint.mint.kind === "native" ? "native:SOL" : `spl:${mint.mint.address}`;
+        if (mint.method === "market_price") {
+          return `${key} (market_price via CoinGecko asset id "${mint.priceAssetId ?? "unknown"}")`;
+        }
+        return `${key} (issuer_peg_usd: valued at its declared peg)`;
+      })
+      .join(", ")}`,
     `unreferenced payments are never auto-allocated (autoApplyUnreferenced=${String(policy.autoApplyUnreferenced)})`,
     `candidate window for unreferenced payments: ${policy.unreferencedCandidateWindowCents} cents`,
     `price samples must be within ${policy.priceMaxSkewSeconds}s of the payment and retrieved within ${policy.priceMaxAgeSeconds}s`,
@@ -554,7 +565,10 @@ export async function executeInvestigation(
       tools: toolSchemas,
       responseSchema: { name: "ledgerhound_finding", schema: FINDING_SCHEMA },
       temperature: 0,
-      maxOutputTokens: 1200,
+      // 3000, not 1200: a real model spends part of this budget on reasoning and on a
+      // twelve-fact finding. Measured live, 1200 truncated a capability model's JSON
+      // mid-object (`finish_reason: "length"`), which the validator then correctly rejected.
+      maxOutputTokens: 3000,
     });
     turns += 1;
     costMicros += response.usage.costMicros;
@@ -749,7 +763,9 @@ export async function executeInvestigation(
         at: nowIso(),
         type: "finding.rejected",
         summary: `The reply did not pass schema validation (attempt ${repairAttempts}): ${validation.errors[0] ?? "unknown"}`,
-        detail: { errors: validation.errors },
+        // The reply itself is recorded so a rejection can be diagnosed later instead of
+        // guessed at. It is already in the persisted conversation, so this adds no exposure.
+        detail: { errors: validation.errors, reply: response.content.slice(0, 1200) },
       });
 
       if (repairAttempts > 1 || turns >= limits.maxTurns) {

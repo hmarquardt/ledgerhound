@@ -1,0 +1,22 @@
+# Local secrets for `wrangler dev`. Copy to `.dev.vars` (git-ignored, chmod 600).
+# These are Worker SECRETS in production: `wrangler secret put <NAME>`.
+
+# Admin token for the merchant workspace. Any long random string (>= 32 bytes).
+ADMIN_TOKEN=replace-with-a-long-random-value
+
+# Existing authorized CoinGecko entitlement. Never commit a real key.
+COINGECKO_API_KEY=
+
+# Phase 2 autonomous investigation. Without it, every investigation defers with
+# provider_not_configured, spends nothing and writes no accounting state.
+OPENROUTER_API_KEY=
+
+# Optional: the investigator model. Defaults to anthropic/claude-sonnet-5.5, chosen by
+# measurement (docs/PHASE_2_1_MODEL_EVALUATION.md). Check a change with
+#   node tools/phase2/verify-provider.ts && node tools/phase2/evaluate-models.ts
+# OPENROUTER_MODEL=openai/gpt-5.4-mini
+
+# Solana JSON-RPC. In production this is a dedicated endpoint (Helius/QuickNode/own
+# validator) because api.devnet.solana.com blocks Cloudflare Worker egress; locally point
+# this at tools/devnet-sim/rpc-proxy.ts.
+SOLANA_RPC_URL=http://127.0.0.1:8899
