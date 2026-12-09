@@ -43,6 +43,8 @@ export interface DiscoveryTarget {
 }
 
 const PAGE_LIMIT = 25;
+/** Hard stop for the backwards walk; a larger gap is reported, never silently skipped. */
+const MAX_PAGES = 8;
 
 export async function discoveryTargets(deps: PipelineDeps): Promise<DiscoveryTarget[]> {
   const targets: DiscoveryTarget[] = [
@@ -55,20 +57,48 @@ export async function discoveryTargets(deps: PipelineDeps): Promise<DiscoveryTar
   return targets;
 }
 
-/** Fetches the page only; recording and cursor movement are separate steps. */
+/**
+ * Reads the page of signatures that is *newer* than the stored cursor.
+ *
+ * WHY THIS IS NOT A `before` QUERY: `getSignaturesForAddress` returns the newest signatures first,
+ * and `before` asks for signatures *older* than a given one. Passing the cursor as `before`
+ * therefore walked backwards into history and could never see a payment that arrived after the
+ * first page — the exact defect found in Phase 3.2, where a genuine transfer was invisible to
+ * ingestion once a cursor existed.
+ *
+ * The read is now: newest page first, then keep paging backwards only until the cursor signature is
+ * met, and keep the part that is newer than it. If the cursor is not found within `MAX_PAGES` the
+ * sweep stops and reports a gap rather than silently skipping the signatures in between.
+ */
 async function readPage(
   deps: PipelineDeps,
   target: DiscoveryTarget,
-): Promise<{ page: SignatureInfo[]; before: string | null }> {
+): Promise<{ page: SignatureInfo[]; before: string | null; gap: boolean }> {
   const cursor = await getCursor(deps.db, deps.merchant.network, target.address, target.cursorType);
-  const before = cursor?.last_signature ?? null;
+  const cursorSignature = cursor?.last_signature ?? null;
   const rpc = budgetedRpc(deps);
-  const page = await getSignaturesForAddress(rpc, target.address, {
-    limit: PAGE_LIMIT,
-    before,
-    commitment: "finalized",
-  });
-  return { page, before };
+
+  const collected: SignatureInfo[] = [];
+  let before: string | null = null;
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const batch = await getSignaturesForAddress(rpc, target.address, {
+      limit: PAGE_LIMIT,
+      before,
+      commitment: "finalized",
+    });
+    if (batch.length === 0) break;
+    const cursorIndex = cursorSignature === null ? -1 : batch.findIndex((entry) => entry.signature === cursorSignature);
+    if (cursorIndex >= 0) {
+      collected.push(...batch.slice(0, cursorIndex));
+      return { page: collected, before: cursorSignature, gap: false };
+    }
+    collected.push(...batch);
+    before = (batch[batch.length - 1] as SignatureInfo).signature;
+  }
+  // No cursor at all: the first read is the newest page and is complete by definition.
+  if (cursorSignature === null) return { page: collected, before: null, gap: false };
+  // A cursor exists but was never reached: report the gap instead of pretending the page is whole.
+  return { page: [], before: cursorSignature, gap: collected.length > 0 };
 }
 
 export async function runDiscovery(deps: PipelineDeps): Promise<DiscoveryStats> {
@@ -85,10 +115,18 @@ export async function runDiscovery(deps: PipelineDeps): Promise<DiscoveryStats> 
   const targets = await discoveryTargets(deps);
   for (const target of targets) {
     try {
-      const { page } = await readPage(deps, target);
+      const { page, gap } = await readPage(deps, target);
       stats.addressesPolled += 1;
       stats.pagesRead += 1;
       stats.signaturesSeen += page.length;
+
+      if (gap) {
+        // Refuse to move the cursor across a gap we could not close: reporting it is recoverable,
+        // skipping the signatures inside it would lose payments.
+        stats.errors.push(`${target.label}: more than ${MAX_PAGES * PAGE_LIMIT} signatures since the cursor; run again or raise the page cap`);
+        stats.cursorsHeld += 1;
+        continue;
+      }
 
       if (page.length === 0) continue;
 

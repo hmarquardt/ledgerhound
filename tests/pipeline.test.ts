@@ -397,3 +397,66 @@ test("an unsupported mint is rejected on identity and never settles", async () =
   const memo = db.db.prepare("SELECT memo FROM payments").get() as { memo: string };
   assert.match(memo.memo, /Ignore previous instructions/, "the memo is stored verbatim as data");
 });
+
+/**
+ * Phase 3.2 regression: discovery must look *forward* from the cursor.
+ *
+ * The defect this pins: `readPage` passed the cursor as `before`, and `getSignaturesForAddress`
+ * treats `before` as "older than", so once a cursor existed the pipeline only walked backwards into
+ * history and a genuinely new payment was invisible. Found with a live Devnet transfer that the
+ * hosted deployment never saw.
+ *
+ * This fake honours the real semantics — newest first, `before` means older — which is what makes it
+ * able to catch the inversion.
+ */
+function forwardRpc(order: Array<{ signature: string; slot: number; blockTime: number | null; err: unknown }>): RpcClient {
+  const newestFirst = [...order].sort((a, b) => b.slot - a.slot);
+  return {
+    async call<T>(method: string, params: unknown[]): Promise<T> {
+      if (method === "getSignaturesForAddress") {
+        // Only the merchant wallet has history in this scenario; invoice references are empty.
+        if (String(params[0]) !== WALLET) return [] as unknown as T;
+        const config = (params[1] ?? {}) as { limit?: number; before?: string };
+        const startIndex = config.before ? newestFirst.findIndex((entry) => entry.signature === config.before) + 1 : 0;
+        const from = startIndex > 0 ? startIndex : 0;
+        return newestFirst.slice(from, from + (config.limit ?? 25)) as T;
+      }
+      if (method === "getSignatureStatuses") {
+        const signature = (params[0] as string[])[0] as string;
+        const entry = order.find((item) => item.signature === signature);
+        return {
+          value: [entry ? { slot: entry.slot, confirmations: null, err: entry.err, confirmationStatus: "finalized" } : null],
+        } as T;
+      }
+      if (method === "getAccountInfo") return { context: { slot: 1 }, value: null } as T;
+      return null as T;
+    },
+  };
+}
+
+test("a payment that arrives after the cursor is discovered without re-reading history", async () => {
+  const db = freshDatabase();
+  await seed(db, "INV-FWD", 25000n);
+
+  // Failed transactions are terminal without needing a fetched body, which lets this test isolate
+  // discovery: the cursor closes out run 1, and run 2 must see only what is newer than it.
+  const failed = { InstructionError: [0, { Custom: 1 }] };
+  const first = { signature: "sigFirst", slot: 500, blockTime: 1_796_800_000, err: failed };
+  const second = { signature: "sigSecond", slot: 900, blockTime: 1_796_800_600, err: failed };
+  const rpc = forwardRpc([first]);
+  const merchant = (await (await import("../src/db/queries.ts")).getMerchant(db))!;
+  const base = { db, rpcEndpoint: "scripted", coingecko: null, merchant, policy, now: () => NOW };
+
+  // Run 1: no cursor yet, so the newest page is the whole history.
+  const one = await runPipeline({ ...base, rpc }, "test");
+  assert.equal(one.state, "completed");
+
+  // A genuinely new, finalized transfer appears on chain.
+  const rpcAfter = forwardRpc([first, second]);
+  const two = await runPipeline({ ...base, rpc: rpcAfter }, "test");
+  assert.equal(two.state, "completed");
+
+  const discovery = (two.stats as { discovery?: { signaturesSeen?: number; errors?: string[] } }).discovery;
+  assert.equal(discovery?.signaturesSeen, 1, "the new signature is seen exactly once");
+  assert.deepEqual(discovery?.errors, [], "no gap is reported for a one-signature step");
+});
