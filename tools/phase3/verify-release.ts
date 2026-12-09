@@ -25,6 +25,8 @@ const EXPECT_ANALYTICS = process.argv.includes("--expect-analytics");
 // indexed (WPS-09). The verifier has to know which kind of origin it is looking at, otherwise the
 // correct behaviour reads as a failure.
 const IS_PREVIEW = process.argv.includes("--preview");
+/** How long a new Worker version may take to be served by every Cloudflare edge. */
+const COMMIT_PROPAGATION_MS = 90_000;
 const OUT = arg("out");
 
 interface Check {
@@ -81,7 +83,29 @@ async function main(): Promise<void> {
   }
   record("version-json", "/version.json is served", version.status === 200, `HTTP ${version.status}`);
   if (EXPECTED_COMMIT) {
-    record("version-commit", "the deployed commit matches the expected commit", versionBody.commit === EXPECTED_COMMIT, `${String(versionBody.commit)} vs ${EXPECTED_COMMIT}`);
+    // A Cloudflare Worker version propagates to every edge over a few seconds, so two consecutive
+    // requests can be answered by different versions. Asking once turns normal rollout into a
+    // release failure — the first three production runs proved that. Retry the *commit* assertion
+    // for a bounded window; it must still match before the run can pass.
+    const deadline = Date.now() + COMMIT_PROPAGATION_MS;
+    let servedCommit = String(versionBody.commit ?? "");
+    let attempts = 1;
+    while (servedCommit !== EXPECTED_COMMIT && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      const retry = await page("/version.json");
+      try {
+        servedCommit = String((JSON.parse(retry.body) as Record<string, unknown>).commit ?? "");
+      } catch {
+        servedCommit = "";
+      }
+      attempts += 1;
+    }
+    record(
+      "version-commit",
+      "the deployed commit matches the expected commit",
+      servedCommit === EXPECTED_COMMIT,
+      `${servedCommit || "<no commit>"} vs ${EXPECTED_COMMIT} after ${attempts} attempt(s)`,
+    );
   } else {
     record("version-commit", "the deployment reports a commit", typeof versionBody.commit === "string" && versionBody.commit !== "unknown", String(versionBody.commit));
   }
