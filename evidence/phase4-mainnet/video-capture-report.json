@@ -1,0 +1,314 @@
+{
+  "capturedAt": "2026-12-09T20:36:30.059Z",
+  "network": "mainnet-beta",
+  "baseOrigin": "https://ledgerhound-mainnet.hmarquardt.workers.dev",
+  "viewportScreenshots": "1440x900 @2x PNG",
+  "viewportRecordings": "1920x1080 25fps H.264 yuv420p +faststart MP4",
+  "credentialsRedacted": true,
+  "preApprovalStateFabricated": false,
+  "screenshots": [
+    {
+      "file": "screenshots/01-mainnet-dashboard.png",
+      "label": "Mainnet merchant dashboard",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app",
+      "status": 200,
+      "bytes": 645329,
+      "sha256": "62adde96fb668fb8b3ca7950673b3caea6c2d7b7405ce4d99a078b691d371f75",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/02-invoices-all.png",
+      "label": "All four Mainnet invoices settled",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app/invoices",
+      "status": 200,
+      "bytes": 229497,
+      "sha256": "8402b24a6e7e5f5ab9ceac3465cc8557ddacca404452efa3a2f576fd3a3ffc6b",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/03-invoice-exact-usdc-INV-M-1001.png",
+      "label": "INV-M-1001 exact USDC settlement ($10.00)",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app/invoices/inv:merchant-elastic-banana-mainnet:INV-M-1001",
+      "status": 200,
+      "bytes": 339840,
+      "sha256": "52893b77d9a95a874ee9132eceea6577dabfd5a0bda40469a36fccb7754fd9a9",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/04-payment-exact-usdc-2rUNGfbL.png",
+      "label": "Verified finalized exact USDC payment (2rUNGfbL)",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app/payments/pay:mainnet-beta:2rUNGfbLNbJWskGLaG9uVA2VNMdWzoP97NWjzKvWCazQoEP4NTaKn7XLjRZpjLxYaEN9ScdmKNtkuFpdNS2qtdH3:0",
+      "status": 200,
+      "bytes": 673615,
+      "sha256": "298c927ddf008a22c17d0e4f08340e1c83a298b0df94b1f38216b6300d4ae37e",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/05-invoice-partial-complete-INV-M-1002.png",
+      "label": "INV-M-1002 partial ($7.50) and completion ($5.00) settlement",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app/invoices/inv:merchant-elastic-banana-mainnet:INV-M-1002",
+      "status": 200,
+      "bytes": 383024,
+      "sha256": "1b5ef079c2609252e5713c5265271d8457135b9747d0f0c554a46bf7d2f2a38b",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/06-invoice-sol-coingecko-INV-M-1003.png",
+      "label": "INV-M-1003 SOL settlement valued via CoinGecko ($3.06)",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app/invoices/inv:merchant-elastic-banana-mainnet:INV-M-1003",
+      "status": 200,
+      "bytes": 329683,
+      "sha256": "ec9e8ec1e57a69ef97a61dd83490861375b46db003ee9442933637c67875f94d",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/07-payment-sol-coingecko-EKVFas5M.png",
+      "label": "Historical CoinGecko SOL valuation record (EKVFas5M)",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app/payments/pay:mainnet-beta:EKVFas5M6qPPXtSUF3rdJzTHSCf5aPFwncCKakfuShH4rKJqL1B6o5PzmQmMTMc4hkVnKfjxGfityiDiihJxAZM:0",
+      "status": 200,
+      "bytes": 634381,
+      "sha256": "2fdd720c0765cd5ceb856084546a6e7abb577ff80856f09766f7c97719db78b7",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/08-invoice-approved-INV-M-1004.png",
+      "label": "INV-M-1004 paid via merchant-approved allocation ($1.83)",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app/invoices/inv:merchant-elastic-banana-mainnet:INV-M-1004",
+      "status": 200,
+      "bytes": 332299,
+      "sha256": "ad33a49eed9edba9d00d9e9b6d4d0638377edbb927e084840417b7b6d910fa0e",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/09-payment-unreferenced-sol-5ocPWccx.png",
+      "label": "Unreferenced SOL payment (184c received, 183c allocated, 1c excess)",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app/payments/pay:mainnet-beta:5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju:0",
+      "status": 200,
+      "bytes": 908514,
+      "sha256": "34af200f12ce89eaeb553efad3a8c14188eaea4f75bae3f869fcdbb9af8fc4f0",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/10-payments-all.png",
+      "label": "All five finalized Mainnet payments reconciled",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app/payments",
+      "status": 200,
+      "bytes": 270420,
+      "sha256": "503f66395276f369b1ef65c865f3d09e0123468bea83257f8861c72443b55495",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/11-investigation-timeline-full.png",
+      "label": "Complete autonomous investigation timeline (resolved)",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app/investigations/inv%3Aexc%3Apay%3Amainnet-beta%3A5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju%3A0%3Aunidentified_payment%3A794689b902a7",
+      "status": 200,
+      "bytes": 2696111,
+      "sha256": "b7bca2cdfb87929e85075a0bc5007a4487b335eabd43b014492f4486a8e5e9de",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/12-investigation-pricing-and-recovery.png",
+      "label": "Focused view: model-selected historical pricing tool and stall recovery",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app/investigations/inv%3Aexc%3Apay%3Amainnet-beta%3A5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju%3A0%3Aunidentified_payment%3A794689b902a7",
+      "status": 200,
+      "bytes": 263878,
+      "sha256": "d4ce182d586fa1414b38d2beb6508853445c790907826c97a78258ae26214f6d",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/13-investigation-gate-and-approval.png",
+      "label": "Focused view: deterministic policy gate and actual merchant approval",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app/investigations/inv%3Aexc%3Apay%3Amainnet-beta%3A5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju%3A0%3Aunidentified_payment%3A794689b902a7",
+      "status": 200,
+      "bytes": 396918,
+      "sha256": "40b52c40c97b8bfcc6523fda7533b97dcb1e90d44e03b0de80f0111f99d59bcb",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/13b-investigation-recovery-and-policy-gate.png",
+      "label": "Focused view: attempt 2 recovery, deterministic policy gate, proposal, and approval",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app/investigations/inv%3Aexc%3Apay%3Amainnet-beta%3A5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju%3A0%3Aunidentified_payment%3A794689b902a7",
+      "status": 200,
+      "bytes": 329661,
+      "sha256": "0a767a3e0e49da811fd58019c491bf2e4d105ace3b62b656bf1e871af3881f4b",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/14-agent-tools-audit.png",
+      "label": "Read-only agent tool surface and Mainnet tool call audit",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app/agent",
+      "status": 200,
+      "bytes": 855827,
+      "sha256": "a33fa7a2b1c4e2991c4d1c30f049bd225ea1f4b1507cd3c9c4a820be27bd3038",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/15-attention-queue-clear.png",
+      "label": "Merchant attention queue clear after approval",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app/attention",
+      "status": 200,
+      "bytes": 134872,
+      "sha256": "0f35dd2c7913c9b5e80d60682338b59fa5457da3571f61583254d8a6d1598292",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/16-exceptions-resolved.png",
+      "label": "Unidentified payment exception resolved",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app/exceptions",
+      "status": 200,
+      "bytes": 116135,
+      "sha256": "e6491c1548a9266678b90c49c08f28f0d6c6387ad1aa09320848b26ebed0a2dc",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/17-accounting-journal.png",
+      "label": "Immutable accounting journal with merchant approval entry",
+      "url": "https://ledgerhound-mainnet.hmarquardt.workers.dev/app/journal",
+      "status": 200,
+      "bytes": 2205871,
+      "sha256": "8f3aea822ebe5e8d806e78caa77b096dd45c268b8aeefe9de0a9bd3962c377f0",
+      "overflow": false,
+      "consoleErrors": []
+    },
+    {
+      "file": "screenshots/18-explorer-tx1-usdc-exact.png",
+      "label": "Solana Explorer: Tx 1 exact 10.00 USDC finalized",
+      "url": "https://explorer.solana.com/tx/2rUNGfbLNbJWskGLaG9uVA2VNMdWzoP97NWjzKvWCazQoEP4NTaKn7XLjRZpjLxYaEN9ScdmKNtkuFpdNS2qtdH3",
+      "status": 200,
+      "bytes": 226390,
+      "sha256": "289f5f970aa8e328f33644703cabaac5b7092935be7e2026aa4d68dcf414bd14",
+      "overflow": false,
+      "consoleErrors": [],
+      "explorerFinalized": true
+    },
+    {
+      "file": "screenshots/19-explorer-tx2a-usdc-partial.png",
+      "label": "Solana Explorer: Tx 2a partial 7.50 USDC finalized",
+      "url": "https://explorer.solana.com/tx/2B6ygmF5cLqwrfVKEH99mdbS6etTZ26WSMyYSp4o8NMyQFNRUWmkqKjWD5QDfPaBFEfZGXPb3gJyK3YXiDziVYCb",
+      "status": 200,
+      "bytes": 227313,
+      "sha256": "e4a27039fcfd6709413031293a5333a2cdb4fde84a8ef121bafec066592df17b",
+      "overflow": false,
+      "consoleErrors": [],
+      "explorerFinalized": true
+    },
+    {
+      "file": "screenshots/20-explorer-tx2b-usdc-complete.png",
+      "label": "Solana Explorer: Tx 2b completion 5.00 USDC finalized",
+      "url": "https://explorer.solana.com/tx/2dvdNyB7KbFmvCG6KFU1n3AttEk165k5DHAJXr1M3JtcVNNzWRBdkzVojTM8n8oJ1BFCD4NAAZXLSU9PzPGJtShB",
+      "status": 200,
+      "bytes": 227022,
+      "sha256": "7c281a10d9361b609c1f4573946d72dd855ecfaa1f4f2c415339e91a0a735054",
+      "overflow": false,
+      "consoleErrors": [],
+      "explorerFinalized": true
+    },
+    {
+      "file": "screenshots/21-explorer-tx3-sol-historical.png",
+      "label": "Solana Explorer: Tx 3 referenced 0.05 SOL finalized",
+      "url": "https://explorer.solana.com/tx/EKVFas5M6qPPXtSUF3rdJzTHSCf5aPFwncCKakfuShH4rKJqL1B6o5PzmQmMTMc4hkVnKfjxGfityiDiihJxAZM",
+      "status": 200,
+      "bytes": 227102,
+      "sha256": "e0be3f9880411a823c0f6813a284d743327e4b214c3310360e06d3efd0ae3459",
+      "overflow": false,
+      "consoleErrors": [],
+      "explorerFinalized": true
+    },
+    {
+      "file": "screenshots/22-explorer-tx4-sol-unreferenced.png",
+      "label": "Solana Explorer: Tx 4 unreferenced 0.03 SOL finalized",
+      "url": "https://explorer.solana.com/tx/5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju",
+      "status": 200,
+      "bytes": 226926,
+      "sha256": "830033e5ca7434b3883571be10a9b38a5c51cccb9ecd69ef5ab9f2513964363b",
+      "overflow": false,
+      "consoleErrors": [],
+      "explorerFinalized": true
+    }
+  ],
+  "recordings": [
+    {
+      "file": "recordings/01-mainnet-dashboard-and-settlements.mp4",
+      "label": "Mainnet dashboard, exact USDC, partial + completion USDC, and CoinGecko SOL valuation",
+      "bytes": 936320,
+      "sha256": "31ede9956ad3256db02a3af0f74554e386ca2a12f2d8b20a268102ecce0f19ee",
+      "scenes": [
+        "Mainnet dashboard (/app)",
+        "Invoices list (/app/invoices)",
+        "Exact USDC settlement (INV-M-1001)",
+        "Partial and completion settlement (INV-M-1002)",
+        "Historical CoinGecko SOL valuation (INV-M-1003 & EKVFas5M)"
+      ],
+      "codec": "h264 (yuv420p)",
+      "resolution": "1920x1080",
+      "fps": 25,
+      "durationSeconds": 29.68
+    },
+    {
+      "file": "recordings/02-autonomous-investigation-recovery-approval.mp4",
+      "label": "Autonomous investigation timeline, model-selected historical pricing, stall recovery, policy gate, and merchant approval",
+      "bytes": 2138395,
+      "sha256": "128e7e3482633775556e211c86aff97ce0ba497ecdc0a31f64604f756f0eb069",
+      "scenes": [
+        "Investigations queue (/app/investigations)",
+        "Scenario 4 investigation timeline (Turns 1-6, get_historical_price, stall & attempt 2 recovery, policy gate, operator:Hank approval)",
+        "Read-only agent tool surface and audit (/app/agent)"
+      ],
+      "codec": "h264 (yuv420p)",
+      "resolution": "1920x1080",
+      "fps": 25,
+      "durationSeconds": 34.12
+    },
+    {
+      "file": "recordings/03-final-ledger-and-journal.mp4",
+      "label": "Resolved attention queue, resolved exception, final INV-M-1004, 1c excess payment, and immutable accounting journal",
+      "bytes": 1602827,
+      "sha256": "43e435b375d05592d5a36b26e364163e3e9a1bc60ee8c2382515c65a69e1421c",
+      "scenes": [
+        "Attention queue clear (/app/attention)",
+        "Resolved exception (/app/exceptions)",
+        "INV-M-1004 settled (/app/invoices/...INV-M-1004)",
+        "Payment 5ocPWccx (184c received, 183c allocated, 1c excess)",
+        "Immutable accounting journal (/app/journal)"
+      ],
+      "codec": "h264 (yuv420p)",
+      "resolution": "1920x1080",
+      "fps": 25,
+      "durationSeconds": 29.08
+    },
+    {
+      "file": "recordings/04-solana-explorer-five-finalized-txs.mp4",
+      "label": "Solana Explorer verification of all five finalized Mainnet-beta transactions",
+      "bytes": 1315150,
+      "sha256": "4a740588771f1502cbfc61bb8a56e6de4c590c40836295b607b1f100422dbf97",
+      "scenes": [
+        "Tx 1 exact 10.00 USDC (2rUNGfbLNbJW)",
+        "Tx 2a partial 7.50 USDC (2B6ygmF5cLqw)",
+        "Tx 2b completion 5.00 USDC (2dvdNyB7KbFm)",
+        "Tx 3 referenced 0.05 SOL (EKVFas5M6qPP)",
+        "Tx 4 unreferenced 0.03 SOL (5ocPWccxCX4W)"
+      ],
+      "codec": "h264 (yuv420p)",
+      "resolution": "1920x1080",
+      "fps": 25,
+      "durationSeconds": 31.24
+    }
+  ]
+}

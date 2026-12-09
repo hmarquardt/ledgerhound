@@ -1,7 +1,10 @@
-# Phase 4 — Mainnet demonstration: preparation report
+# Phase 4 — Mainnet demonstration: technical report and final acceptance
 
-Written 2026-12-09. **No funding and no Mainnet transaction has occurred.** This document records the
-environment that now exists, the exact funding request, and every step that follows authorisation.
+Written and updated chronologically on 2026-12-09. Sections 1–7 record environment preparation
+(before funding); Sections 8–11 record the pre-signing stop and wrong-cluster guard; Sections
+12–16 record authorised Mainnet execution, stall diagnosis, and recovery; **Sections 17–24 record
+final acceptance after actual merchant approval, video evidence preservation, total expenditure,
+the proposed (not executed) fund recovery manifest, and freeze confirmation.**
 
 ---
 
@@ -373,6 +376,221 @@ https://ledgerhound-mainnet.hmarquardt.workers.dev/app/investigations/inv%3Aexc%
 Unauthenticated it answers `401`; the workspace queue at `/app/attention` lists the same case. Approving
 credits 183¢ of the 184¢ payment to INV-M-1004 and leaves 1¢ of excess explicit. Nothing in this
 repository performs that decision.
+
+---
+
+# Final acceptance, video evidence, and proposed fund recovery (2026-12-09)
+
+The owner personally approved the Mainnet reconciliation proposal through the merchant interface at
+`2026-12-09T20:21:37.588Z`. Every persisted Mainnet record, accounting invariant, idempotency check,
+live on-chain balance, browser capture, and production-isolation check was verified independently.
+Machine-readable proof: `evidence/phase4-mainnet/acceptance-verification.json`.
+
+## 17. Final acceptance verification
+
+| Acceptance criterion | Persisted Mainnet evidence | Verdict |
+|---|---|---|
+| Proposal approved by merchant | `proposals.state = "approved"`; `proposal_decisions.id = "pd:prop:inv:exc:pay:mainnet-beta:5ocPWccx…:approved"`, `decision = "approved"`, `decided_by = "operator:Hank"`, `at = "2026-12-09T20:21:37.588Z"` | **PASS** |
+| Investigation resolved | `investigations.state = "resolved"`, `disposition = "approved_by_operator"`, `finished_at = "2026-12-09T20:21:37.588Z"`, `attempts = 2`, `turns_used = 6`, `tool_calls_used = 5`, `price_calls_used = 1`, `cost_micros = 111754`; event `seq = 21` (`Approved by operator:Hank: 183 cents credited to the invoice and journaled.`) | **PASS** |
+| INV-M-1004 paid with 183¢ allocated | `invoices.status = "paid"`, `amount_due_cents = 183`, `paid_cents = 183`, `tolerance_applied_cents = 0`, `settled_at = "2026-12-09T20:21:37.588Z"`; `allocations.id = "alloc:pay:mainnet-beta:5ocPWccx…:0"`, `amount_cents = 183`, `reason = "human_approved"` | **PASS** |
+| One cent of excess separately accounted | Payment `5ocPWccx…` valued at `184¢` (`0.03 SOL × $61.184389/SOL`), `183¢` allocated to INV-M-1004, `1¢` excess (`overpaymentCents = 1`, `excessCents = 1`, never absorbed into invoice paid total) | **PASS** |
+| Exception resolved | `exceptions.id = "exc:pay:mainnet-beta:5ocPWccx…:0:unidentified_payment"`, `status = "resolved"`, `updated_at = "2026-12-09T20:21:37.588Z"` | **PASS** |
+| Approval & journal records correctly linked | `proposal_decisions.allocation_id` → `alloc:pay:mainnet-beta:5ocPWccx…:0`; `proposal_decisions.journal_id` → `jr:pay:mainnet-beta:5ocPWccx…:0:approved` (`seq = 24`, `action = "payment.human_approved_allocation"`, linking `investigationId`, `proposalId`, `invoiceId`, `creditCents: "183"`, `decidedBy: "operator:Hank"`, `policyId: "ledgerhound-mainnet-v1"`, merchant note, and 5 `evidenceRefs`) | **PASS** |
+| Accounting conservation holds | `GET /api/status` → `payments: 5`, `valuedCents: 2740`, `allocatedCents: 2739`, `excessCents: 1`, `unallocatedCents: 0`, `invoicedCents: 2739`, `paidCents: 2739`, `overAllocatedInvoices: 0`, `conservationOk: true` | **PASS** |
+| Re-ingestion idempotency | `POST /api/ingest` (`run:manual:2026-12-09T20:27:41.439Z`) → `state: "completed"`, `paymentsRecorded: 0`, `valued: 0`, `applied: 0`, `exceptions: 0`, `duplicates: 0`, `errors: []`; D1 row counts and `/api/status` byte-identical before and after | **PASS** |
+
+### Aggregate accounting conservation
+
+```text
+2,740 cents received ($27.40) = 2,739 cents allocated ($27.39) + 1 cent excess ($0.01) + 0 cents unallocated ($0.00)
+```
+
+| Invoice | Reference | Asset | Due | Paid | Excess | Status | Settled at (UTC) |
+|---|---|---|---:|---:|---:|---|---|
+| `INV-M-1001` | `AgTpoREk…255G` | Circle USDC | 1,000¢ | 1,000¢ | 0¢ | `paid` | `2026-12-09T19:45:30.863Z` |
+| `INV-M-1002` | `FU7abh85…ugAm` | Circle USDC (2 txs: 750¢ + 500¢) | 1,250¢ | 1,250¢ | 0¢ | `paid` | `2026-12-09T19:45:31.183Z` |
+| `INV-M-1003` | `38sETgRs…exeF` | Native SOL (0.05 SOL @ $61.184389) | 306¢ | 306¢ | 0¢ | `paid` | `2026-12-09T19:45:31.342Z` |
+| `INV-M-1004` | `G9FsRmEH…r8As` (unreferenced payment) | Native SOL (0.03 SOL @ $61.184389) | 183¢ | 183¢ | 1¢ | `paid` | `2026-12-09T20:21:37.588Z` |
+| **Total** | | **5 finalized Mainnet txs** | **2,739¢** | **2,739¢** | **1¢** | **4/4 paid** | **conservationOk: true** |
+
+## 18. Five finalized Mainnet transactions and actual fees
+
+Every transaction was verified from persisted `payment_evidence` (raw RPC payload SHA-256) and live
+on Solana Explorer (`Mainnet CONNECTED`, `Finalized (MAX Confirmations)`, `err: null`):
+
+| # | Scenario | Signature | Slot | Block time (UTC) | Amount | Actual fee (lamports) | CU | Explorer |
+|---|---|---|---|---|---|---:|---:|---|
+| 1 | Exact USDC (`INV-M-1001`) | `2rUNGfbLNbJWskGLaG9uVA2VNMdWzoP97NWjzKvWCazQoEP4NTaKn7XLjRZpjLxYaEN9ScdmKNtkuFpdNS2qtdH3` | 479,518,872 | `2026-12-09T19:44:52Z` | 10.00 USDC (+1,488,440 lamports merchant ATA rent) | 5,000 | 20,435 | [tx 1](https://explorer.solana.com/tx/2rUNGfbLNbJWskGLaG9uVA2VNMdWzoP97NWjzKvWCazQoEP4NTaKn7XLjRZpjLxYaEN9ScdmKNtkuFpdNS2qtdH3) |
+| 2a | Partial USDC (`INV-M-1002`) | `2B6ygmF5cLqwrfVKEH99mdbS6etTZ26WSMyYSp4o8NMyQFNRUWmkqKjWD5QDfPaBFEfZGXPb3gJyK3YXiDziVYCb` | 479,518,882 | `2026-12-09T19:44:54Z` | 7.50 USDC | 5,000 | 11,354 | [tx 2a](https://explorer.solana.com/tx/2B6ygmF5cLqwrfVKEH99mdbS6etTZ26WSMyYSp4o8NMyQFNRUWmkqKjWD5QDfPaBFEfZGXPb3gJyK3YXiDziVYCb) |
+| 2b | Completion USDC (`INV-M-1002`) | `2dvdNyB7KbFmvCG6KFU1n3AttEk165k5DHAJXr1M3JtcVNNzWRBdkzVojTM8n8oJ1BFCD4NAAZXLSU9PzPGJtShB` | 479,518,891 | `2026-12-09T19:44:55Z` | 5.00 USDC | 5,000 | 11,354 | [tx 2b](https://explorer.solana.com/tx/2dvdNyB7KbFmvCG6KFU1n3AttEk165k5DHAJXr1M3JtcVNNzWRBdkzVojTM8n8oJ1BFCD4NAAZXLSU9PzPGJtShB) |
+| 3 | Referenced SOL (`INV-M-1003`) | `EKVFas5M6qPPXtSUF3rdJzTHSCf5aPFwncCKakfuShH4rKJqL1B6o5PzmQmMTMc4hkVnKfjxGfityiDiihJxAZM` | 479,518,900 | `2026-12-09T19:44:57Z` | 0.05 SOL (`50,000,000` lamports) | 5,000 | 5,387 | [tx 3](https://explorer.solana.com/tx/EKVFas5M6qPPXtSUF3rdJzTHSCf5aPFwncCKakfuShH4rKJqL1B6o5PzmQmMTMc4hkVnKfjxGfityiDiihJxAZM) |
+| 4 | Unreferenced SOL (`INV-M-1004` via approval) | `5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju` | 479,518,930 | `2026-12-09T19:45:04Z` | 0.03 SOL (`30,000,000` lamports) | 5,000 | 150 | [tx 4](https://explorer.solana.com/tx/5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju) |
+| **Total** | | **5 finalized transactions** | | | **22.50 USDC + 0.08 SOL** | **25,000 lamports (0.000025000 SOL)** | | |
+
+## 19. Total actual expenditure and recoverable balances
+
+| Resource / Cost Category | Actual Measured | Notes |
+|---|---|---|
+| On-chain demonstration transaction fees | **25,000 lamports (`0.000025000` SOL)** ≈ **$0.00153** | 5 × 5,000 lamports base fee (0 priority fee); non-recoverable |
+| Inference expenditure (`openrouter` / `anthropic/claude-sonnet-5.5`) | **111,754 µUSD ($0.111754)** across 6 `model_usage` rows | Turn 1–5 pre-stall: `73,506 µUSD`; Turn 6 post-recovery: `38,248 µUSD`; **$1.888246 headroom** under $2.00 ceiling |
+| CoinGecko API requests | **2 total requests** | 1 pipeline historical range (`api_usage`, 3 samples @ 300s) + 1 model-selected `get_historical_price` (`investigation_evidence`, 2 samples @ 300s, SHA-256 `7d45ca94…`) |
+| Solana RPC calls logged (`rpc_usage`) | **43 calls** | Includes discovery, verification, and post-approval re-ingestion check |
+| Recoverable USDC (merchant wallet) | **22.500000 USDC** (`22,500,000` minor units) | Held in `B7wxHwfzsNmav1RCeVZWRJZpLfYTJ8JpzDgEXbp6MUyb` |
+| Recoverable liquid SOL (both wallets) | **0.088486560 SOL** (`88,486,560` lamports) | Merchant `80,000,000` + Payer `8,486,560` |
+| Recoverable token-account rent (2 USDC ATAs) | **0.002976880 SOL** (`2,976,880` lamports) | `1,488,440` lamports each in `B7wxHwfz…` and `7o5NmCUb…`, both closable by owner |
+| **Gross recoverable value** | **22.50 USDC + 0.091463440 SOL** (≈ **$28.10** at $61.184389/SOL) | Before 15,000–20,000 lamports recovery fees |
+| **Net non-recoverable demonstration cost** | **≈ $0.1133** ($0.111754 inference + $0.00153 demo tx fees + ~$0.00092 recovery fees) | Well under the $50 commitment ceiling |
+
+## 20. Video and screenshot evidence inventory
+
+All captures were produced against the live Mainnet deployment (`https://ledgerhound-mainnet.hmarquardt.workers.dev`)
+and live Solana Explorer (`https://explorer.solana.com`) from genuine persisted post-approval records
+using `tools/mainnet-demo/capture-video-evidence.ts`. No pre-approval state was fabricated; no
+credentials, bearer tokens, or API keys appear in any image, video, or JSON record. Full SHA-256
+inventory: `evidence/phase4-mainnet/MANIFEST.json` and `evidence/phase4-mainnet/video-capture-report.json`.
+
+### High-resolution screenshots (`evidence/phase4-mainnet/screenshots/`, 23 PNGs, 1440×900 @2x)
+
+| File | Subject |
+|---|---|
+| `01-mainnet-dashboard.png` | Mainnet merchant dashboard (`mainnet-beta`, $27.39 reconciled of $27.40 valued, $0.01 overpayment, $0.00 unallocated, 4/4 paid) |
+| `02-invoices-all.png` | All four Mainnet invoices settled |
+| `03-invoice-exact-usdc-INV-M-1001.png` | Exact Circle USDC settlement (`INV-M-1001`, $10.00) |
+| `04-payment-exact-usdc-2rUNGfbL.png` | Verified finalized USDC payment `2rUNGfbL…` with issuer-peg valuation and raw payload SHA-256 |
+| `05-invoice-partial-complete-INV-M-1002.png` | Partial ($7.50) and completion ($5.00) USDC settlement (`INV-M-1002`, $12.50) |
+| `06-invoice-sol-coingecko-INV-M-1003.png` | Referenced native SOL invoice (`INV-M-1003`, $3.06) |
+| `07-payment-sol-coingecko-EKVFas5M.png` | Historical CoinGecko SOL valuation record (`EKVFas5M…`, $61.184389/SOL, 3 samples, 297s skew) |
+| `08-invoice-approved-INV-M-1004.png` | `INV-M-1004` paid ($1.83 due / $1.83 paid) via merchant-approved allocation |
+| `09-payment-unreferenced-sol-5ocPWccx.png` | Unreferenced SOL payment `5ocPWccx…` ($1.84 valued, $1.83 allocated, $0.01 excess never absorbed, resolved exception, approval journal) |
+| `10-payments-all.png` | All five finalized Mainnet payments reconciled |
+| `11-investigation-timeline-full.png` | Complete autonomous investigation timeline (`anthropic/claude-sonnet-5.5`, 21 events, finding, gate, approval) |
+| `12-investigation-pricing-and-recovery.png` | Focused frame: Turn 4 model-selected `get_historical_price` (2 CoinGecko samples @ 300s) → Turn 5 stall → Event 14 requeue → Event 15 attempt 2 claim |
+| `13-investigation-gate-and-approval.png` | Focused frame: Event 21 actual merchant approval (`operator:Hank`), persisted CoinGecko evidence digest, and case journal |
+| `13b-investigation-recovery-and-policy-gate.png` | Focused frame: Attempt 2 resume (seq 16) → Turn 6 finding (seq 17) → Validated finding (seq 18) → Deterministic policy gate passed (seq 19) → Proposal 183¢ (seq 20) → Merchant approval (seq 21) |
+| `14-agent-tools-audit.png` | Read-only agent tool surface (11 tools) and Mainnet tool call audit log |
+| `15-attention-queue-clear.png` | Merchant attention queue clear after approval |
+| `16-exceptions-resolved.png` | Exceptions view clear (unidentified payment exception resolved) |
+| `17-accounting-journal.png` | Complete immutable accounting journal including `payment.human_approved_allocation` (`seq 24`) |
+| `18-explorer-tx1-usdc-exact.png` | Solana Explorer Mainnet finalized proof — Tx 1 (`2rUNGfbL…`, slot 479,518,872) |
+| `19-explorer-tx2a-usdc-partial.png` | Solana Explorer Mainnet finalized proof — Tx 2a (`2B6ygmF5…`, slot 479,518,882) |
+| `20-explorer-tx2b-usdc-complete.png` | Solana Explorer Mainnet finalized proof — Tx 2b (`2dvdNyB7…`, slot 479,518,891) |
+| `21-explorer-tx3-sol-historical.png` | Solana Explorer Mainnet finalized proof — Tx 3 (`EKVFas5M…`, slot 479,518,900) |
+| `22-explorer-tx4-sol-unreferenced.png` | Solana Explorer Mainnet finalized proof — Tx 4 (`5ocPWccx…`, slot 479,518,930) |
+
+### Video walkthrough recordings (`evidence/phase4-mainnet/recordings/`, 4 MP4s, 1920×1080 25fps H.264 `yuv420p` `+faststart`)
+
+| File | Duration | Size | Coverage |
+|---|---:|---:|---|
+| `01-mainnet-dashboard-and-settlements.mp4` | 29.68 s | 936 KB | Mainnet dashboard → Invoices → Exact USDC (`INV-M-1001`) → Partial + Completion (`INV-M-1002`) → Historical CoinGecko SOL valuation (`INV-M-1003` & `EKVFas5M…`) |
+| `02-autonomous-investigation-recovery-approval.mp4` | 34.12 s | 2.14 MB | Investigations list → Full Scenario 4 timeline (Turns 1–3, model-selected `get_historical_price`, Turn 5 stall, Attempt 2 requeue & resume, Turn 6 finding, Deterministic policy gate, `operator:Hank` approval) → Agent tool audit |
+| `03-final-ledger-and-journal.mp4` | 29.08 s | 1.60 MB | Attention queue clear → Resolved exception → `INV-M-1004` paid → `5ocPWccx…` 1¢ excess → Immutable accounting journal |
+| `04-solana-explorer-five-finalized-txs.mp4` | 31.24 s | 1.32 MB | Live Solana Explorer Mainnet verification across all five finalized transactions |
+
+## 21. Mainnet vs Devnet evidence distinction
+
+| Dimension | Mainnet demonstration (Phase 4) | Devnet / Production demo (Phases 0–3.2) |
+|---|---|---|
+| Network & genesis | `mainnet-beta` (`5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d`) | `devnet` (`EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG`) |
+| Worker & host | `ledgerhound-mainnet` (`ledgerhound-mainnet.hmarquardt.workers.dev`, `noindex`, no custom domain) | `ledgerhound` (`ledgerhound.elasticbanana.com`, CFLab Analytics Site 13) |
+| D1 database | `4e6ef46c-ff9d-47c4-a589-596ac08076ca` | `ece76d9e-6ab6-476f-b6cd-4fd7a61779a8` |
+| Policy & merchant | `ledgerhound-mainnet-v1` / `merchant-elastic-banana-mainnet` | `ledgerhound-devnet-v1` / `merchant-elastic-banana-demo` |
+| Assets | Genuine Circle USDC (`EPjFWdd5…`) + native SOL | Self-issued Devnet 6-decimal test token + native SOL |
+| Evidence directory | `evidence/phase4-mainnet/` (40 files, SHA-256 indexed in `MANIFEST.json`) | `evidence/phase0/` through `evidence/phase3/` |
+| Ledger totals | 4 invoices, 5 payments, 2,740¢ valued, 2,739¢ allocated, 1¢ excess | 7 invoices, 12 payments, 301,942¢ valued, 126,322¢ allocated (untouched) |
+
+No Devnet row, token, wallet, or screenshot is mixed into `evidence/phase4-mainnet/`.
+
+## 22. Proposed fund recovery manifest (NOT EXECUTED — awaiting separate owner approval)
+
+Live on-chain balances queried on Solana Mainnet-beta (`5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d`)
+at slots `479,531,501`–`479,531,509` (`2026-12-09T20:29:59Z`). Machine-readable manifest:
+`evidence/phase4-mainnet/recovery-manifest.json`. **No recovery transaction has been signed or
+broadcast.**
+
+### Exact on-chain balances to recover
+
+| Wallet | Address | Keypair (outside repo, 0600) | Native SOL | USDC ATA | USDC Balance | Recoverable ATA Rent |
+|---|---|---|---:|---|---:|---:|
+| Merchant receiving | `Ek5fPTgzhuHwYRYqkcxGBDa7HhYsBMVBwzqozbZVQPDC` | `~/.config/elasticbanana/mainnet/merchant-receiving.json` | `80,000,000` lamports (`0.080000000` SOL) | `B7wxHwfzsNmav1RCeVZWRJZpLfYTJ8JpzDgEXbp6MUyb` | `22,500,000` (`22.50` USDC) | `1,488,440` lamports (`0.001488440` SOL) |
+| Payer demo | `2SVntN2jSzvxewZC1zMgBWYx3275mBHe1FziWJPxyHj3` | `~/.config/elasticbanana/mainnet/payer-demo.json` | `8,486,560` lamports (`0.008486560` SOL) | `7o5NmCUbDYjEtBXCd3v3gLg3rd4HXPNqmgLqR5qMT3bS` | `0` (`0.00` USDC) | `1,488,440` lamports (`0.001488440` SOL) |
+| **Gross totals** | **2 wallets** | | **`88,486,560` lamports (`0.088486560` SOL)** | **2 SPL Token ATAs** | **`22.50` USDC** | **`2,976,880` lamports (`0.002976880` SOL)** |
+
+Combined gross SOL (liquid + recoverable ATA rent): **`91,463,440` lamports (`0.091463440` SOL)**.
+
+### Safe recovery sequence (3 transactions, 15,000 lamports total base fees)
+
+1. **Step 1 — Merchant USDC transfer + ATA close** (signer: `Ek5fPTgz…`, base fee `5,000` lamports):
+   - Check on-chain whether the owner-approved destination `<DEST>` already has a Circle USDC ATA (`EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`). Only if absent, prepend `CreateAssociatedTokenAccountIdempotent` (funded by `Ek5fPTgz…`; current `getMinimumBalanceForRentExemption(165)` = `754,475` lamports at slot 479,531,501, retained by `<DEST>` as its own ATA rent).
+   - `SPL Token TransferChecked`: `22,500,000` minor units (`22.50` USDC, 6 decimals) from `B7wxHwfz…` → `<DEST>` USDC ATA.
+   - `SPL Token CloseAccount`: close `B7wxHwfz…` (now 0 USDC), sending `1,488,440` lamports rent directly to `<DEST>`.
+   - Wait for `finalized` commitment.
+2. **Step 2 — Merchant native SOL sweep** (signer: `Ek5fPTgz…`, base fee `5,000` lamports):
+   - Query finalized `getBalance(Ek5fPTgz…)` (`79,995,000` lamports if `<DEST>` already had a USDC ATA) and `getFeeForMessage` (`5,000` lamports), verify 0 token accounts.
+   - `SystemProgram.transfer` exact `(balance - fee)` (`79,990,000` lamports if `<DEST>` had a USDC ATA) → `<DEST>`.
+   - Leaves `Ek5fPTgz…` at exact `0` lamports (no rent-exempt dust violation). Wait for `finalized`.
+3. **Step 3 — Payer empty ATA close + native SOL sweep** (signer: `2SVntN2j…`, base fee `5,000` lamports):
+   - Verify `7o5NmCUb…` holds `0` USDC and finalized `getBalance(2SVntN2j…)` = `8,486,560` lamports.
+   - `SPL Token CloseAccount`: close `7o5NmCUb…`, sending `1,488,440` lamports rent directly to `<DEST>`.
+   - `SystemProgram.transfer` exact `(8,486,560 - 5,000 = 8,481,560)` lamports → `<DEST>`.
+   - Leaves `2SVntN2j…` at exact `0` lamports and `0` token accounts. Wait for `finalized`.
+   *(If Step 3 is split into separate close + sweep transactions, total recovery fees are `20,000` lamports instead of `15,000` lamports.)*
+
+### Expected net recovered at owner-nominated destination
+
+- **If `<DEST>` already has a Circle USDC ATA (3-tx sequence):**
+  - **`22.500000` USDC**
+  - **`91,448,440` lamports (`0.091448440` SOL)** (`91,463,440` gross − `15,000` fees)
+  - Both demonstration wallets end at **`0` lamports and `0` token accounts**.
+- **If `<DEST>` does not yet have a Circle USDC ATA:**
+  - **`22.500000` USDC** (in `<DEST>`'s newly created USDC ATA holding `754,475` lamports rent owned by `<DEST>`)
+  - **`90,693,965` lamports (`0.090693965` SOL)** liquid SOL (total value at `<DEST>` unchanged except the `15,000` lamports network fees).
+
+### Pre-broadcast safeguards (enforced before any recovery execution)
+
+- Separate explicit owner authorisation specifying the exact Base58 destination address.
+- Mainnet genesis check (`5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d`) and simulation (`simulateTransaction`) prior to signing every transaction; `maxRetries: 0`; finalized confirmation between steps.
+- Signing strictly via a local operator utility using `~/.config/elasticbanana/mainnet/*.json`, never inside the Worker.
+- Outgoing recovery transfers from `Ek5fPTgz…` are non-credit debits and will not create payment rows in `ledgerhound-mainnet` (`extractTransfers` records incoming credits only). Local keypairs are retained until recovery is verified finalized at `<DEST>`.
+
+## 23. Reproducibility and verification commands
+
+All verification checks are read-only and reproducible:
+
+```bash
+# 1. Typecheck and unit/integration test suite (142 tests)
+npm run typecheck
+npm test
+
+# 2. Live Mainnet accounting conservation and idempotent re-ingestion check
+set -a && source ~/.config/elasticbanana/ledgerhound-mainnet.env && set +a
+curl -s -H "Authorization: Bearer $ADMIN_TOKEN" https://ledgerhound-mainnet.hmarquardt.workers.dev/api/status | jq .
+curl -s -X POST -H "Authorization: Bearer $ADMIN_TOKEN" https://ledgerhound-mainnet.hmarquardt.workers.dev/api/ingest | jq .
+
+# 3. Direct D1 inspection of Mainnet accounting & approval tables
+env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx wrangler d1 execute ledgerhound-mainnet --remote -c wrangler.mainnet.jsonc \
+  --command "SELECT invoice_number, amount_due_cents, paid_cents, status FROM invoices ORDER BY invoice_number;"
+
+# 4. Re-capture high-resolution Mainnet screenshots and 1080p MP4 walkthroughs
+set -a && source ~/.config/elasticbanana/ledgerhound-mainnet.env && set +a
+node tools/mainnet-demo/capture-video-evidence.ts
+
+# 5. Verify production Devnet isolation (untouched)
+curl -s https://ledgerhound.elasticbanana.com/version.json | jq .
+```
+
+## 24. Test results, freeze, and isolation status
+
+| Check | Status |
+|---|---|
+| `npm run typecheck` | **clean (0 errors)** |
+| `npm test` | **142 / 142 passing, 0 failed** |
+| Feature freeze | **intact** — zero application runtime code modified during final acceptance |
+| Production Devnet (`ledgerhound.elasticbanana.com`) | **untouched** (`devnet`, `ledgerhound-devnet-v1`, 7 invoices / 12 payments / 301,942¢ valued) |
+| Other Elastic Banana projects (Dead Reckoning, BananaGate) | **untouched** |
+| Deployment gates | **intact** — no unapproved production or custom-domain deployment |
+| Fund recovery broadcast | **not executed** — awaiting separate owner approval of manifest & destination address |
+| Hackathon submission / social publication | **not authorised and not executed** |
+
 
 
 

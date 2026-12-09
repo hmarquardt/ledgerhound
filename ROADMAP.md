@@ -142,9 +142,19 @@ Report: [docs/PHASE_3_REPORT.md](docs/PHASE_3_REPORT.md).
 - [ ] Hosted chain *discovery* — blocked on one Devnet RPC key that accepts Worker egress (O-5/O-7)
 - [ ] `ledgerhound.elasticbanana.com` — route written, awaiting owner approval (O-8)
 
-## Phase 4 — Mainnet demonstration (planned, not authorised)
+## Phase 4 — Mainnet demonstration (done and accepted, 2026-12-09)
 
-Plan: [docs/PHASE_4_MAINNET_PLAN.md](docs/PHASE_4_MAINNET_PLAN.md). Nine scenarios, ≤ $50 of
-reusable working capital, a separate Worker/D1/wallet/policy, and the central scene: an incoming
-payment that cannot be matched, investigated autonomously with CoinGecko evidence, ending in an
-actionable recommendation the merchant approves.
+Plan: [docs/PHASE_4_MAINNET_PLAN.md](docs/PHASE_4_MAINNET_PLAN.md). Report:
+[docs/PHASE_4_MAINNET_REPORT.md](docs/PHASE_4_MAINNET_REPORT.md). Evidence:
+`evidence/phase4-mainnet/`.
+
+- [x] Isolated Mainnet Worker (`ledgerhound-mainnet`), D1 (`4e6ef46c…`), policy (`ledgerhound-mainnet-v1`), dedicated wallets outside repo, fail-closed wrong-cluster guard
+- [x] Five finalized Mainnet-beta transactions (10.00 USDC exact, 7.50 + 5.00 USDC partial/completion, 0.05 SOL CoinGecko-valued, 0.03 SOL unreferenced)
+- [x] Genuine autonomous investigation (`anthropic/claude-sonnet-5.5`), model-selected historical CoinGecko pricing (`get_historical_price`), mid-flight stall after turn 5 recovered cleanly on attempt 2, deterministic policy gate (`183¢`, human approval required)
+- [x] Actual merchant approval (`operator:Hank`) through the merchant interface; INV-M-1004 settled (`183¢`), `1¢` excess separately accounted, exception & investigation resolved, approval & journal linked
+- [x] Accounting conservation verified (`2740¢ received = 2739¢ allocated + 1¢ excess + 0¢ unallocated`) and re-ingestion idempotency verified (0 duplicates)
+- [x] High-resolution screenshots and 1080p MP4 video recordings of the Mainnet workspace and all five finalized Solana Explorer transactions
+- [x] Exact fund recovery manifest prepared (`evidence/phase4-mainnet/recovery-manifest.json`), **not executed** pending separate owner approval and destination address
+- [x] Production Devnet (`ledgerhound.elasticbanana.com`), feature freeze, and deployment gates preserved untouched
+- [ ] Fund recovery broadcast — awaiting separate owner approval of manifest and destination address
+- [ ] Hackathon submission and publication — not authorised

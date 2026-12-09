@@ -162,42 +162,35 @@ The rules that are easiest to break by accident:
 
 ## Current state (keep this honest)
 
-Phases 0, 1, 2, 2.1 and 3 are complete on Devnet: durable Worker + D1 engine, staged pipeline,
-autonomous investigator, deterministic action gate, approval workflow, the polished product
-interface, a public read-only demonstration, **135 tests**, and **genuine model-led
-investigations** with a measured choice of production model (`anthropic/claude-sonnet-5.5`,
-5/5 cases grounded and concluded).
+Phases 0, 1, 2, 2.1, 3, 3.1, 3.2 and **Phase 4 (Mainnet demonstration and final acceptance)** are
+complete. **142 tests** pass (`npm test`), `npm run typecheck` is clean, and the feature freeze
+and deployment gates remain intact.
 
-**Deployed:** <https://ledgerhound.hmarquardt.workers.dev> — Worker `ledgerhound`, D1 `ledgerhound`
-(`ece76d9e-6ab6-476f-b6cd-4fd7a61779a8`), own secrets, own `*/5` cron with scheduled
-investigation **off**. Provisioned with the existing Elastic Banana Wrangler **OAuth session** —
-not with the resource-scoped token in `~/.config/elasticbanana/cloudflare.env`, which is what the
-Phase 1 "permission failure" actually was (`docs/DECISIONS.md` D-029).
+**Production Devnet (untouched by Phase 4):** <https://ledgerhound.elasticbanana.com> (Worker
+`ledgerhound`, D1 `ledgerhound` `ece76d9e-6ab6-476f-b6cd-4fd7a61779a8`, `NETWORK=devnet`,
+`POLICY_ID=ledgerhound-devnet-v1`, CFLab Analytics Site 13 `as_Rt4EQBAYVaDaFaTnGjxtWk`, 7 invoices,
+12 payments, `301942` valued cents, `126322` allocated cents). Provisioned via the Elastic Banana
+Wrangler OAuth session (`docs/DECISIONS.md` D-029).
 
-**Unblocked (Phase 3.2):** hosted chain discovery now works against an authenticated Helius Devnet
-endpoint, proven by genesis hash (`EtWTRABZ…`, `matchesDeployment: true`) and by a genuine transfer
-discovered, verified, valued and investigated on the deployment. `SOLANA_RPC_URL` is a Worker
-**secret** and must never be declared under `vars` in `wrangler.jsonc` — that conflict (Cloudflare
-error 10053) is now a regression test. That work also uncovered and fixed a real defect: discovery
-used the cursor as `getSignaturesForAddress`'s `before` parameter and so walked backwards into
-history, never seeing a new payment. See `docs/PHASE_3_2_OPERATIONAL_CLOSEOUT.md` §15–§20.
+**Isolated Mainnet demonstration (Phase 4 — accepted):** <https://ledgerhound-mainnet.hmarquardt.workers.dev>
+(separate Worker `ledgerhound-mainnet`, separate D1 `4e6ef46c-ff9d-47c4-a589-596ac08076ca`,
+`NETWORK=mainnet-beta`, genesis `5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d`,
+`POLICY_ID=ledgerhound-mainnet-v1`, Circle USDC `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` +
+native SOL, `INVESTIGATIONS_ENABLED=0`, no custom domain, `noindex`, analytics disabled). Five
+finalized Mainnet transactions executed via the local operator utility `tools/mainnet-demo/pay-mainnet.ts`
+(never in the Worker), one genuine autonomous investigation (`anthropic/claude-sonnet-5.5`, 6 turns,
+5 tools including model-selected `get_historical_price`, interrupted after turn 5 and recovered on
+attempt 2, $0.111754 of $2.00 ceiling), and actual merchant approval by `operator:Hank` through the
+merchant interface. Final verified accounting conservation:
+**2,740¢ received = 2,739¢ allocated + 1¢ excess + 0¢ unallocated**, re-ingestion idempotency
+verified (0 duplicates). All Mainnet evidence, screenshots, recordings, and the proposed (not
+executed) fund recovery manifest live in `evidence/phase4-mainnet/` and
+`docs/PHASE_4_MAINNET_REPORT.md`.
 
-**Registered (Phase 3.2, addendum 2):** CFLab Analytics Site 13 `as_Rt4EQBAYVaDaFaTnGjxtWk` (slug
-`ledgerhound`, primary domain `ledgerhound.elasticbanana.com`) with collector reception proven, and the
-owner-approved reconciliation of INV-2026-2002 (748¢ against a 750¢ invoice, 2¢ of declared
-tolerance) is on the public timeline. **Still owner-gated:** the `ledgerhound.elasticbanana.com`
-release and the CI deployment secrets.
-
-**Not authorised:** `ledgerhound.elasticbanana.com` (route written, commented), Mainnet
-execution, hackathon submission, any publication or social post. Plans: `docs/PHASE_4_MAINNET_PLAN.md`,
-`docs/HACKATHON_REQUIREMENTS.md`.
-
-**Phase 3.1 (release readiness):** 136 tests, the canonical Elastic Banana validator passes with 0
-errors and 0 warnings against the live Worker (`check-live --browser`), 82/82 machine release checks,
-security headers, CSRF, durable rate limits, `/robots.txt`, `/sitemap.xml`, `/version.json` with the
-exact commit, and a gated CI deploy path. Still blocked: hosted chain discovery (one Devnet RPC
-secret), CFLab Analytics Site registration, and the custom-domain release — all owner actions, listed
-in `docs/PHASE_3_1_RELEASE_READINESS.md` §15.
+**Still owner-gated / not authorised:** Mainnet fund recovery broadcast (manifest prepared,
+awaiting separate owner approval and destination address), hackathon submission, and any
+publication or social post. Plans and records: `docs/PHASE_4_MAINNET_PLAN.md`,
+`docs/PHASE_4_MAINNET_REPORT.md`, `docs/HACKATHON_REQUIREMENTS.md`.
 
 What changed in Phase 2.1, and why it is stated rather than assumed:
 

@@ -1,0 +1,125 @@
+{
+  "preparedAt": "2026-12-09T20:33:55.320Z",
+  "status": "PROPOSED_NOT_EXECUTED",
+  "broadcastAuthorized": false,
+  "destinationAddress": "PENDING_OWNER_APPROVAL",
+  "network": "mainnet-beta",
+  "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+  "measuredAt": "2026-12-09T20:29:59.133Z",
+  "referenceSolPriceUsd": "61.184389",
+  "wallets": [
+    {
+      "role": "merchant-receiving",
+      "address": "Ek5fPTgzhuHwYRYqkcxGBDa7HhYsBMVBwzqozbZVQPDC",
+      "keypairPath": "~/.config/elasticbanana/mainnet/merchant-receiving.json",
+      "measuredSlot": 479531509,
+      "nativeSolLamports": "80000000",
+      "nativeSolUi": "0.080000000",
+      "tokenAccounts": [
+        {
+          "pubkey": "B7wxHwfzsNmav1RCeVZWRJZpLfYTJ8JpzDgEXbp6MUyb",
+          "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "symbol": "USDC",
+          "decimals": 6,
+          "tokenAmountMinor": "22500000",
+          "tokenAmountUi": "22.500000",
+          "rentLamports": "1488440",
+          "rentSolUi": "0.001488440",
+          "closeAuthority": null,
+          "closableByOwnerAfterDrain": true
+        }
+      ]
+    },
+    {
+      "role": "payer-demo",
+      "address": "2SVntN2jSzvxewZC1zMgBWYx3275mBHe1FziWJPxyHj3",
+      "keypairPath": "~/.config/elasticbanana/mainnet/payer-demo.json",
+      "measuredSlot": 479531501,
+      "nativeSolLamports": "8486560",
+      "nativeSolUi": "0.008486560",
+      "tokenAccounts": [
+        {
+          "pubkey": "7o5NmCUbDYjEtBXCd3v3gLg3rd4HXPNqmgLqR5qMT3bS",
+          "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "symbol": "USDC",
+          "decimals": 6,
+          "tokenAmountMinor": "0",
+          "tokenAmountUi": "0.000000",
+          "rentLamports": "1488440",
+          "rentSolUi": "0.001488440",
+          "closeAuthority": null,
+          "closableByOwnerImmediately": true
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "usdcMinor": "22500000",
+    "usdcUi": "22.500000",
+    "liquidSolLamports": "88486560",
+    "liquidSolUi": "0.088486560",
+    "recoverableAtaRentLamports": "2976880",
+    "recoverableAtaRentSolUi": "0.002976880",
+    "grossSolLamports": "91463440",
+    "grossSolUi": "0.091463440",
+    "estimatedFees3TxLamports": "15000",
+    "estimatedFees3TxSolUi": "0.000015000",
+    "netRecoverableSolIfDestHasUsdcAta3TxLamports": "91448440",
+    "netRecoverableSolIfDestHasUsdcAta3TxUi": "0.091448440",
+    "estimatedFees4TxLamports": "20000",
+    "estimatedFees4TxSolUi": "0.000020000",
+    "netRecoverableSolIfDestHasUsdcAta4TxLamports": "91443440",
+    "netRecoverableSolIfDestHasUsdcAta4TxUi": "0.091443440",
+    "optionalDestUsdcAtaCreationRentIfAbsentLamports": "754475",
+    "optionalDestUsdcAtaCreationRentIfAbsentSolUi": "0.000754475",
+    "noteOnDestAtaRent": "If the destination already holds a Circle USDC ATA, creation cost is 0 lamports. If absent, creating it uses current getMinimumBalanceForRentExemption(165) (754,475 lamports measured at slot 479531501), which remains owned by the destination wallet."
+  },
+  "safeSequence": [
+    {
+      "step": 1,
+      "signer": "Ek5fPTgzhuHwYRYqkcxGBDa7HhYsBMVBwzqozbZVQPDC (merchant-receiving)",
+      "instructions": [
+        "(Conditional, only if destination USDC ATA does not exist) CreateAssociatedTokenAccountIdempotent for destination & Circle USDC mint EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v, funded by merchant",
+        "SPL Token TransferChecked: 22,500,000 minor units (22.50 USDC, 6 decimals) from B7wxHwfzsNmav1RCeVZWRJZpLfYTJ8JpzDgEXbp6MUyb to destination USDC ATA",
+        "SPL Token CloseAccount: close B7wxHwfzsNmav1RCeVZWRJZpLfYTJ8JpzDgEXbp6MUyb (0 balance), sending 1,488,440 lamports rent directly to destination"
+      ],
+      "baseFeeLamports": 5000,
+      "waitFor": "finalized",
+      "postCondition": "Merchant USDC ATA closed (0 token accounts); destination holds +22.50 USDC and +1,488,440 lamports; merchant holds 79,995,000 lamports (or 79,995,000 - destAtaRent if destination ATA was created)."
+    },
+    {
+      "step": 2,
+      "signer": "Ek5fPTgzhuHwYRYqkcxGBDa7HhYsBMVBwzqozbZVQPDC (merchant-receiving)",
+      "instructions": [
+        "Query finalized getBalance(Ek5fPTgz...) and getFeeForMessage; verify 0 token accounts",
+        "SystemProgram.transfer: exact (balance - exactFee) lamports (79,990,000 lamports if dest ATA existed) to destination"
+      ],
+      "baseFeeLamports": 5000,
+      "waitFor": "finalized",
+      "postCondition": "Merchant wallet balance = 0 lamports, 0 token accounts (clean retirement, no rent-exempt dust)."
+    },
+    {
+      "step": 3,
+      "signer": "2SVntN2jSzvxewZC1zMgBWYx3275mBHe1FziWJPxyHj3 (payer-demo)",
+      "instructions": [
+        "Verify 7o5NmCUbDYjEtBXCd3v3gLg3rd4HXPNqmgLqR5qMT3bS holds 0 USDC and finalized getBalance(2SVntN2j...) = 8,486,560 lamports",
+        "SPL Token CloseAccount: close 7o5NmCUbDYjEtBXCd3v3gLg3rd4HXPNqmgLqR5qMT3bS, sending 1,488,440 lamports rent directly to destination",
+        "SystemProgram.transfer: exact (8,486,560 - exactFee = 8,481,560) lamports to destination"
+      ],
+      "baseFeeLamports": 5000,
+      "waitFor": "finalized",
+      "postCondition": "Payer wallet balance = 0 lamports, 0 token accounts (clean retirement)."
+    }
+  ],
+  "safeguardsBeforeBroadcast": [
+    "Explicit separate owner approval naming the exact Base58 destination address.",
+    "Verify Mainnet genesis hash 5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d before signing.",
+    "Verify destination address checksum and check whether destination USDC ATA already exists on-chain.",
+    "Simulate every transaction (simulateTransaction) before signing; abort on any error.",
+    "Use maxRetries: 0 and wait for finalized commitment between steps.",
+    "Never sign inside the Cloudflare Worker; execute only via a local operator utility using ~/.config/elasticbanana/mainnet/*.json.",
+    "Do not delete local keypairs until all recovery transactions are finalized and verified on-chain at the destination address."
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "verifiedAt": "2026-12-09T20:33:55.320Z",
+  "environment": {
+    "worker": "ledgerhound-mainnet",
+    "origin": "https://ledgerhound-mainnet.hmarquardt.workers.dev",
+    "databaseId": "4e6ef46c-ff9d-47c4-a589-596ac08076ca",
+    "network": "mainnet-beta",
+    "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+    "matchesDeployment": true,
+    "configuredRpcHost": "mainnet.helius-rpc.com",
+    "policyId": "ledgerhound-mainnet-v1",
+    "merchantId": "merchant-elastic-banana-mainnet",
+    "merchantWallet": "Ek5fPTgzhuHwYRYqkcxGBDa7HhYsBMVBwzqozbZVQPDC",
+    "payerWallet": "2SVntN2jSzvxewZC1zMgBWYx3275mBHe1FziWJPxyHj3",
+    "analytics": "disabled",
+    "customDomain": null
+  },
+  "checks": {
+    "proposalApprovedByMerchant": true,
+    "investigationResolved": true,
+    "invM1004Paid183Cents": true,
+    "oneCentExcessAccounted": true,
+    "exceptionResolved": true,
+    "approvalAndJournalLinked": true,
+    "accountingConservationHolds": true,
+    "reIngestionIdempotent": true
+  },
+  "accountingConservation": {
+    "expected": {
+      "receivedCents": 2740,
+      "allocatedCents": 2739,
+      "excessCents": 1,
+      "unallocatedCents": 0
+    },
+    "observedBeforeReingest": {
+      "payments": 5,
+      "valuedCents": 2740,
+      "allocatedCents": 2739,
+      "excessCents": 1,
+      "unallocatedCents": 0,
+      "overpaymentCents": 1,
+      "invoicedCents": 2739,
+      "paidCents": 2739,
+      "overAllocatedInvoices": 0,
+      "conservationOk": true
+    },
+    "observedAfterReingest": {
+      "payments": 5,
+      "valuedCents": 2740,
+      "allocatedCents": 2739,
+      "excessCents": 1,
+      "unallocatedCents": 0,
+      "overpaymentCents": 1,
+      "invoicedCents": 2739,
+      "paidCents": 2739,
+      "overAllocatedInvoices": 0,
+      "conservationOk": true
+    }
+  },
+  "reingestProof": {
+    "runId": "run:manual:2026-12-09T20:27:41.439Z",
+    "state": "completed",
+    "durationMs": 3085,
+    "stats": {
+      "verification": {
+        "attempted": 0,
+        "fetched": 0,
+        "paymentsRecorded": 0,
+        "unavailable": 0,
+        "failed": 0,
+        "ignored": 0,
+        "errors": []
+      },
+      "valuation": {
+        "attempted": 0,
+        "valued": 0,
+        "blocked": 0,
+        "priceCalls": 0,
+        "errors": []
+      },
+      "reconciliation": {
+        "attempted": 0,
+        "applied": 0,
+        "exceptions": 0,
+        "duplicates": 0,
+        "errors": []
+      },
+      "discovery": {
+        "addressesPolled": 1,
+        "pagesRead": 1,
+        "signaturesSeen": 2,
+        "cursorsAdvanced": 1,
+        "cursorsHeld": 0,
+        "errors": [],
+        "pages": [
+          {
+            "address": "Ek5fPTgzhuHwYRYqkcxGBDa7HhYsBMVBwzqozbZVQPDC",
+            "cursorType": "wallet",
+            "label": "merchant wallet",
+            "oldestSignature": "EKVFas5M6qPPXtSUF3rdJzTHSCf5aPFwncCKakfuShH4rKJqL1B6o5PzmQmMTMc4hkVnKfjxGfityiDiihJxAZM",
+            "oldestSlot": 479518900
+          }
+        ]
+      },
+      "budget": {
+        "rpcCalls": 2,
+        "priceCalls": 0
+      }
+    }
+  },
+  "approvalRecord": {
+    "investigationId": "inv:exc:pay:mainnet-beta:5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju:0:unidentified_payment:794689b902a7",
+    "proposalId": "prop:inv:exc:pay:mainnet-beta:5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju:0:unidentified_payment:794689b902a7",
+    "decisionId": "pd:prop:inv:exc:pay:mainnet-beta:5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju:0:unidentified_payment:794689b902a7:approved",
+    "allocationId": "alloc:pay:mainnet-beta:5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju:0",
+    "journalId": "jr:pay:mainnet-beta:5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju:0:approved",
+    "exceptionId": "exc:pay:mainnet-beta:5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju:0:unidentified_payment",
+    "invoiceId": "inv:merchant-elastic-banana-mainnet:INV-M-1004",
+    "decidedBy": "operator:Hank",
+    "decidedAt": "2026-12-09T20:21:37.588Z",
+    "note": "Reviewed the finalized Mainnet transaction, independent CoinGecko valuation, invoice match and deterministic policy result. Approve the $1.83 allocation to INV-M-1004, with the remaining $0.01 recorded as excess payment.",
+    "gate": {
+      "permitted": true,
+      "requiresHumanApproval": true,
+      "reasons": [
+        "ok_requires_human_approval"
+      ],
+      "detail": [
+        "engine credit 183 cents to INV-M-1004",
+        "no tolerance is needed"
+      ],
+      "engineCreditCents": "183"
+    }
+  },
+  "invoices": [
+    {
+      "id": "inv:merchant-elastic-banana-mainnet:INV-M-1001",
+      "invoiceNumber": "INV-M-1001",
+      "amountDueCents": 1000,
+      "paidCents": 1000,
+      "toleranceAppliedCents": 0,
+      "status": "paid",
+      "reference": "AgTpoREkr4PJZUM37VNBbUcHoKWYan5XkpY1qpuy255G",
+      "settledAt": "2026-12-09T19:45:30.863Z"
+    },
+    {
+      "id": "inv:merchant-elastic-banana-mainnet:INV-M-1002",
+      "invoiceNumber": "INV-M-1002",
+      "amountDueCents": 1250,
+      "paidCents": 1250,
+      "toleranceAppliedCents": 0,
+      "status": "paid",
+      "reference": "FU7abh85qrpLZQdeAb6kBcqG9mZ8VpCGJXRCVW2HugAm",
+      "settledAt": "2026-12-09T19:45:31.183Z"
+    },
+    {
+      "id": "inv:merchant-elastic-banana-mainnet:INV-M-1003",
+      "invoiceNumber": "INV-M-1003",
+      "amountDueCents": 306,
+      "paidCents": 306,
+      "toleranceAppliedCents": 0,
+      "status": "paid",
+      "reference": "38sETgRsUzZZMtesDtyxBpcrWHnoyeQea7eYQ4RZexeF",
+      "settledAt": "2026-12-09T19:45:31.342Z"
+    },
+    {
+      "id": "inv:merchant-elastic-banana-mainnet:INV-M-1004",
+      "invoiceNumber": "INV-M-1004",
+      "amountDueCents": 183,
+      "paidCents": 183,
+      "toleranceAppliedCents": 0,
+      "status": "paid",
+      "reference": "G9FsRmEH8oAg3xCZkdALA5izBgdL2hM9GJNBLF8gr8As",
+      "settledAt": "2026-12-09T20:21:37.588Z"
+    }
+  ],
+  "transactions": [
+    {
+      "signature": "2rUNGfbLNbJWskGLaG9uVA2VNMdWzoP97NWjzKvWCazQoEP4NTaKn7XLjRZpjLxYaEN9ScdmKNtkuFpdNS2qtdH3",
+      "explorer": "https://explorer.solana.com/tx/2rUNGfbLNbJWskGLaG9uVA2VNMdWzoP97NWjzKvWCazQoEP4NTaKn7XLjRZpjLxYaEN9ScdmKNtkuFpdNS2qtdH3",
+      "slot": 479518872,
+      "blockTime": 1796845492,
+      "blockTimeIso": "2026-12-09T19:44:52.000Z",
+      "confirmationStatus": "finalized",
+      "feeLamports": 5000,
+      "computeUnitsConsumed": 20435,
+      "err": null,
+      "payloadSha256": "3b85f5cfc8e6b9478a12f08868d7522278d144e1bd0d6456c335e7d00fc777d9"
+    },
+    {
+      "signature": "2B6ygmF5cLqwrfVKEH99mdbS6etTZ26WSMyYSp4o8NMyQFNRUWmkqKjWD5QDfPaBFEfZGXPb3gJyK3YXiDziVYCb",
+      "explorer": "https://explorer.solana.com/tx/2B6ygmF5cLqwrfVKEH99mdbS6etTZ26WSMyYSp4o8NMyQFNRUWmkqKjWD5QDfPaBFEfZGXPb3gJyK3YXiDziVYCb",
+      "slot": 479518882,
+      "blockTime": 1796845494,
+      "blockTimeIso": "2026-12-09T19:44:54.000Z",
+      "confirmationStatus": "finalized",
+      "feeLamports": 5000,
+      "computeUnitsConsumed": 11354,
+      "err": null,
+      "payloadSha256": "5fbf0f71a599b116f11b78607285a755b5c0c222be38f81fdf1470c7e7871859"
+    },
+    {
+      "signature": "2dvdNyB7KbFmvCG6KFU1n3AttEk165k5DHAJXr1M3JtcVNNzWRBdkzVojTM8n8oJ1BFCD4NAAZXLSU9PzPGJtShB",
+      "explorer": "https://explorer.solana.com/tx/2dvdNyB7KbFmvCG6KFU1n3AttEk165k5DHAJXr1M3JtcVNNzWRBdkzVojTM8n8oJ1BFCD4NAAZXLSU9PzPGJtShB",
+      "slot": 479518891,
+      "blockTime": 1796845495,
+      "blockTimeIso": "2026-12-09T19:44:55.000Z",
+      "confirmationStatus": "finalized",
+      "feeLamports": 5000,
+      "computeUnitsConsumed": 11354,
+      "err": null,
+      "payloadSha256": "2097e83866980253b6c309112eb29cd12cbddb1774314d832c33c65643daefca"
+    },
+    {
+      "signature": "EKVFas5M6qPPXtSUF3rdJzTHSCf5aPFwncCKakfuShH4rKJqL1B6o5PzmQmMTMc4hkVnKfjxGfityiDiihJxAZM",
+      "explorer": "https://explorer.solana.com/tx/EKVFas5M6qPPXtSUF3rdJzTHSCf5aPFwncCKakfuShH4rKJqL1B6o5PzmQmMTMc4hkVnKfjxGfityiDiihJxAZM",
+      "slot": 479518900,
+      "blockTime": 1796845497,
+      "blockTimeIso": "2026-12-09T19:44:57.000Z",
+      "confirmationStatus": "finalized",
+      "feeLamports": 5000,
+      "computeUnitsConsumed": 5387,
+      "err": null,
+      "payloadSha256": "c07c240395d1272ffac6ef123a18da71f9f86c779151b50e382078824ac29341"
+    },
+    {
+      "signature": "5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju",
+      "explorer": "https://explorer.solana.com/tx/5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju",
+      "slot": 479518930,
+      "blockTime": 1796845504,
+      "blockTimeIso": "2026-12-09T19:45:04.000Z",
+      "confirmationStatus": "finalized",
+      "feeLamports": 5000,
+      "computeUnitsConsumed": 150,
+      "err": null,
+      "payloadSha256": "6e89aa9386118e525b3679b4a0aa761a5a5933c723ff11dfd29d96b27ac9ce96"
+    }
+  ],
+  "expenditure": {
+    "totalDemoTxFeesLamports": 25000,
+    "totalDemoTxFeesSol": "0.000025000",
+    "totalModelCostMicros": 111754,
+    "totalModelCostUsd": "0.111754",
+    "modelCeilingUsd": "2.000000",
+    "modelCeilingRemainingUsd": "1.888246",
+    "modelCalls": 6,
+    "modelId": "anthropic/claude-sonnet-5.5",
+    "provider": "openrouter",
+    "coingeckoPipelineCalls": 1,
+    "coingeckoAgentToolCalls": 1,
+    "totalRpcCallsLogged": 43
+  },
+  "productionIsolation": {
+    "devnetWorkerOrigin": "https://ledgerhound.elasticbanana.com",
+    "devnetNetwork": "devnet",
+    "devnetPolicyId": "ledgerhound-devnet-v1",
+    "devnetLedgerUntouched": {
+      "invoices": 7,
+      "payments": 12,
+      "valuedCents": 301942,
+      "allocatedCents": 126322
+    }
+  }
+}
