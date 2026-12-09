@@ -104,7 +104,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
-            echo "Missing CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID repository secrets." >&2
+            echo '::error::Missing CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID repository secrets. Refusing to deploy with a local, rotating Wrangler login (portfolio standard).' >&2
             exit 1
           fi
           # HTTP status only: never echo the token, the account id or the response body.
@@ -137,14 +137,35 @@ jobs:
           npx wrangler deploy --var DEPLOY_COMMIT:${GITHUB_SHA} | tee /tmp/deploy.txt
           grep -oE 'Current Version ID: [0-9a-f-]+' /tmp/deploy.txt || true
 
-      - name: Production smoke test
+      - name: Production smoke test (production origin)
+        env:
+          ADMIN_TOKEN: ${{ secrets.LEDGERHOUND_ADMIN_TOKEN }}
+        run: |
+          # The release is verified on the origin it publishes: the custom domain, with analytics
+          # required. A preview host is a different contract (noindex, inert) and is checked next.
+          node tools/phase3/verify-release.ts \
+            --base https://ledgerhound.elasticbanana.com \
+            --expected-commit "${GITHUB_SHA}" \
+            --expect-analytics \
+            --out evidence/phase3/release-verification-production.json
+
+      - name: Preview smoke test (workers.dev)
         env:
           ADMIN_TOKEN: ${{ secrets.LEDGERHOUND_ADMIN_TOKEN }}
         run: |
           node tools/phase3/verify-release.ts \
             --base https://ledgerhound.hmarquardt.workers.dev \
             --expected-commit "${GITHUB_SHA}" \
-            --out evidence/phase3/release-verification.json
+            --preview \
+            --out evidence/phase3/release-verification-preview.json
+
+      - name: Note on the canonical validator
+        run: |
+          # The Elastic Banana validator lives in the private `hmarquardt/elasticbanana` repository, so
+          # it cannot be fetched here. It is run by the operator on the release host (the release
+          # record keeps its output), while the two verifier steps above re-check the same
+          # machine-checkable requirements on both origins inside CI.
+          echo "Canonical WPS validator: run by the operator from the elasticbanana checkout."
 
       - name: Upload verification record
         if: always()

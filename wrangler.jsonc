@@ -2,16 +2,18 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ledgerhound",
   "main": "src/index.ts",
-  // Hosted on the Elastic Banana account. workers.dev is the authorized preview target; the
-  // custom domain is prepared but NOT enabled: publishing ledgerhound.elasticbanana.com is an
-  // owner decision (docs/INFRA_REMEDIATION.md §6, A-6). To enable it, uncomment the route below
-  // — Cloudflare provisions DNS and TLS for a Workers custom domain automatically.
+  // Hosted on the Elastic Banana account. The production origin is
+  // https://ledgerhound.elasticbanana.com (custom domain, below — Cloudflare provisions DNS and TLS
+  // automatically). workers.dev stays enabled as the *preview* host: it keeps the production
+  // canonical but is noindex and never instrumented.
   "workers_dev": true,
   // Brand assets (favicon, logo, architecture drawing, social preview) are ordinary static
   // files. They are served from the assets binding so a crawler gets them without invoking the
   // Worker; every other path still goes to the Worker.
   "assets": { "directory": "./public", "binding": "ASSETS" },
-  // "routes": [{ "pattern": "ledgerhound.elasticbanana.com", "custom_domain": true }],
+  // Production publication was authorised by the owner on 2026-12-09 (O-8). The release still goes
+  // through the gated CI path: this route only takes effect on the next authorised deploy.
+  "routes": [{ "pattern": "ledgerhound.elasticbanana.com", "custom_domain": true }],
   // 2026-08-04 or later: Workers enables nodejs_compat by default at this date, so
   // no compatibility flags are configured (see docs/SOURCE_REGISTRY.md § 7).
   "compatibility_date": "2026-12-08",
@@ -57,9 +59,9 @@
     "MAX_RPC_CALLS_PER_RUN": "40",
     "MAX_PRICE_CALLS_PER_RUN": "6",
     // Canonical origin for every absolute URL and for the indexable/preview decision.
-    // This is the authorised preview origin until the custom domain is approved; the production
-    // release changes this single value to https://ledgerhound.elasticbanana.com (O-8).
-    "PUBLIC_BASE_URL": "https://ledgerhound.hmarquardt.workers.dev",
+    // Production: the custom domain. A workers.dev request is then a preview host — it keeps this
+    // canonical and is `noindex` and uninstrumented (WPS-09, WPS-03).
+    "PUBLIC_BASE_URL": "https://ledgerhound.elasticbanana.com",
     // CFLab Analytics public Site ID (analytics_sites 13, slug `ledgerhound`, primary domain
     // ledgerhound.elasticbanana.com). Registered 2026-12-09 through the authorised procedure;
     // see docs/PHASE_3_2_OPERATIONAL_CLOSEOUT.md §21. With an ID set the collector tag is emitted
