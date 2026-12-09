@@ -2,6 +2,16 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ledgerhound",
   "main": "src/index.ts",
+  // Hosted on the Elastic Banana account. workers.dev is the authorized preview target; the
+  // custom domain is prepared but NOT enabled: publishing ledgerhound.elasticbanana.com is an
+  // owner decision (docs/INFRA_REMEDIATION.md §6, A-6). To enable it, uncomment the route below
+  // — Cloudflare provisions DNS and TLS for a Workers custom domain automatically.
+  "workers_dev": true,
+  // Brand assets (favicon, logo, architecture drawing, social preview) are ordinary static
+  // files. They are served from the assets binding so a crawler gets them without invoking the
+  // Worker; every other path still goes to the Worker.
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // "routes": [{ "pattern": "ledgerhound.elasticbanana.com", "custom_domain": true }],
   // 2026-08-04 or later: Workers enables nodejs_compat by default at this date, so
   // no compatibility flags are configured (see docs/SOURCE_REGISTRY.md § 7).
   "compatibility_date": "2026-12-08",
@@ -15,8 +25,11 @@
     {
       "binding": "DB",
       "database_name": "ledgerhound",
-      // Replace with the id printed by: wrangler d1 create ledgerhound
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Created 2026-12-08 with `wrangler d1 create ledgerhound` under the Elastic Banana
+      // account (OAuth session, the same methodology Dead Reckoning deployed with).
+      // Independent database: no binding to dead-reckoning-ingest, dead-reckoning-forecast,
+      // bananagate-* or any other project's state.
+      "database_id": "ece76d9e-6ab6-476f-b6cd-4fd7a61779a8",
       "migrations_dir": "migrations"
     }
   ],
@@ -45,8 +58,14 @@
     // concluded with grounded findings. The former default, google/gemini-2.0-flash-001, is
     // no longer listed by the provider at all. Override per deployment; no code change needed.
     "OPENROUTER_MODEL": "anthropic/claude-sonnet-5.5",
-    "INVESTIGATIONS_ENABLED": "1",
-    "MAX_INVESTIGATIONS_PER_RUN": "2",
+    // The hosted demonstration does NOT investigate on a schedule: a public demo must not turn a
+    // cron into ongoing inference spend. An operator triggers passes explicitly via
+    // POST /api/investigations/run, which is the same function the scheduler calls. Turning this
+    // to "1" is a deliberate decision with a budget attached, not a default.
+    "INVESTIGATIONS_ENABLED": "0",
+    // One case per scheduled run. A demonstration deployment must not turn a cron into an
+    // open-ended inference bill; an operator can still run more passes by hand.
+    "MAX_INVESTIGATIONS_PER_RUN": "1",
     "MAX_TURNS_PER_INVESTIGATION": "6",
     "MAX_TOOL_CALLS_PER_INVESTIGATION": "8",
     "MAX_PRICE_CALLS_PER_INVESTIGATION": "3",

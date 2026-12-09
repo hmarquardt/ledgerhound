@@ -1,0 +1,219 @@
+{
+  "generatedAt": "2026-12-09T00:58:57.084Z",
+  "base": "https://ledgerhound.hmarquardt.workers.dev",
+  "version": {
+    "app": "ledgerhound",
+    "version": "0.2.0-phase2",
+    "policyId": "ledgerhound-devnet-v1",
+    "network": "devnet",
+    "ingestEnabled": true,
+    "coingeckoConfigured": true,
+    "investigationsEnabled": false,
+    "modelProviderConfigured": true,
+    "model": "anthropic/claude-sonnet-5.5"
+  },
+  "demoInvestigationLinks": 4,
+  "sampledTimeline": "/demo/investigations/inv%3Aexc%3Apay%3Adevnet%3A5gJmvqye3QMpc2pdiFtRycbq8jJTidvmMfGGnRsyAYfjMzC49Un9cBeDNPDN9Z6XvhYTPgzufKeq4Sg1vaLwrNLP%3A0%3Aunidentified_payment%3Ab13124ebe68d",
+  "status": {
+    "payments": 5,
+    "valuedCents": 70499,
+    "allocatedCents": 499,
+    "excessCents": 70000,
+    "unallocatedCents": 70000,
+    "overpaymentCents": 0,
+    "invoicedCents": 225525,
+    "paidCents": 499,
+    "overAllocatedInvoices": 0,
+    "conservationOk": true
+  },
+  "inference": {
+    "calls": 37,
+    "failures": 0,
+    "turns": 6,
+    "promptTokens": 261658,
+    "completionTokens": 17076,
+    "costMicros": 694076,
+    "reportedCalls": 37,
+    "averageLatencyMs": 3722,
+    "scriptedCalls": 0,
+    "scriptedCostMicros": 0
+  },
+  "rpcEgress": {
+    "configured": "api.devnet.solana.com",
+    "results": [
+      {
+        "label": "configured",
+        "url": "https://api.devnet.solana.com",
+        "host": "api.devnet.solana.com",
+        "ok": false,
+        "httpStatus": 403,
+        "latencyMs": 110,
+        "bodySnippet": " {\"jsonrpc\":\"2.0\",\"error\":{\"code\": 403,\"message\":\"Your IP or provider is blocked from this endpoint\"}, \"id\": 1 } "
+      },
+      {
+        "label": "helius-devnet",
+        "url": "https://devnet.helius-rpc.com",
+        "host": "devnet.helius-rpc.com",
+        "ok": false,
+        "httpStatus": 401,
+        "latencyMs": 75,
+        "bodySnippet": "Unauthorized"
+      },
+      {
+        "label": "ankr-devnet",
+        "url": "https://rpc.ankr.com/solana_devnet",
+        "host": "rpc.ankr.com",
+        "ok": false,
+        "httpStatus": 200,
+        "latencyMs": 133,
+        "bodySnippet": "{\"jsonrpc\": \"2.0\", \"error\": {\"code\": -32000, \"message\": \"Unauthorized: You must authenticate your request with an API key. Create an account on https://www.ankr"
+      },
+      {
+        "label": "onfinality-devnet",
+        "url": "https://solana-devnet.api.onfinality.io/public",
+        "host": "solana-devnet.api.onfinality.io",
+        "ok": false,
+        "httpStatus": 429,
+        "latencyMs": 95,
+        "bodySnippet": "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32029,\"message\":\"Too Many Requests, Please apply an OnFinality API key or contact us to receive a higher rate limit\"},\"id\":1}"
+      },
+      {
+        "label": "soo-devnet",
+        "url": "https://rpc.devnet.soo.network/rpc",
+        "host": "rpc.devnet.soo.network",
+        "ok": false,
+        "httpStatus": 530,
+        "latencyMs": 32,
+        "bodySnippet": "error code: 1016 "
+      },
+      {
+        "label": "nodies-devnet",
+        "url": "https://solana-devnet.nodies.app",
+        "host": "solana-devnet.nodies.app",
+        "ok": false,
+        "httpStatus": 530,
+        "latencyMs": 32,
+        "bodySnippet": "error code: 1016 "
+      }
+    ],
+    "anyUsable": false,
+    "ranAt": "2026-12-09T00:58:56.415Z"
+  },
+  "checks": [
+    {
+      "id": "version",
+      "claim": "the Worker answers and reports its configuration",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "model",
+      "claim": "the production investigator is configured from configuration, not code",
+      "ok": true,
+      "detail": "anthropic/claude-sonnet-5.5"
+    },
+    {
+      "id": "credentials",
+      "claim": "model + market credentials are present in the deployment",
+      "ok": true,
+      "detail": "{\"app\":\"ledgerhound\",\"version\":\"0.2.0-phase2\",\"policyId\":\"ledgerhound-devnet-v1\",\"network\":\"devnet\",\"ingestEnabled\":true,\"coingeckoConfigured\":true,\"investigationsEnabled\":false,\"modelProviderConfigured\":true,\"model\":\"anthropic/claude-sonnet-5.5\"}"
+    },
+    {
+      "id": "unauth/app",
+      "claim": "/app refuses an unauthenticated request",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "unauth/app/attention",
+      "claim": "/app/attention refuses an unauthenticated request",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "unauth/app/investigations",
+      "claim": "/app/investigations refuses an unauthenticated request",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "unauth/api/status",
+      "claim": "/api/status refuses an unauthenticated request",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "unauth/api/investigations-json",
+      "claim": "/api/investigations-json refuses an unauthenticated request",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "unauthPOST/api/ingest",
+      "claim": "POST /api/ingest refuses to mutate without a token",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "unauthPOST/api/investigations/run",
+      "claim": "POST /api/investigations/run refuses to mutate without a token",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "unauthPOST/app/invoices",
+      "claim": "POST /app/invoices refuses to mutate without a token",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "demo",
+      "claim": "the public demonstration is readable without a credential",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "demo-timelines",
+      "claim": "the demonstration exposes persisted investigation timelines",
+      "ok": true,
+      "detail": "4 link(s)"
+    },
+    {
+      "id": "demo-timeline",
+      "claim": "a public timeline renders model, tools and evidence",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "landing",
+      "claim": "the landing page states the product promise",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "rpc-egress",
+      "claim": "the Worker's own view of Solana Devnet egress is recorded (blocked or not)",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "status",
+      "claim": "the authenticated status endpoint reports ledger state",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "investigations",
+      "claim": "investigations are persisted on the hosted database",
+      "ok": true,
+      "detail": "4 row(s), 4 resolved"
+    },
+    {
+      "id": "spend-visible",
+      "claim": "inference spend is metered and visible",
+      "ok": true,
+      "detail": "$0.694076"
+    }
+  ],
+  "failures": []
+}

@@ -55,6 +55,50 @@ import {
 } from "./pages.ts";
 import type { PageContext } from "./pages.ts";
 import { qrSvg } from "./qr.ts";
+import { probeSolanaEgress } from "./diagnostics.ts";
+import { FAVICON_SVG, brandMark } from "./brand.ts";
+import { landingPage } from "./landing.ts";
+import { demoIndexPage, demoInvestigationView, demoPageContext, loadDemoIndex } from "./demo.ts";
+import { attentionView } from "./attention.ts";
+
+/**
+ * Workspace paths that existed before Phase 3 and are referenced in earlier documentation and
+ * screenshots. They redirect permanently rather than 404, so an old link still lands somewhere
+ * true; nothing public depends on them.
+ */
+const LEGACY_APP_REDIRECTS: Readonly<Record<string, string>> = {
+  "/invoices": "/app/invoices",
+  "/invoices/new": "/app/invoices/new",
+  "/payments": "/app/payments",
+  "/exceptions": "/app/attention",
+  "/investigations": "/app/investigations",
+  "/journal": "/app/journal",
+  "/agent": "/app/agent",
+};
+
+/** Brand assets served by the Worker so they exist even without a static-assets binding. */
+function svgAsset(path: string): Response {
+  const body =
+    path === "/favicon.svg"
+      ? FAVICON_SVG
+      : brandMark({ size: 512, title: "LedgerHound" }).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+  return new Response(body, {
+    headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=86400" },
+  });
+}
+
+function demoNotFound(): string {
+  return htmlPage(
+    "Not found",
+    `<h1>That investigation is not in the demonstration</h1>
+     <p class="lede">The link may be from a different deployment, or the case may have been cleared.</p>
+     <p><a class="btn" href="/demo">Back to the demonstration</a></p>`,
+  );
+}
+
+function htmlPage(title: string, body: string): string {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · LedgerHound</title><meta name="robots" content="noindex"></head><body style="font:16px/1.6 ui-sans-serif,system-ui,sans-serif;margin:0;background:#FAF7F0;color:#1B1A17"><main style="max-width:720px;margin:0 auto;padding:64px 22px">${body}</main></body></html>`;
+}
 
 const COOKIE = "lh_admin";
 
@@ -185,6 +229,60 @@ export async function handleRequest(request: Request, services: Services): Promi
       });
     }
 
+    // --- public site ----------------------------------------------------
+    // These routes are reachable without a credential by design: a landing page, a read-only
+    // demonstration, and the brand assets. Nothing here can write.
+    if (path === "/favicon.svg" || path === "/brand-mark.svg") {
+      return svgAsset(path);
+    }
+    if (path === "/" && method === "GET") {
+      const merchant = await services.merchantPromise;
+      const index = await loadDemoIndex(services);
+      const featured = index.investigations.find((item) => item.summary && item.priceCalls > 0) ?? index.investigations.find((item) => item.summary) ?? null;
+      return html(
+        landingPage({
+          merchantName: merchant.display_name,
+          network: services.settings.network,
+          admin,
+          demoEnabled: true,
+          proof: {
+            payments: index.payments.length,
+            investigations: index.investigations.length,
+            marketEvidence: index.marketEvidenceCount,
+            model: index.model,
+            fromDemoData: index.payments.length > 0 || index.investigations.length > 0,
+          },
+          featured: featured
+            ? {
+                id: featured.id,
+                paymentSummary: featured.valueCents === null ? `An unvalued ${featured.exceptionKind ?? "payment"} needed explaining` : `A ${usd(featured.valueCents)} payment needed explaining`,
+                disposition: featured.disposition ?? featured.state,
+                model: featured.model ?? index.model,
+                turns: featured.turns,
+                toolCalls: featured.toolCalls,
+                costUsd: `$${(featured.costMicros / 1_000_000).toFixed(4)}`,
+                summary: featured.summary ?? "",
+                usedMarketData: featured.priceCalls > 0,
+              }
+            : null,
+        }),
+      );
+    }
+    if (path === "/demo" && method === "GET") {
+      const index = await loadDemoIndex(services);
+      return html(demoIndexPage(services, demoPageContext(services), index));
+    }
+    const demoInvestigationMatch = /^\/demo\/investigations\/([A-Za-z0-9:._%-]{3,300})$/.exec(path);
+    if (demoInvestigationMatch && method === "GET") {
+      const view = await demoInvestigationView(services, safeDecode(demoInvestigationMatch[1] as string));
+      if (!view.found) return html(demoNotFound(), 404);
+      return html(view.html);
+    }
+    // Old workspace links keep working: they are documented and screenshotted.
+    if (method === "GET" && LEGACY_APP_REDIRECTS[path]) {
+      return new Response(null, { status: 308, headers: { location: LEGACY_APP_REDIRECTS[path] as string } });
+    }
+
     if (path === "/login" || path === "/logout") {
       if (path === "/login" && method === "GET") return html(loginPage());
       if (path === "/login" && method === "POST") {
@@ -214,42 +312,43 @@ export async function handleRequest(request: Request, services: Services): Promi
       return html(loginPage("Sign in to view the merchant workspace."), 401);
     }
 
-    // --- admin pages ----------------------------------------------------
-    if (path === "/" && method === "GET") return html(await overviewView(services));
-    if (path === "/invoices" && method === "GET") {
+    // --- merchant workspace ---------------------------------------------
+    if (path === "/app" && method === "GET") return html(await overviewView(services));
+    if (path === "/app/invoices" && method === "GET") {
       const merchant = await services.merchantPromise;
       return html(invoicesPage(pageContext(services, true), await listInvoices(services.db, merchant.id, 100)));
     }
-    if (path === "/invoices/new" && method === "GET") return html(await newInvoiceView(services));
-    if (path === "/invoices" && method === "POST") return createInvoice(request, services);
-    const invoiceMatch = /^\/invoices\/([A-Za-z0-9:_-]{3,120})$/.exec(path);
+    if (path === "/app/invoices/new" && method === "GET") return html(await newInvoiceView(services));
+    if (path === "/app/invoices" && method === "POST") return createInvoice(request, services);
+    const invoiceMatch = /^\/app\/invoices\/([A-Za-z0-9:_-]{3,120})$/.exec(path);
     if (invoiceMatch && method === "GET") return invoiceDetailView(services, invoiceMatch[1] as string);
-    if (path === "/payments" && method === "GET") {
+    if (path === "/app/payments" && method === "GET") {
       const merchant = await services.merchantPromise;
       return html(paymentsPage(pageContext(services, true), await listPayments(services.db, merchant.id, 100)));
     }
-    const paymentMatch = /^\/payments\/([A-Za-z0-9:_-]{3,160})$/.exec(path);
+    const paymentMatch = /^\/app\/payments\/([A-Za-z0-9:_-]{3,160})$/.exec(path);
     if (paymentMatch && method === "GET") return paymentDetailView(services, paymentMatch[1] as string);
-    if (path === "/exceptions" && method === "GET") return html(await exceptionsView(services));
-    if (path === "/investigations" && method === "GET") {
+    if (path === "/app/attention" && method === "GET") return html(await attentionView(services));
+    if (path === "/app/exceptions" && method === "GET") return html(await exceptionsView(services));
+    if (path === "/app/investigations" && method === "GET") {
       return html(await investigationsView(services, pageContext(services, true)));
     }
     // Investigation ids contain ':' because they are derived from exception and payment
     // keys. A browser may percent-encode those, so the segment is decoded before use —
     // otherwise a legitimate id 404s depending on how the link was written.
-    const investigationMatch = /^\/investigations\/([A-Za-z0-9:._%-]{3,300})$/.exec(path);
+    const investigationMatch = /^\/app\/investigations\/([A-Za-z0-9:._%-]{3,300})$/.exec(path);
     if (investigationMatch && method === "GET") {
       const investigationId = safeDecode(investigationMatch[1] as string);
       const view = await investigationDetailView(services, pageContext(services, true), investigationId);
       if (!view.found) return html(errorPage(404, "Investigation not found."), 404);
       return html(view.html);
     }
-    const decisionMatch = /^\/investigations\/([A-Za-z0-9:._%-]{3,300})\/decision$/.exec(path);
+    const decisionMatch = /^\/app\/investigations\/([A-Za-z0-9:._%-]{3,300})\/decision$/.exec(path);
     if (decisionMatch && method === "POST") {
       return decideFromForm(request, services, safeDecode(decisionMatch[1] as string));
     }
-    if (path === "/journal" && method === "GET") return html(await journalView(services));
-    if (path === "/agent" && method === "GET") return html(await agentView(services));
+    if (path === "/app/journal" && method === "GET") return html(await journalView(services));
+    if (path === "/app/agent" && method === "GET") return html(await agentView(services));
 
     // --- admin API ------------------------------------------------------
     if (path === "/api/ingest" && method === "POST") {
@@ -283,12 +382,18 @@ export async function handleRequest(request: Request, services: Services): Promi
       return json(summary);
     }
     if (path === "/api/agent/tools" && method === "GET") return json({ tools: toolManifest() });
+    // Deployment diagnostic: can this Worker reach a Solana Devnet endpoint at all? The
+    // answer differs from the laptop's, which is the whole point of asking from here.
+    if (path === "/api/diagnostics/solana-egress" && method === "GET") {
+      if (!admin) return json({ error: "unauthorized" }, 401);
+      return json(await probeSolanaEgress(services.settings.rpcEndpoint));
+    }
     // Operator-triggered autonomous pass: identical to what the scheduler runs.
     if (path === "/api/investigations/run" && method === "POST") {
       const idempotencyKey = request.headers.get("idempotency-key");
       const sweep = await runSweep(services);
       const acceptsHtml = request.headers.get("accept")?.includes("text/html");
-      if (acceptsHtml) return new Response(null, { status: 303, headers: { location: "/investigations" } });
+      if (acceptsHtml) return new Response(null, { status: 303, headers: { location: "/app/investigations" } });
       return json({ ...sweep, idempotencyKey }, 200);
     }
     if (path === "/api/investigations-json" && method === "GET") {
@@ -404,6 +509,52 @@ async function overviewView(services: Services): Promise<string> {
   const policy = services.settings.policy;
   const usingTestToken = policy.acceptedMints.some((mint) => mint.symbol !== "USDC" && mint.mint.kind === "spl");
 
+  // Recent investigator activity, and the two things that genuinely need a human.
+  const investigations = await all<{
+    id: string;
+    state: string;
+    disposition: string | null;
+    model: string | null;
+    turns_used: number;
+    tool_calls_used: number;
+    price_calls_used: number;
+    cost_micros: number;
+    payload_json: string | null;
+  }>(
+    services.db,
+    `SELECT i.id, i.state, i.disposition, i.model, i.turns_used, i.tool_calls_used, i.price_calls_used,
+            i.cost_micros, f.payload_json
+       FROM investigations i LEFT JOIN findings f ON f.investigation_id = i.id
+      WHERE i.merchant_id = ? ORDER BY i.updated_at DESC LIMIT 6`,
+    merchant.id,
+  );
+  const waiting = investigations.filter((row) => row.state === "awaiting_approval").length;
+  const actions: Array<{ title: string; detail: string; href: string; cta: string }> = [];
+  if (waiting > 0) {
+    actions.push({
+      title: `${waiting} recommendation${waiting === 1 ? "" : "s"} waiting for your decision`,
+      detail: "The investigator gathered the evidence and proposed an action. Nothing has been credited yet.",
+      href: "/app/attention",
+      cta: "Review and decide",
+    });
+  }
+  if (exceptions.length > 0) {
+    actions.push({
+      title: `${exceptions.length} payment${exceptions.length === 1 ? "" : "s"} LedgerHound could not settle on its own`,
+      detail: "Each one has a reason, the evidence behind it, and the investigator's conclusion.",
+      href: "/app/attention",
+      cta: "See what happened",
+    });
+  }
+  if (!stats.conservationOk) {
+    actions.push({
+      title: "Accounting check failed",
+      detail: "Valued payments no longer equal allocations plus unallocated receipts. This should never happen; it is surfaced rather than hidden.",
+      href: "/app/journal",
+      cta: "Open the journal",
+    });
+  }
+
   return overviewPage(pageContext(services, true), {
     stats: {
       invoices: invoices.length,
@@ -413,14 +564,40 @@ async function overviewView(services: Services): Promise<string> {
       exceptions: exceptions.length,
       valuedCents: stats.valuedCents,
       allocatedCents: stats.allocatedCents,
-      excessCents: stats.excessCents,
+      unallocatedCents: stats.unallocatedCents,
+      overpaymentCents: stats.overpaymentCents,
+      invoicedCents: stats.invoicedCents,
+      paidCents: stats.paidCents,
       conservationOk: stats.conservationOk,
     },
     invoices,
     payments,
     exceptions,
+    investigations: investigations.map((row) => {
+      let summary: string | null = null;
+      if (row.payload_json) {
+        try {
+          summary = (JSON.parse(row.payload_json) as { summary?: string }).summary ?? null;
+        } catch {
+          summary = null;
+        }
+      }
+      return {
+        id: row.id,
+        state: row.state,
+        disposition: row.disposition,
+        summary,
+        model: row.model,
+        turns: row.turns_used,
+        toolCalls: row.tool_calls_used,
+        priceCalls: row.price_calls_used,
+        costMicros: row.cost_micros,
+      };
+    }),
+    actions,
     lastRun: lastRun ?? null,
     usingTestToken,
+    network: services.settings.network,
   });
 }
 
@@ -746,7 +923,7 @@ async function decideFromForm(request: Request, services: Services, investigatio
 
   return new Response(null, {
     status: 303,
-    headers: { location: `/investigations/${encodeURIComponent(investigationId)}` },
+    headers: { location: `/app/investigations/${encodeURIComponent(investigationId)}` },
   });
 }
 

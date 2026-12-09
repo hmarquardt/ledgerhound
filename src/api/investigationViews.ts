@@ -19,6 +19,7 @@ import { inferenceUsageRollup, listEvents, listInvestigationEvidence } from "../
 import type { Services } from "../worker/services.ts";
 import { usd } from "./html.ts";
 import { investigationDetailPage, investigationsPage } from "./pages.ts";
+import type { InvestigationDetailInput } from "./pages.ts";
 import type { InvestigationListItem, PageContext } from "./pages.ts";
 import type { InvestigationState as State } from "../agent/investigation/types.ts";
 
@@ -147,11 +148,10 @@ interface ProposalDetail {
   applied_allocation_id: string | null;
 }
 
-export async function investigationDetailView(
+export async function loadInvestigationDetail(
   services: Services,
-  ctx: PageContext,
   investigationId: string,
-): Promise<{ found: boolean; html: string }> {
+): Promise<InvestigationDetailInput | null> {
   const merchant = await services.merchantPromise;
   const row = await first<DetailRow>(
     services.db,
@@ -159,7 +159,7 @@ export async function investigationDetailView(
     investigationId,
     merchant.id,
   );
-  if (!row) return { found: false, html: "" };
+  if (!row) return null;
 
   const payment = await first<PaymentRow>(services.db, `SELECT * FROM payments WHERE id = ?`, row.payment_id);
   const exception = await first<ExceptionRow>(services.db, `SELECT * FROM exceptions WHERE id = ?`, row.exception_id);
@@ -227,7 +227,7 @@ export async function investigationDetailView(
   }
 
   const state = row.state as State;
-  const html = investigationDetailPage(ctx, {
+  return {
     investigation: {
       id: row.id,
       state: row.state,
@@ -305,7 +305,20 @@ export async function investigationDetailView(
       createdAt: entry.created_at,
     })),
     requestId: row.id,
-  });
+  };
+}
 
-  return { found: true, html };
+/**
+ * The authenticated investigation page. The same loaded record also renders the public
+ * demonstration timeline ({@link loadInvestigationDetail}), so a reader of either page is looking
+ * at identical rows — only the approval affordance and the internal identifiers differ.
+ */
+export async function investigationDetailView(
+  services: Services,
+  ctx: PageContext,
+  investigationId: string,
+): Promise<{ found: boolean; html: string }> {
+  const input = await loadInvestigationDetail(services, investigationId);
+  if (!input) return { found: false, html: "" };
+  return { found: true, html: investigationDetailPage(ctx, input) };
 }

@@ -1,94 +1,142 @@
 /**
- * The page shell. Deliberately minimal styling for Phase 1: the goal is a working,
- * legible workflow, not a finished brand. Phase 3 replaces this with the real
- * design system.
+ * The page shell.
+ *
+ * Two modes, one stylesheet:
+ *   - `public` — landing page, live demonstration, payment request pages. No admin affordances;
+ *     a visitor who has not signed in cannot reach the workspace at all.
+ *   - `app` — the merchant workspace. The nav is the workspace and "Sign out" is always visible.
+ *
+ * Everything is dependency-free: CSS is inlined from `theme.ts`, the favicon and logo are inline
+ * SVG, and there is no third-party script, font or analytics request on any page.
  */
 
+import { FAVICON_DATA_URI, brandMark } from "./brand.ts";
 import { esc } from "./html.ts";
+import { THEME_CSS } from "./theme.ts";
+
+export const REPOSITORY_URL = "https://github.com/hmarquardt/ledgerhound";
+export const ELASTIC_BANANA_URL = "https://elasticbanana.com";
+
+export const DEFAULT_DESCRIPTION =
+  "LedgerHound is an autonomous accounts-receivable investigator for businesses that accept cryptocurrency. It verifies payments, reconciles invoices and explains anything that needs your attention.";
 
 export interface LayoutOptions {
   readonly title: string;
+  readonly description?: string;
   readonly merchantName: string;
   readonly network: string;
   readonly active?: string;
+  readonly mode?: "public" | "app";
   readonly admin: boolean;
   readonly body: string;
+  /** A notice rendered directly under the header, e.g. the demonstration bar. */
+  readonly banner?: string;
+  /** True for pages that must not be indexed (admin, payment request pages). */
+  readonly noindex?: boolean;
 }
 
-const CSS = `
-:root{--ink:#12100e;--muted:#6b645c;--line:#e2ddd6;--bg:#faf8f5;--card:#fff;
---accent:#1f5f4b;--ok:#1f6b3a;--warn:#8a5a00;--bad:#a3242a;--info:#2b4a7a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Inter,sans-serif}
-a{color:var(--accent)}
-header{border-bottom:1px solid var(--line);background:#fff}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-header .wrap{display:flex;gap:18px;align-items:center;height:56px}
-.brand{font-weight:650;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
-.brand small{font-weight:400;color:var(--muted)}
-nav{display:flex;gap:14px;margin-left:auto;flex-wrap:wrap}
-nav a{color:var(--muted);text-decoration:none;font-size:14px;padding:4px 0;border-bottom:2px solid transparent}
-nav a.active,nav a:hover{color:var(--ink);border-bottom-color:var(--accent)}
-main{padding:28px 0 64px}
-h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}
-h2{font-size:18px;margin:28px 0 10px}
-p.lede{color:var(--muted);margin:0 0 22px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
-.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.stat .k{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.stat .v{font-size:22px;font-weight:600;margin-top:4px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
-tbody tr:hover{background:#f6f3ef}
-code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
-.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid}
-.pill.ok{color:var(--ok);border-color:#bfdcc8;background:#eef7f1}
-.pill.warn{color:var(--warn);border-color:#e8d8ae;background:#fdf6e6}
-.pill.bad{color:var(--bad);border-color:#e6c2c4;background:#fcf0f0}
-.pill.info{color:var(--info);border-color:#c6d3e6;background:#eff3fa}
-label{display:block;font-size:13px;font-weight:600;margin:14px 0 5px}
-input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
-button{font:inherit;font-weight:600;padding:9px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
-button.secondary{background:#fff;color:var(--accent)}
-.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.note{font-size:13px;color:var(--muted)}
-.kv{display:grid;grid-template-columns:190px 1fr;gap:6px 16px;font-size:14px}
-.kv dt{color:var(--muted)}
-.kv dd{margin:0;word-break:break-all}
-.banner{border-left:4px solid var(--warn);background:#fdf6e6;padding:12px 14px;border-radius:8px;margin:0 0 18px;font-size:14px}
-footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:16px 0}
-.empty{color:var(--muted);padding:18px;text-align:center}
-`;
+const APP_NAV: ReadonlyArray<readonly [string, string]> = [
+  ["/app", "Overview"],
+  ["/app/invoices", "Invoices"],
+  ["/app/payments", "Payments"],
+  ["/app/attention", "Attention"],
+  ["/app/investigations", "Investigations"],
+  ["/app/journal", "Journal"],
+];
+
+const PUBLIC_NAV: ReadonlyArray<readonly [string, string]> = [
+  ["/#how", "How it works"],
+  ["/demo", "Live demonstration"],
+  ["/demo#investigations", "Investigations"],
+];
+
+function navHtmlFor(options: LayoutOptions): string {
+  const nav = (options.mode ?? "app") === "app" ? APP_NAV : PUBLIC_NAV;
+  return nav
+    .map(([href, label]) =>
+      options.active === href ? `<a href="${href}" aria-current="page">${label}</a>` : `<a href="${href}">${label}</a>`,
+    )
+    .join("");
+}
+
+function sessionLinkFor(options: LayoutOptions): string {
+  if ((options.mode ?? "app") === "app") return `<a href="/logout">Sign out</a>`;
+  return options.admin
+    ? `<a class="btn small" href="/app">Open workspace</a>`
+    : `<a class="btn small secondary" href="/login">Sign in</a>`;
+}
 
 export function layout(options: LayoutOptions): string {
-  const nav = [
-    ["/", "Overview"],
-    ["/invoices", "Invoices"],
-    ["/payments", "Payments"],
-    ["/exceptions", "Exceptions"],
-    ["/investigations", "Investigations"],
-    ["/journal", "Journal"],
-    ["/agent", "Agent"],
-  ] as const;
+  const canonical = "https://ledgerhound.elasticbanana.com";
+  const description = options.description ?? DEFAULT_DESCRIPTION;
+  const footerLinks =
+    (options.mode ?? "app") === "app"
+      ? `<a href="/demo">Public demonstration</a><a href="/api/health">Status</a><a href="${REPOSITORY_URL}">Source</a>`
+      : `<a href="/login">Merchant sign-in</a><a href="${REPOSITORY_URL}">Source</a><a href="${REPOSITORY_URL}/blob/main/docs/PHASE_3_REPORT.md">Method</a>`;
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(options.title)} · LedgerHound</title>
-<style>${CSS}</style>
+<meta name="description" content="${esc(description)}">
+<meta name="theme-color" content="#16402F">
+<meta name="color-scheme" content="light">
+${options.noindex ? '<meta name="robots" content="noindex,nofollow">' : ""}
+<link rel="icon" href="${FAVICON_DATA_URI}">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/brand-mark.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LedgerHound">
+<meta property="og:title" content="${esc(options.title)} · LedgerHound">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${canonical}${esc(options.active ?? "/")}">
+<meta property="og:image" content="${canonical}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(options.title)} · LedgerHound">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${canonical}/og.png">
+<style>${THEME_CSS}</style>
 </head><body>
-<header><div class="wrap">
-  <a class="brand" href="/">LedgerHound <small>· Elastic Banana</small></a>
-  <nav>${nav
-    .map(([href, label]) => `<a href="${href}"${options.active === href ? ' class="active"' : ""}>${label}</a>`)
-    .join("")}${options.admin ? `<a href="/logout">Sign out</a>` : `<a href="/login">Admin</a>`}</nav>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="${(options.mode ?? "app") === "app" ? "/app" : "/"}">
+    ${brandMark({ size: 30 })}
+    <span>LedgerHound<small> · Elastic Banana</small></span>
+  </a>
+  <nav class="main${(options.mode ?? "app") === "public" ? " public" : ""}" aria-label="Primary">${navHtmlFor(options)}${sessionLinkFor(options)}</nav>
 </div></header>
-<main><div class="wrap">
-  <div class="note" style="margin-bottom:14px">${esc(options.merchantName)} · network: <strong>${esc(options.network)}</strong></div>
-  ${options.body}
+${options.banner ?? ""}
+<main id="main"><div class="wrap">
+${(options.mode ?? "app") === "app" ? `<div class="note" style="margin-bottom:16px">${esc(options.merchantName)} · network <strong>${esc(options.network)}</strong></div>` : ""}
+${options.body}
 </div></main>
-<footer><div class="wrap">Devnet demonstration. Amounts shown are simulated reference valuations of assets that carry no monetary value unless the network is mainnet-beta.</div></footer>
+<footer class="site"><div class="wrap">
+  <div>LedgerHound · an <a href="${ELASTIC_BANANA_URL}">Elastic Banana</a> product. It never holds, controls or moves your funds.</div>
+  <div class="row" style="gap:16px">${footerLinks}</div>
+</div></footer>
+</body></html>`;
+}
+
+/** A standalone document for pages that should not carry the workspace chrome (login, errors). */
+export function minimalLayout(options: { title: string; body: string; admin?: boolean }): string {
+  return `<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(options.title)} · LedgerHound</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#16402F">
+<link rel="icon" href="${FAVICON_DATA_URI}">
+<style>${THEME_CSS}
+body{display:flex;flex-direction:column;min-height:100vh}
+.auth-shell{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.auth-card{width:100%;max-width:420px}
+</style>
+</head><body>
+<header class="site"><div class="wrap"><a class="brand" href="/">${brandMark({ size: 30 })}<span>LedgerHound<small> · Elastic Banana</small></span></a></div></header>
+<main class="auth-shell" id="main"><div class="auth-card">${options.body}</div></main>
+<footer class="site"><div class="wrap"><div>LedgerHound · an <a href="${ELASTIC_BANANA_URL}">Elastic Banana</a> product.</div><div><a href="/demo">Public demonstration</a></div></div></footer>
 </body></html>`;
 }
