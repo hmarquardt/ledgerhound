@@ -67,7 +67,12 @@ async function main(): Promise<void> {
   });
 
   // --- 1. A genuine visit, with every UTM parameter -------------------------------------
+  // A realistic user agent on purpose: the collector drops declared bots, and HeadlessChrome is one.
+  // The point of this tool is a browser visit that a person would actually make; sending a bot UA and
+  // then calling the dropped beacon a failure would be testing the bot filter, not the product.
+  const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
   const page = await browser.newPage();
+  await page.setUserAgent(UA);
   const beacons: string[] = [];
   const consoleErrors: string[] = [];
   page.on("console", (message) => {
@@ -91,11 +96,15 @@ async function main(): Promise<void> {
   record("beacon-path", "the beacon carries a pathname without a query string", sentPath === VISIT && !sentPath.includes("?"), sentPath);
 
   // --- 2. Reception: read the row back from the analytics database ----------------------
-  await new Promise((resolve) => setTimeout(resolve, 2500));
-  const rows = query(
-    `SELECT event_uid, site_id, domain_id, pathname, utm_source, utm_medium, utm_campaign, utm_content, utm_term FROM analytics_events WHERE site_id = 13 AND utm_source = '${UTM.source}' ORDER BY id DESC LIMIT 1;`,
-  );
-  const row = rows[0];
+  // D1 reads can lag a write by a few seconds; poll rather than asserting on the first look.
+  let row: Record<string, unknown> | undefined;
+  for (let attempt = 0; attempt < 10 && !row; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    const rows = query(
+      `SELECT event_uid, site_id, domain_id, pathname, utm_source, utm_medium, utm_campaign, utm_content, utm_term FROM analytics_events WHERE site_id = 13 AND utm_source = '${UTM.source}' ORDER BY id DESC LIMIT 1;`,
+    );
+    row = rows[0];
+  }
   record("reception", "the collector persisted the event for this Site", Boolean(row), row ? `event ${String(row.event_uid)}` : "no row");
   if (row) {
     record("reception-domain", "the Origin resolved to the registered primary domain", Number(row.domain_id) === 24, `domain_id ${String(row.domain_id)}`);
@@ -125,6 +134,7 @@ async function main(): Promise<void> {
     suppressed.on("request", (request) => {
       if (request.url() === COLLECTOR) blockedBeacons.push(request.url());
     });
+    await suppressed.setUserAgent(UA);
     await suppressed.evaluateOnNewDocument(
       (name: string, val: unknown) => {
         Object.defineProperty(navigator, name, { get: () => val, configurable: true });

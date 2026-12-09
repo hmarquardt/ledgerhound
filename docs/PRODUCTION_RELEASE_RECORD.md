@@ -137,3 +137,84 @@ mechanical: the workflow records the bookmark, applies migrations, deploys with 
 the production and preview smoke tests, and uploads the verification record; then production
 acceptance (canonical validator with analytics required, real browser visit, UTM reception) can be
 completed.
+
+---
+
+# RELEASE COMPLETED — 2026-12-09
+
+This section supersedes §8 of the record above. The owner provided the reusable CI deployment token,
+the gate ran to completion, and production is live and verified.
+
+## 9. The reusable CI credential convention (documented, value never seen)
+
+| Item | Convention |
+|---|---|
+| Secret name | `CLOUDFLARE_API_TOKEN` — repository secret, set with `gh secret set ... --repo <owner>/<repo>` |
+| Scope | account-scoped token with **Workers Scripts:Edit** and **D1:Edit** (plus `Account Settings:Read` for the probe). No zone, DNS or billing rights are needed |
+| Account id | repository **variable** `CLOUDFLARE_ACCOUNT_ID` — not a secret, so it is visible in the run log |
+| Admin token | repository secret `LEDGERHOUND_ADMIN_TOKEN`, used only by the smoke tests |
+| Where the pattern comes from | `hmarquardt/elasticbanana/.github/workflows/site.yml` — the portfolio's canonical gated deploy, which requires the token and refuses to fall back to a local Wrangler login |
+| Reuse across repositories | not possible by design: GitHub secrets are write-only and per repository, so each project carries its own copy of the same entitlement |
+| Rotation | owner-side; nothing in this repository reads, prints, copies or stores the value. The gate prints only the HTTP status of `/user/tokens/verify` |
+
+## 10. The release
+
+| | |
+|---|---|
+| Workflow | `.github/workflows/ci.yml` → `Deploy (gated)`, dispatched with `deploy_production=true` |
+| Final run | [`48367615636`](https://github.com/hmarquardt/ledgerhound/actions/runs/48367615636) — **Validate success, Deploy success** |
+| Released commit | `4b66b7f813c4a95a9db1b9f3443fa7a9371395dd` |
+| Worker version | recorded in the run log (`wrangler deploy` → *Current Version ID*) |
+| Pre-migration D1 bookmark | recorded in the run log (*pre-migration D1 bookmark: 000000e0-…*) |
+| Production smoke test | **82/82** on `https://ledgerhound.elasticbanana.com`, analytics required |
+| Preview smoke test | **82/82** on `https://ledgerhound.hmarquardt.workers.dev`, preview semantics |
+| Artifacts | `release-verification` — both records, after the path fix below |
+| Automatic deploys | **still disabled** (`CLOUDFLARE_DEPLOY_ENABLED` unset) |
+
+### Four gate defects the first three attempts exposed (all fixed and re-released)
+
+| # | Defect | Fix |
+|---|---|---|
+| 1 | `upload-artifact` pointed at `release-verification.json`, which no step had written since the smoke test was split — a green release would have attached nothing | uploads both records |
+| 2 | The production smoke test ran the instant the deploy finished and failed with `ENOTFOUND`: a Workers custom domain receives DNS and a certificate as part of the deploy | waits for the origin to answer, up to 180 s |
+| 3 | The commit assertion read the *previous* version from a different edge while the new one propagated | waits until `/version.json` reports `GITHUB_SHA`, and retries the commit check for 90 s |
+| 4 | `cancel-in-progress` on one per-ref group could abort a release mid-migration if a push arrived | release runs have their own group and are not cancellable |
+
+Two further production defects were found by acceptance itself, and fixed:
+
+- **CSP blocked the Cloudflare edge-injected RUM beacon**, producing a console error on every page. The zone setting is shared infrastructure and not even readable with this session (HTTP 9109), so it cannot be turned off per Worker. LedgerHound now allows exactly the two Cloudflare origins — the same origins the portfolio's own production app allows — plus its first-party collector, and a test fails if any other third-party origin is added (`src/api/site.ts`, `tests/release-standard.test.ts`).
+- **The analytics acceptance tool declared itself a bot.** It visited with a `HeadlessChrome` user agent, which the collector's bot filter drops, so a perfectly good beacon looked like a reception failure. The tool now sends a realistic UA and polls for the row.
+
+## 11. Production acceptance
+
+| Requirement | Result |
+|---|---|
+| DNS | `ledgerhound.elasticbanana.com` → Cloudflare (`104.21.37.196`, `172.67.212.175`) |
+| TLS | `CN = elasticbanana.com`, issuer Google Trust Services `WE1`, valid 2026-12-09 → 2027-03-09 |
+| Exact commit | `/version.json` → `4b66b7f813c4a95a9db1b9f3443fa7a9371395dd` |
+| Canonical WPS validator (production, analytics **required**, `--browser`) | **passed: 0 errors, 0 warnings** |
+| `verify-release` (production, analytics required) | **82/82** |
+| `verify-hosted` (production) | **19/19** |
+| `verify-rpc-discovery` (production) | **8/8** — Devnet genesis, cursor, idempotency |
+| Open Graph / X Card | complete, incl. `og:image:alt`, `twitter:image:alt`, absolute `og:url` = canonical |
+| Social card | `/og.png` HTTP 200 `image/png`, **1200×630** (PNG header read) |
+| Favicon | percent-encoded inline SVG data URI on every document |
+| Canonical + indexing | `<meta name="robots" content="index,follow…">`, canonical `https://ledgerhound.elasticbanana.com/` |
+| robots.txt / sitemap.xml | served; sitemap lists `/` and `/demo` only |
+| Security headers | CSP (`script-src 'self'` + the Cloudflare RUM origin only), nosniff, DENY, referrer, permissions, HSTS, COOP/CORP |
+| Auth | `/app` 401 unauthenticated; unknown path 404 |
+| Genuine investigation + approval | the `2wVBGzFs…` case shows **approved by operator**, attributed on the public page to “the merchant”, with the allocation recorded |
+| Accounting conservation | `301942 = 126322 + 175620 + 0`, `conservationOk true`, `overAllocatedInvoices 0` |
+| **CFLab analytics, real production browser visit** | **10/10** (`tools/phase3/verify-analytics-production.ts`): tag present, beacon sent, pathname clean, **row persisted**, Origin resolved to domain 24, **all five UTM parameters stored** |
+| DNT / GPC | both suppress the beacon entirely (real browser, production origin) |
+| Preview host | `x-robots-tag: noindex, nofollow`, **0** collector tags, sandboxed as a preview |
+
+Evidence: `evidence/phase3/release-verification-production.json`, `evidence/phase3/hosted-verification.json`,
+screenshots `12-production-landing-desktop.jpg`, `13-production-demo-desktop.jpg`,
+`14-production-approved-timeline.jpg`.
+
+## 12. Remaining
+
+Only Mainnet remains, and it is fully owner-gated: a Mainnet RPC endpoint and funding authorisation.
+The environment is prepared (`wrangler.mainnet.jsonc`, empty D1 `4e6ef46c-…`), nothing is funded and no
+Mainnet transaction has been sent.
