@@ -151,7 +151,16 @@ export function loadSettings(env: Env): Settings {
     coingeckoKey:
       env.COINGECKO_API_KEY && env.COINGECKO_API_KEY.trim().length > 0 ? env.COINGECKO_API_KEY.trim() : null,
     coingeckoHost: (env.COINGECKO_HOST ?? "pro-api.coingecko.com") as Settings["coingeckoHost"],
-    rpcEndpoint: env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com",
+    // The Devnet default exists so a local run works with no configuration. On Mainnet that default
+    // would be dangerous: a missing secret would quietly point a money-handling deployment at the
+    // wrong cluster. Mainnet therefore fails closed (ConfigError) instead of falling back.
+    rpcEndpoint:
+      env.SOLANA_RPC_URL ??
+      (network === "mainnet-beta"
+        ? (() => {
+            throw new ConfigError("SOLANA_RPC_URL must be set on a mainnet-beta deployment");
+          })()
+        : "https://api.devnet.solana.com"),
     ingestEnabled: (env.INGEST_ENABLED ?? "1") === "1",
     maxRpcCallsPerRun: intOr(env, "MAX_RPC_CALLS_PER_RUN", 40),
     maxPriceCallsPerRun: intOr(env, "MAX_PRICE_CALLS_PER_RUN", 6),

@@ -283,3 +283,22 @@ test("no credential is declared as a plaintext Worker var (guards the 10053 conf
   assert.equal(config.vars?.NETWORK, "devnet");
   assert.ok(typeof config.vars?.PUBLIC_BASE_URL === "string");
 });
+
+test("a mainnet deployment refuses to start without an explicit RPC endpoint", async () => {
+  // The Devnet default exists so a local run needs no configuration. Carrying that default onto
+  // Mainnet would point a money-handling deployment at the wrong cluster whenever the secret was
+  // missing — a silent, expensive failure. It must fail closed instead.
+  const { db } = await seedCase();
+  const base = envFor(db);
+  assert.throws(
+    () => buildServices({ ...base, NETWORK: "mainnet-beta" } as never),
+    /SOLANA_RPC_URL must be set on a mainnet-beta deployment/,
+  );
+  const configured = buildServices({
+    ...base,
+    NETWORK: "mainnet-beta",
+    SOLANA_RPC_URL: "https://mainnet.invalid.example",
+  } as never);
+  assert.equal(configured.settings.network, "mainnet-beta");
+  assert.equal(configured.settings.rpcEndpoint, "https://mainnet.invalid.example");
+});

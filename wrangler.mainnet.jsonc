@@ -36,7 +36,9 @@
     "MERCHANT_NAME": "Elastic Banana Studio",
     // The Mainnet receiving wallet is created by the owner outside this repository; this placeholder
     // is a deliberately invalid address so an unfilled config cannot be deployed silently.
-    "MERCHANT_WALLET": "REPLACE_WITH_MAINNET_MERCHANT_WALLET",
+    // Dedicated demonstration wallet, created 2026-12-09 outside this repository (key material lives at
+    // ~/.config/elasticbanana/mainnet/merchant-receiving.json, mode 0600). Verified on Mainnet: balance 0.
+    "MERCHANT_WALLET": "Ek5fPTgzhuHwYRYqkcxGBDa7HhYsBMVBwzqozbZVQPDC",
     "NETWORK": "mainnet-beta",
     "POLICY_ID": "ledgerhound-mainnet-v1",
     "DEFAULT_TOLERANCE_CENTS": "2",
