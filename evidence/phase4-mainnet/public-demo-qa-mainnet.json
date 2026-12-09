@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-09T22:28:59.234Z",
+  "generatedAt": "2026-12-09T23:48:10.413Z",
   "base": "https://ledgerhound-mainnet.hmarquardt.workers.dev",
   "network": "mainnet-beta",
   "version": {
     "app": "ledgerhound",
     "version": "0.4.0-phase3.1",
-    "commit": "3bc40fcc88ae9db14e335a5a21de6191bb50b82a",
+    "commit": "9ea46f0a026bb1f9113247fd5320c30ff3c18d12",
     "network": "mainnet-beta",
     "policyId": "ledgerhound-mainnet-v1",
     "model": "anthropic/claude-sonnet-5.5",
@@ -14,9 +14,9 @@
     "ingestEnabled": false,
     "investigationsEnabled": false,
     "paymentRequestsDisabled": true,
-    "demoStatus": "completed_awaiting_recovery",
+    "demoStatus": "completed_funds_recovered",
     "analytics": "disabled",
-    "servedAt": "2026-12-09T22:28:24.431Z"
+    "servedAt": "2026-12-09T23:47:38.859Z"
   },
   "discovered": {
     "investigation": "/demo/investigations/inv%3Aexc%3Apay%3Amainnet-beta%3A5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju%3A0%3Aunidentified_payment%3A794689b902a7",
@@ -24,13 +24,13 @@
     "payment": "/demo/payments/pay%3Amainnet-beta%3A5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju%3A0",
     "reference": "G9FsRmEH8oAg3xCZkdALA5izBgdL2hM9GJNBLF8gr8As"
   },
-  "total": 42,
+  "total": 44,
   "failures": [],
   "checks": [
     {
       "id": "version",
       "ok": true,
-      "detail": "{\"status\":200,\"commit\":\"3bc40fcc88ae9db14e335a5a21de6191bb50b82a\",\"network\":\"mainnet-beta\",\"ingestEnabled\":false,\"investigationsEnabled\":false,\"paymentRequestsDisabled\":true,\"demoStatus\":\"completed_awaiting_recovery\"}"
+      "detail": "{\"status\":200,\"commit\":\"9ea46f0a026bb1f9113247fd5320c30ff3c18d12\",\"network\":\"mainnet-beta\",\"ingestEnabled\":false,\"investigationsEnabled\":false,\"paymentRequestsDisabled\":true,\"demoStatus\":\"completed_funds_recovered\"}"
     },
     {
       "id": "landing@1280",
@@ -41,6 +41,11 @@
       "id": "landing@390",
       "ok": true,
       "detail": "HTTP 200 · h1=\"You run your business.We'll follow the money.\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "homepage-links-both-demos",
+      "ok": true,
+      "detail": "homepage links to both /demo and https://ledgerhound.elasticbanana.com/demo"
     },
     {
       "id": "demo@1280",
@@ -61,6 +66,11 @@
       "id": "demo-explorer@390",
       "ok": true,
       "detail": "5 Solana Explorer link(s) match mainnet-beta"
+    },
+    {
+      "id": "mainnet-recovered-notice",
+      "ok": true,
+      "detail": "demoStatus=completed_funds_recovered and recovered notice visible"
     },
     {
       "id": "demo-invoices@1280",

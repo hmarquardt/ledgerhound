@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-09T22:29:52.852Z",
+  "generatedAt": "2026-12-09T23:49:04.545Z",
   "base": "https://ledgerhound.elasticbanana.com",
   "network": "devnet",
   "version": {
     "app": "ledgerhound",
     "version": "0.4.0-phase3.1",
-    "commit": "3bc40fcc88ae9db14e335a5a21de6191bb50b82a",
+    "commit": "9ea46f0a026bb1f9113247fd5320c30ff3c18d12",
     "network": "devnet",
     "policyId": "ledgerhound-devnet-v1",
     "model": "anthropic/claude-sonnet-5.5",
@@ -16,7 +16,7 @@
     "paymentRequestsDisabled": true,
     "demoStatus": "live",
     "analytics": "configured",
-    "servedAt": "2026-12-09T22:29:20.568Z"
+    "servedAt": "2026-12-09T23:48:32.105Z"
   },
   "discovered": {
     "investigation": "/demo/investigations/inv%3Aexc%3Apay%3Adevnet%3A5fBQ86ZKJr1FUSr2qpMCGE4szHkV7DRKfBUfb2hnoSCG1qFP5cSYLRicKkkBuEyTMapu2HqsLRHxriA6ZkwG1ESW%3A0%3Ablocked_unpriced%3A1f98fa46380f",
@@ -24,13 +24,13 @@
     "payment": "/demo/payments/pay%3Adevnet%3A2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv%3A0",
     "reference": "FTgnb68UEhNEVBi4FdSx6q1xrgHSnnywbPiNr9KEUEri"
   },
-  "total": 42,
+  "total": 43,
   "failures": [],
   "checks": [
     {
       "id": "version",
       "ok": true,
-      "detail": "{\"status\":200,\"commit\":\"3bc40fcc88ae9db14e335a5a21de6191bb50b82a\",\"network\":\"devnet\",\"ingestEnabled\":false,\"investigationsEnabled\":false,\"paymentRequestsDisabled\":true,\"demoStatus\":\"live\"}"
+      "detail": "{\"status\":200,\"commit\":\"9ea46f0a026bb1f9113247fd5320c30ff3c18d12\",\"network\":\"devnet\",\"ingestEnabled\":false,\"investigationsEnabled\":false,\"paymentRequestsDisabled\":true,\"demoStatus\":\"live\"}"
     },
     {
       "id": "landing@1280",
@@ -41,6 +41,11 @@
       "id": "landing@390",
       "ok": true,
       "detail": "HTTP 200 · h1=\"You run your business.We'll follow the money.\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "homepage-links-both-demos",
+      "ok": true,
+      "detail": "homepage links to both /demo and https://ledgerhound-mainnet.hmarquardt.workers.dev/demo"
     },
     {
       "id": "demo@1280",

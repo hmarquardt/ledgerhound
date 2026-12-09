@@ -162,35 +162,31 @@ The rules that are easiest to break by accident:
 
 ## Current state (keep this honest)
 
-Phases 0, 1, 2, 2.1, 3, 3.1, 3.2 and **Phase 4 (Mainnet demonstration and final acceptance)** are
-complete. **142 tests** pass (`npm test`), `npm run typecheck` is clean, and the feature freeze
-and deployment gates remain intact.
+Phases 0, 1, 2, 2.1, 3, 3.1, 3.2, **Phase 4 (Mainnet demonstration, security closeout, locked cinematic video, authorized fund recovery, and final public read-only release)** are complete. **153 tests** pass (`npm test`), `npm run typecheck` is clean, and the feature freeze and deployment gates remain intact.
 
-**Production Devnet (untouched by Phase 4):** <https://ledgerhound.elasticbanana.com> (Worker
+**Production Devnet (public read-only demo):** <https://ledgerhound.elasticbanana.com> (Worker
 `ledgerhound`, D1 `ledgerhound` `ece76d9e-6ab6-476f-b6cd-4fd7a61779a8`, `NETWORK=devnet`,
 `POLICY_ID=ledgerhound-devnet-v1`, CFLab Analytics Site 13 `as_Rt4EQBAYVaDaFaTnGjxtWk`, 7 invoices,
-12 payments, `301942` valued cents, `126322` allocated cents). Provisioned via the Elastic Banana
-Wrangler OAuth session (`docs/DECISIONS.md` D-029).
+12 payments, `301942` valued cents, `126322` allocated cents, `INGEST_ENABLED=0`,
+`PAYMENT_REQUESTS_DISABLED=1`, homepage links prominently to both Devnet and Mainnet demos).
 
-**Isolated Mainnet demonstration (Phase 4 — accepted):** <https://ledgerhound-mainnet.hmarquardt.workers.dev>
-(separate Worker `ledgerhound-mainnet`, separate D1 `4e6ef46c-ff9d-47c4-a589-596ac08076ca`,
-`NETWORK=mainnet-beta`, genesis `5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d`,
-`POLICY_ID=ledgerhound-mainnet-v1`, Circle USDC `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` +
-native SOL, `INVESTIGATIONS_ENABLED=0`, no custom domain, `noindex`, analytics disabled). Five
-finalized Mainnet transactions executed via the local operator utility `tools/mainnet-demo/pay-mainnet.ts`
-(never in the Worker), one genuine autonomous investigation (`anthropic/claude-sonnet-5.5`, 6 turns,
-5 tools including model-selected `get_historical_price`, interrupted after turn 5 and recovered on
-attempt 2, $0.111754 of $2.00 ceiling), and actual merchant approval by `operator:Hank` through the
-merchant interface. Final verified accounting conservation:
-**2,740¢ received = 2,739¢ allocated + 1¢ excess + 0¢ unallocated**, re-ingestion idempotency
-verified (0 duplicates). All Mainnet evidence, screenshots, recordings, and the proposed (not
-executed) fund recovery manifest live in `evidence/phase4-mainnet/` and
-`docs/PHASE_4_MAINNET_REPORT.md`.
+**Isolated Mainnet demonstration (completed historical archive, funds recovered):**
+<https://ledgerhound-mainnet.hmarquardt.workers.dev/demo> (separate Worker `ledgerhound-mainnet`,
+separate D1 `4e6ef46c-ff9d-47c4-a589-596ac08076ca`, `NETWORK=mainnet-beta`, genesis
+`5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d`, `POLICY_ID=ledgerhound-mainnet-v1`, Circle USDC
+`EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` + native SOL, `INGEST_ENABLED=0`,
+`INVESTIGATIONS_ENABLED=0`, `PAYMENT_REQUESTS_DISABLED=1`, `DEMO_STATUS=completed_funds_recovered`,
+no custom domain, `noindex`, analytics disabled). Final verified accounting conservation remains
+untouched: **2,740¢ received = 2,739¢ allocated + 1¢ excess + 0¢ unallocated**. All Mainnet
+demonstration funds (`22.50 USDC` and `0.090693965 SOL`) were recovered across three finalized
+transactions (`evidence/phase4-mainnet/recovery-execution.json`), both demonstration wallets hold
+`0` lamports and `0` token accounts, and the owner confirmed Coinbase receipt (financially closed).
+Final approved cinematic demo video is locked at `video/out/ledgerhound-demo-final.mp4`
+(`video/final-deliverable-manifest.json`).
 
-**Still owner-gated / not authorised:** Mainnet fund recovery broadcast (manifest prepared,
-awaiting separate owner approval and destination address), hackathon submission, and any
-publication or social post. Plans and records: `docs/PHASE_4_MAINNET_PLAN.md`,
-`docs/PHASE_4_MAINNET_REPORT.md`, `docs/HACKATHON_REQUIREMENTS.md`.
+**Still owner-gated / not authorised:** Repository visibility change, video upload, hackathon form
+submission, and any social publication. Records: `docs/FINAL_PUBLIC_RELEASE_REPORT.md`,
+`docs/HACKATHON_SUBMISSION_PACKAGE.md`, `docs/PHASE_4_MAINNET_REPORT.md`.
 
 What changed in Phase 2.1, and why it is stated rather than assumed:
 
