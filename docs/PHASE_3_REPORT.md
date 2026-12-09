@@ -93,6 +93,7 @@ DPR, full page):
 | `07-app-payments-desktop.jpg` | payments |
 | `08-app-investigations-{desktop,mobile}.jpg` | investigation list |
 | `09-login-desktop.jpg` | sign-in |
+| `10-demo-investigation-coingecko-{desktop,mobile}.jpg` | the timeline whose market-evidence block shows the CoinGecko samples |
 | `qa-findings.json` | the QA tool's verdict: `problems: []` |
 
 Regenerate with:
@@ -149,7 +150,9 @@ from `GET /api/investigations/<id>.json`):
 | at | `2026-12-09T00:30:48.846Z` |
 | note | `6 samples at 300s` |
 
-On the timeline page the same capture appears as "Market evidence the investigator fetched", with
+The model-led valuation investigation (screenshot `10-demo-investigation-coingecko-*`) is the case a
+reader should open first: it is the one where the investigator decided it needed a price, fetched six
+samples, and cited `price:solana:1796759951` in its finding. On the timeline page the same capture appears as "Market evidence the investigator fetched", with
 `/coins/solana/market_chart/range` as the endpoint, six timestamped USD samples, the retrieval time,
 the as-of time and a payload digest. The Phase 2.1 traces in the demonstration carry their own
 captures (`price:solana:1796759951`, 6 samples at 300 s).
