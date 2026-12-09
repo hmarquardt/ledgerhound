@@ -168,3 +168,86 @@ payment into `evidence/phase4-mainnet/`.
 | Owner approvals | **none requested yet**; the allocation approval happens only after scenario 4 runs |
 | Feature freeze | intact |
 | Production Devnet, Dead Reckoning, BananaGate | untouched |
+
+---
+
+# Execution attempt — stopped at the pre-signing verification gate
+
+Recorded 2026-12-09T19:03Z. The owner authorised execution and reported the RPC credential provisioned.
+Two of the pre-signing checks failed, and **nothing was signed, funded, transferred or approved.**
+
+## 8. What the verification found
+
+| Check | Required | Measured | Verdict |
+|---|---|---|---|
+| Worker-egress reachability | an endpoint that answers | `GET /api/diagnostics/solana-egress` → configured host `devnet.helius-rpc.com`, HTTP 200 | **reachable, wrong cluster** |
+| Mainnet genesis hash | `5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d` | `EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG` (**devnet**) | **fail** |
+| `matchesDeployment` | `true` | `false` — `network: "devnet"`, `expected: "mainnet-beta"` | **fail** |
+| Payer wallet funded | 0.09 SOL + 22.50 USDC | **0 lamports**, 0 token accounts, 0 signatures | **fail** |
+| Merchant wallet | receives | 0 lamports (expected — it only receives) | ok |
+| USDC mint identity | Circle USDC `EPjFWdd5…`, 6 decimals | decimals `6`, supply `8267306196322737`, mint authority `BJE5MMbqXjVwjAF7oxwPXnTXDyspzZyt4vwenNw5ruG` | **ok** |
+| Token-account rent | as budgeted | `getMinimumBalanceForRentExemption(165)` = `1,488,440` lamports | ok |
+| Signature fee | 5,000 lamports | unchanged | ok |
+| Environment isolation | Devnet untouched | production Devnet Worker still reports `devnet`, `matchesDeployment: true`, host `devnet.helius-rpc.com`; its ledger still `301942 = 126322 + 175620 + 0` | **ok** |
+| `.dev.vars`-class secret hygiene | no local RPC key | no Mainnet URL in `~/.config/elasticbanana/*`; the secret value cannot be read back | ok |
+
+**Consequence:** the Mainnet Worker's `SOLANA_RPC_URL` secret contains the *Devnet* Helius URL
+(`devnet.helius-rpc.com`). Signing a payment against it would have produced transactions on Devnet and
+recorded them against a Mainnet policy — the exact failure the brief asked to verify before signing.
+The payer wallet has also not been funded yet, so there was nothing to spend even if the endpoint had
+been right.
+
+## 9. A guard added because of this
+
+The diagnostic caught it, but nothing in the money path did. Discovery now compares the endpoint's
+genesis hash with the merchant's network **before reading a single signature**, and fails the run.
+
+Deployed to `ledgerhound-mainnet` (version `1d1638e7-520c-41b4-b0fb-4ae7c4630305`) and exercised live:
+
+```json
+POST /api/ingest  →  { "state": "failed",
+  "errors": ["rpc network mismatch: the endpoint reports devnet (genesis EtWTRABZ…) but this merchant is mainnet-beta"],
+  "stats": { "budget": { "rpcCalls": 1 } } }
+```
+
+Test: `tests/pipeline.test.ts` → “discovery refuses a wrong-cluster endpoint before recording
+anything”. The genesis-hash table moved to `src/core/solana.ts` so the API diagnostic and the pipeline
+share one source of truth instead of two copies.
+
+## 10. The two owner actions that unblock execution
+
+**1. Point the Mainnet secret at the Mainnet endpoint** (the current value is the Devnet URL):
+
+```bash
+cd /Users/hmarquardt/ledgerhound
+npx wrangler secret put SOLANA_RPC_URL --name ledgerhound-mainnet -c wrangler.mainnet.jsonc
+# paste exactly:  https://mainnet.helius-rpc.com/?api-key=<existing Helius key>
+```
+
+This touches `ledgerhound-mainnet` only. The production Devnet secret is not read or modified.
+
+**2. Fund the payer wallet** with **0.09 SOL + 22.50 USDC** on **Solana Mainnet-beta**:
+
+| | |
+|---|---|
+| Address | `2SVntN2jSzvxewZC1zMgBWYx3275mBHe1FziWJPxyHj3` |
+| Amount | 0.09 SOL (≈ $5.59) and 22.50 USDC |
+| Pre-send check | the address currently shows **0 lamports** and no token accounts; confirm it matches before sending |
+| Commitment | ≈ $28.09, of which ≈ $27.47 is recoverable |
+
+Everything after that is already prepared: invoices to create, the four payment commands, the
+ingestion and investigation steps, and the evidence capture. I will re-run the identity check first and
+will not sign anything unless it reports `matchesDeployment: true`.
+
+## 11. Status at this checkpoint
+
+| | |
+|---|---|
+| Mainnet transactions | **none** |
+| Funds moved | **none** |
+| Owner approvals requested | **none** (the allocation approval comes only after scenario 4 runs) |
+| RPC | **wrong cluster** — Devnet endpoint on a Mainnet deployment |
+| Funding | **absent** — payer wallet empty and unused |
+| Guard | **added, deployed, exercised** |
+| Production Devnet, Dead Reckoning, BananaGate | untouched |
+| Feature freeze | intact |
