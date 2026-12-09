@@ -1,0 +1,241 @@
+{
+  "generatedAt": "2026-12-09T22:29:52.852Z",
+  "base": "https://ledgerhound.elasticbanana.com",
+  "network": "devnet",
+  "version": {
+    "app": "ledgerhound",
+    "version": "0.4.0-phase3.1",
+    "commit": "3bc40fcc88ae9db14e335a5a21de6191bb50b82a",
+    "network": "devnet",
+    "policyId": "ledgerhound-devnet-v1",
+    "model": "anthropic/claude-sonnet-5.5",
+    "modelProviderConfigured": true,
+    "coingeckoConfigured": true,
+    "ingestEnabled": false,
+    "investigationsEnabled": false,
+    "paymentRequestsDisabled": true,
+    "demoStatus": "live",
+    "analytics": "configured",
+    "servedAt": "2026-12-09T22:29:20.568Z"
+  },
+  "discovered": {
+    "investigation": "/demo/investigations/inv%3Aexc%3Apay%3Adevnet%3A5fBQ86ZKJr1FUSr2qpMCGE4szHkV7DRKfBUfb2hnoSCG1qFP5cSYLRicKkkBuEyTMapu2HqsLRHxriA6ZkwG1ESW%3A0%3Ablocked_unpriced%3A1f98fa46380f",
+    "invoice": "/demo/invoices/inv%3Amerchant-elastic-banana-demo%3AINV-2026-2002",
+    "payment": "/demo/payments/pay%3Adevnet%3A2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv%3A0",
+    "reference": "FTgnb68UEhNEVBi4FdSx6q1xrgHSnnywbPiNr9KEUEri"
+  },
+  "total": 42,
+  "failures": [],
+  "checks": [
+    {
+      "id": "version",
+      "ok": true,
+      "detail": "{\"status\":200,\"commit\":\"3bc40fcc88ae9db14e335a5a21de6191bb50b82a\",\"network\":\"devnet\",\"ingestEnabled\":false,\"investigationsEnabled\":false,\"paymentRequestsDisabled\":true,\"demoStatus\":\"live\"}"
+    },
+    {
+      "id": "landing@1280",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"You run your business.We'll follow the money.\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "landing@390",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"You run your business.We'll follow the money.\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo@1280",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"The demonstration\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo-explorer@1280",
+      "ok": true,
+      "detail": "12 Solana Explorer link(s) match devnet"
+    },
+    {
+      "id": "demo@390",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"The demonstration\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo-explorer@390",
+      "ok": true,
+      "detail": "12 Solana Explorer link(s) match devnet"
+    },
+    {
+      "id": "demo-invoices@1280",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"Invoices\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo-invoices@390",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"Invoices\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo-payments@1280",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"Payments\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo-payments@390",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"Payments\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo-exceptions@1280",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"Exceptions and resolutions\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo-exceptions@390",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"Exceptions and resolutions\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo-investigations@1280",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"Investigations\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo-investigations@390",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"Investigations\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo-journal@1280",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"Auditable accounting journal\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo-journal@390",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"Auditable accounting journal\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo-invoice-detail@1280",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"INV-2026-2002\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo-invoice-detail@390",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"INV-2026-2002\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "invoice-no-solana-uri",
+      "ok": true,
+      "detail": "retired wallet QR/URI absent"
+    },
+    {
+      "id": "demo-payment-detail@1280",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"Payment\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo-payment-detail-explorer@1280",
+      "ok": true,
+      "detail": "1 Solana Explorer link(s) match devnet"
+    },
+    {
+      "id": "demo-payment-detail@390",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"Payment\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo-payment-detail-explorer@390",
+      "ok": true,
+      "detail": "1 Solana Explorer link(s) match devnet"
+    },
+    {
+      "id": "payment-valuation-and-explorer",
+      "ok": true,
+      "detail": "valuation evidence & Explorer link present"
+    },
+    {
+      "id": "demo-investigation-detail@1280",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"How LedgerHound investigated this payment\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo-investigation-detail-explorer@1280",
+      "ok": true,
+      "detail": "1 Solana Explorer link(s) match devnet"
+    },
+    {
+      "id": "demo-investigation-detail@390",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"How LedgerHound investigated this payment\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "demo-investigation-detail-explorer@390",
+      "ok": true,
+      "detail": "1 Solana Explorer link(s) match devnet"
+    },
+    {
+      "id": "investigation-evidence",
+      "ok": true,
+      "detail": "timeline + policy gate visible, approval controls absent"
+    },
+    {
+      "id": "retired-pay-page@390",
+      "ok": true,
+      "detail": "HTTP 200 · h1=\"$0.02\" · overflow=0 · consoleErrors=0 · leaks=none"
+    },
+    {
+      "id": "retired-pay-no-uri",
+      "ok": true,
+      "detail": "/pay/FTgnb68UEhNEVBi4FdSx6q1xrgHSnnywbPiNr9KEUEri disabled cleanly"
+    },
+    {
+      "id": "retired-qr-410",
+      "ok": true,
+      "detail": "GET /pay/FTgnb68UEhNEVBi4FdSx6q1xrgHSnnywbPiNr9KEUEri/qr.svg -> HTTP 410"
+    },
+    {
+      "id": "deny-GET-/app",
+      "ok": true,
+      "detail": "GET /app -> HTTP 401"
+    },
+    {
+      "id": "deny-GET-/api/status",
+      "ok": true,
+      "detail": "GET /api/status -> HTTP 401"
+    },
+    {
+      "id": "deny-POST-/demo",
+      "ok": true,
+      "detail": "POST /demo -> HTTP 405"
+    },
+    {
+      "id": "deny-POST-/demo/invoices",
+      "ok": true,
+      "detail": "POST /demo/invoices -> HTTP 405"
+    },
+    {
+      "id": "deny-POST-/demo/journal",
+      "ok": true,
+      "detail": "POST /demo/journal -> HTTP 405"
+    },
+    {
+      "id": "deny-POST-/api/ingest",
+      "ok": true,
+      "detail": "POST /api/ingest -> HTTP 401"
+    },
+    {
+      "id": "deny-POST-/api/investigations/run",
+      "ok": true,
+      "detail": "POST /api/investigations/run -> HTTP 401"
+    },
+    {
+      "id": "deny-POST-/api/agent/invoke",
+      "ok": true,
+      "detail": "POST /api/agent/invoke -> HTTP 401"
+    },
+    {
+      "id": "deny-POST-/app/invoices",
+      "ok": true,
+      "detail": "POST /app/invoices -> HTTP 401"
+    }
+  ]
+}
