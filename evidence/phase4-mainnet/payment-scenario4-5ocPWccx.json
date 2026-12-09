@@ -1,0 +1,16 @@
+{
+  "scenario": "scenario4",
+  "asset": "native:SOL",
+  "amountUi": "0.03",
+  "lamports": "30000000",
+  "reference": null,
+  "memo": null,
+  "signature": "5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju",
+  "explorer": "https://explorer.solana.com/tx/5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju",
+  "from": "2SVntN2jSzvxewZC1zMgBWYx3275mBHe1FziWJPxyHj3",
+  "to": "Ek5fPTgzhuHwYRYqkcxGBDa7HhYsBMVBwzqozbZVQPDC",
+  "sentAt": "2026-12-09T19:45:05.145Z",
+  "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+  "blockhash": "9BXDPC2K3Rq1oMKnMTxVcs3i9oPi35o5H8U6CxNyojo4",
+  "status": "finalized"
+}

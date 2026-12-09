@@ -1,0 +1,18 @@
+{
+  "scenario": "scenario2a",
+  "asset": "spl:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "amountUi": "7.50",
+  "amountMinor": "7500000",
+  "reference": "FU7abh85qrpLZQdeAb6kBcqG9mZ8VpCGJXRCVW2HugAm",
+  "memo": "INV-M-1002",
+  "ataCreated": false,
+  "rentLamports": "0",
+  "signature": "2B6ygmF5cLqwrfVKEH99mdbS6etTZ26WSMyYSp4o8NMyQFNRUWmkqKjWD5QDfPaBFEfZGXPb3gJyK3YXiDziVYCb",
+  "explorer": "https://explorer.solana.com/tx/2B6ygmF5cLqwrfVKEH99mdbS6etTZ26WSMyYSp4o8NMyQFNRUWmkqKjWD5QDfPaBFEfZGXPb3gJyK3YXiDziVYCb",
+  "from": "2SVntN2jSzvxewZC1zMgBWYx3275mBHe1FziWJPxyHj3",
+  "to": "Ek5fPTgzhuHwYRYqkcxGBDa7HhYsBMVBwzqozbZVQPDC",
+  "sentAt": "2026-12-09T19:44:54.465Z",
+  "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+  "blockhash": "BoFKeeG2TbeJ7xrS3evB5hYKvWBUsfYRToxqMJgRAJAo",
+  "status": "finalized"
+}

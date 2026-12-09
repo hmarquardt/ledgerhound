@@ -238,3 +238,59 @@ reverse).
 8. Return the USDC and SOL to the merchant wallet if the float is to be reused.
 
 Nothing in steps 1–8 is performed by an agent, and no signing capability exists in the application.
+
+---
+
+# AUTHORIZATION RECORD — 2026-12-09, superseding the owner-only execution restriction
+
+The owner has authorised the **local engineering agent** to execute the four agreed Mainnet
+demonstration scenarios using the dedicated demonstration wallets. This supersedes §5 ("none of
+steps 1–8 is performed by an agent") and the "not authorised" status line above. The original plan
+remains in Git history; I am not rewriting it, only appending what changed.
+
+## Unchanged boundaries
+
+- The hosted application (`ledgerhound-mainnet` Worker) remains **noncustodial and incapable of
+  signing**. No key material is added to the Worker, its bindings or its bundle.
+- Execution happens only through the local operator utility `tools/mainnet-demo/pay-mainnet.ts`.
+- The production Devnet application, Dead Reckoning, BananaGate, the feature freeze and every
+  deployment gate are untouched.
+
+## Authorised scope (five transactions, four scenarios)
+
+| # | Tag | Asset | Amount | Reference | Memo |
+|---|---|---|---|---|---|
+| 1 | `scenario1` | USDC | 10.00 | required | yes |
+| 2 | `scenario2a` | USDC | 7.50 | required | yes |
+| 3 | `scenario2b` | USDC | 5.00 | required | yes |
+| 4 | `scenario3` | SOL | 0.05 | required | yes |
+| 5 | `scenario4` | SOL | 0.03 | **none** | none |
+
+Totals: **22.50 USDC** and **0.08 SOL**. These equal the payer's entire holdings minus nothing; the
+payer retains fee SOL. Aggregate financial commitment remains ≤ **$50**. Payer
+`2SVntN2jSzvxewZC1zMgBWYx3275mBHe1FziWJPxyHj3`; merchant
+`Ek5fPTgzhuHwYRYqkcxGBDa7HhYsBMVBwzqozbZVQPDC`. **No other destination is authorised.**
+
+## Corrected funding assumption
+
+The nine-scenario working-capital recycling plan in §2–§4 is void. There are no intermediate refunds.
+The merchant's associated token account is created **payer-funded and idempotently** by the utility, so
+an initially empty merchant wallet is not a blocker; scenarios 3 and 4 additionally leave the merchant
+0.08 SOL. Rent and fees are re-verified against live Mainnet values before each send.
+
+## Execution methodology and enforced safeguards
+
+The utility was reviewed and hardened before use. It now enforces: pinned payer and merchant (no
+`--merchant` override exists), a closed allow-list of exactly the five authorised payments, per-
+transaction caps (10.00 USDC / 0.05 SOL) and cumulative caps (22.50 USDC / 0.08 SOL), reserve checks
+for fees and token-account rent, **simulation before signing**, `maxRetries: 0` with explicit
+ambiguity handling instead of blind retry, duplicate-send refusal by tag, and a durable evidence record
+per signature. Keys stay in `~/.config/elasticbanana/mainnet/` (mode 0600, outside the repository);
+they are software-held demonstration keys, not hardware-backed and not offline.
+
+## Custody and closeout
+
+After execution: record signatures, actual fees, rent, accounting outcome, inference spend and
+remaining recoverable balances; stop for owner approval of the proposed reconciliation through the
+merchant interface; then prepare (do not execute) the recovery and wallet-retirement plan. No signing
+material is deleted and no recoverable funds are moved without separate owner authorisation.

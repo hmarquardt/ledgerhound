@@ -1,0 +1,20 @@
+{
+  "enqueued": 0,
+  "reaped": 1,
+  "attempted": 1,
+  "outcomes": [
+    {
+      "investigationId": "inv:exc:pay:mainnet-beta:5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju:0:unidentified_payment:794689b902a7",
+      "state": "awaiting_approval",
+      "disposition": "awaiting_approval",
+      "reason": null,
+      "turns": 6,
+      "toolCalls": 5,
+      "priceCalls": 1,
+      "costMicros": 111754,
+      "elapsedMs": 16472,
+      "proposalId": "prop:inv:exc:pay:mainnet-beta:5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju:0:unidentified_payment:794689b902a7"
+    }
+  ],
+  "idempotencyKey": null
+}
