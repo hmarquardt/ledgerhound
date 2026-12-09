@@ -176,3 +176,40 @@ git log --all -G 'api-key=[0-9a-f-]{20,}' --oneline   # MUST print nothing
 
 After pushing rewritten history, re-clone or `git fetch origin && git reset --hard origin/main` in
 local checkouts, then remove `/tmp/ledgerhound-pre-scrub-mirror.git` and `/tmp/ledgerhound-scrub.git`.
+
+---
+
+## 6. Post-Rotation Live Verification & Dependency Inventory (`2026-12-09T21:14Z`)
+
+Following owner rotation of `SOLANA_RPC_URL` on `ledgerhound` (Devnet) and `ledgerhound-mainnet`
+(Mainnet), both deployments were verified immediately without printing either key:
+
+| Check | `ledgerhound` (Production Devnet) | `ledgerhound-mainnet` (Mainnet Demo) |
+|---|---|---|
+| Deployed commit | `5e4119db4827` (**pre-redaction**) | `7993f1bcaeb7` (**pre-redaction**) |
+| Configured RPC host & HTTP health | `devnet.helius-rpc.com`, HTTP `200`, `104 ms` | `mainnet.helius-rpc.com`, HTTP `200`, `68 ms` |
+| Genesis hash | `EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG` (`devnet`) | `5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d` (`mainnet-beta`) |
+| `matchesDeployment` | **`true`** | **`true`** |
+| Replacement key active (by SHA-256) | **YES** (`e23503cf14ab…` ≠ old `662fa84ee0a1…`) | **YES** (`e23503cf14ab…` ≠ old `662fa84ee0a1…`) |
+| `POST /api/ingest` | `completed` (`2,021 ms`, 5 addresses, 0 errors, 0 new payments) | `completed` (`1,206 ms`, 1 address, 0 errors, 0 new payments) |
+| Accounting records unchanged | **YES** (`12` payments, `301,942¢` valued, `126,322¢` allocated, `conservationOk: true`) | **YES** (`5` payments, `2,740¢` valued, `2,739¢` allocated, `1¢` excess, `0¢` unallocated, `conservationOk: true`) |
+| Diagnostic credential exposure | **FAIL — STILL EXPOSED** (unpatched Worker echoes replacement key in `results[0].url` until `32840c7` is deployed) | **FAIL — STILL EXPOSED** (unpatched Worker echoes replacement key in `results[0].url` until `32840c7` is deployed) |
+
+### Complete Portfolio Credential Dependency Inventory
+
+| Dependency Category | Target | Uses Helius / `SOLANA_RPC_URL`? | Status |
+|---|---|---|---|
+| Cloudflare Worker | `ledgerhound` (`*/5` cron) | **Yes** (`SOLANA_RPC_URL`) | Rotated to new key (`e23503cf14ab…`); **needs redaction build deploy** |
+| Cloudflare Worker | `ledgerhound-mainnet` (`*/15` cron) | **Yes** (`SOLANA_RPC_URL`) | Rotated to new key (`e23503cf14ab…`); **needs redaction build deploy** |
+| Cloudflare Worker | `dead-reckoning-forecast` (`*/15` cron) | **Yes** (`SOLANA_RPC_URL`, `allow_public_rpc_fallback: false`, `devnet_endpoint_family: "keyed_devnet"`, live `96/96` 24h windows, `1,603` RPC calls/24h) | **NOT YET ROTATED — blocks revoking original key if shared** |
+| Cloudflare Workers | `dead-reckoning-ingest`, `dead-reckoning-web`, `birdahead`, `elasticbanana` | **No** (`dead-reckoning-ingest` has only `COINGECKO_API_KEY`, `DR_STATUS_TOKEN`) | Unaffected |
+| Other 14 portfolio repos | `aismallbizguru*`, `bananagate`, `birdahead`, `cheapseggs`, `collectingnichols`, `elasticbanana`, `hankmarquardt`, `roadnaturalist`, `the-open-frontier`, `turkeyvulturesoftware`, `webparty`, `worthlookingup` | **No** (0 references to `helius` or `SOLANA_RPC_URL`) | Unaffected |
+| Local env files & dotfiles | `~/.config/elasticbanana/*`, `~/.config/secrets/*`, `~/.zshrc`, `~/.zprofile`, `~/.bashrc`, `~/dead-reckoning/.private/*` | **No** (0 matches for exposed key or Helius URL) | Clean |
+| Scheduled jobs | User `crontab` (none), `~/Library/LaunchAgents/com.elasticbanana.dead-reckoning.plist` (unloaded, no Helius key), GitHub Actions workflows (0 Helius cron jobs) | **No** | Clean |
+
+### Revocation Readiness Verdict
+
+**Original Helius key (`SHA-256 662fa84ee0a1…`) CANNOT safely be revoked yet:**
+1. **`dead-reckoning-forecast` must first be rotated** (or verified in Helius Dashboard to already use a different key), because it is actively running every 15 minutes with `allow_public_rpc_fallback: false` and depends on `SOLANA_RPC_URL` for both Mainnet PumpSwap snapshots and Devnet attestations.
+2. **Deploy redaction build (`32840c7`+) to `ledgerhound` and `ledgerhound-mainnet`** before running any further diagnostics or saving outputs, because the currently deployed Workers still echo the replacement key in `/api/diagnostics/solana-egress` and persist it into `rpc_usage.endpoint`. Then re-run `tools/mainnet-demo/verify-post-rotation.ts` and scrub `rpc_usage`/`payment_evidence` endpoint query strings in D1.
+
