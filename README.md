@@ -14,7 +14,10 @@ An **Elastic Banana** product. Built for the **Long Tail: a CoinGecko API
 Hackathon on Solana**, AI Agents track.
 
 - License: MIT
-- Status: **Phases 0-3 complete on Devnet.** A durable Worker + D1 engine, a staged
+- Standards: Elastic Banana **web-project-standard** (WPS-01…WPS-28); compliance matrix in
+  [docs/PHASE_3_1_RELEASE_READINESS.md](docs/PHASE_3_1_RELEASE_READINESS.md), release and rollback
+  runbook in [docs/deployment.md](docs/deployment.md).
+- Status: **Phases 0-3.1 complete on Devnet.** A durable Worker + D1 engine, a staged
   pipeline, an autonomous investigator on `anthropic/claude-sonnet-5.5`, a deterministic
   policy gate, human approval, and a polished product interface with a public read-only
   demonstration. Hosted preview: <https://ledgerhound.hmarquardt.workers.dev>.

@@ -47,7 +47,16 @@ export function brandMark(options: MarkOptions = {}): string {
  */
 export const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#16402F"/><path d="M13.4 12.6 9.2 5.6 18.4 9.4Z" fill="#F3EFE6"/><path d="M22.8 9.4 32 5.6 27.8 12.6Z" fill="#F3EFE6"/><path d="M13.6 13.2c0-1.9 1.5-3.4 3.4-3.4h6.6c1.3 0 2.5.7 3.1 1.9l3.4 6.4c.5 1 .3 2.1-.5 2.8l-3.1 2.6v2.4c0 1.6-1.3 2.9-2.9 2.9h-8.6c-2 0-3.6-1.6-3.6-3.6z" fill="#F3EFE6"/><circle cx="19" cy="16.6" r="2" fill="#C98A2B"/><path d="M28.4 19.6l3.4 1.5-3.1 1.9z" fill="#16402F" opacity=".55"/></svg>`;
 
-export const FAVICON_DATA_URI = `data:image/svg+xml,${FAVICON_SVG.replace(/#/g, "%23").replace(/"/g, "'")}`;
+/**
+ * The favicon as a data URI, fully percent-encoded.
+ *
+ * WHY FULLY ENCODED: an SVG cannot be dropped into an HTML attribute verbatim. Raw `<`, `>`,
+ * a quote and spaces are accepted only by lenient parsers, and the portfolio validator rejects
+ * them (WPS-01) because a quote or angle bracket can terminate the attribute early. The decoded
+ * SVG stays well under the 1024-byte ceiling (516 bytes); the encoding costs a few hundred bytes
+ * on the wire and removes a whole class of parsing ambiguity.
+ */
+export const FAVICON_DATA_URI = `data:image/svg+xml,${encodeURIComponent(FAVICON_SVG)}`;
 
 /** Full lockup: mark + wordmark + descriptor, for the landing page and OG artwork. */
 export function logoLockup(options: { size?: number; dark?: boolean } = {}): string {

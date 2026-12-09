@@ -56,10 +56,24 @@ import {
 import type { PageContext } from "./pages.ts";
 import { qrSvg } from "./qr.ts";
 import { probeSolanaEgress } from "./diagnostics.ts";
+import { analyticsClientJs } from "./analytics.ts";
+import {
+  SOCIAL_CARD_PATH,
+  canonicalOrigin,
+  isIndexablePath,
+  isPreviewHost,
+  robotsTxt,
+  securityHeaders,
+  sitemapXml,
+  versionPayload,
+} from "./site.ts";
 import { FAVICON_SVG, brandMark } from "./brand.ts";
 import { landingPage } from "./landing.ts";
 import { demoIndexPage, demoInvestigationView, demoPageContext, loadDemoIndex } from "./demo.ts";
 import { attentionView } from "./attention.ts";
+import { notFoundHtml } from "./pages.ts";
+import { EXPENSIVE_POLICY, LOGIN_POLICY, WRITE_POLICY, consume } from "./rateLimit.ts";
+import type { RateLimitPolicy } from "./rateLimit.ts";
 
 /**
  * Workspace paths that existed before Phase 3 and are referenced in earlier documentation and
@@ -83,36 +97,82 @@ function svgAsset(path: string): Response {
       ? FAVICON_SVG
       : brandMark({ size: 512, title: "LedgerHound" }).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
   return new Response(body, {
-    headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=86400" },
+    headers: {
+      "content-type": "image/svg+xml; charset=utf-8",
+      ...securityHeaders({ kind: "asset", cacheControl: "public, max-age=86400" }),
+    },
   });
 }
 
-function demoNotFound(): string {
-  return htmlPage(
-    "Not found",
-    `<h1>That investigation is not in the demonstration</h1>
-     <p class="lede">The link may be from a different deployment, or the case may have been cleared.</p>
-     <p><a class="btn" href="/demo">Back to the demonstration</a></p>`,
-  );
-}
-
-function htmlPage(title: string, body: string): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · LedgerHound</title><meta name="robots" content="noindex"></head><body style="font:16px/1.6 ui-sans-serif,system-ui,sans-serif;margin:0;background:#FAF7F0;color:#1B1A17"><main style="max-width:720px;margin:0 auto;padding:64px 22px">${body}</main></body></html>`;
+/**
+ * The 404 page.
+ *
+ * A stranger who mistypes a URL is a visitor, not an error: the page keeps the brand, the inline
+ * favicon and working links, and carries no canonical link and no analytics (WPS-18). Private
+ * routes answer 401 instead, so a 404 never confirms that a case exists.
+ */
+function notFoundPage(services: Services): string {
+  return notFoundHtml({
+    merchantName: services.settings.merchantName,
+    network: services.settings.network,
+    originUrl: services.settings.publicBaseUrl ?? undefined,
+  });
 }
 
 const COOKIE = "lh_admin";
 
-function html(body: string, status = 200, headers: Record<string, string> = {}): Response {
+/** Date the indexable content last changed; honest, and updated only when that is true. */
+const SITEMAP_LASTMOD = "2026-12-09";
+
+/**
+ * Response helpers.
+ *
+ * Every response leaves through one of these, and each one attaches the full security header set
+ * (`src/api/site.ts`). The default is `noindex`: a page that forgets to declare itself public is
+ * treated as private, which is the only safe direction for an application that renders a
+ * merchant's books.
+ */
+interface ResponseOptions {
+  /** Public, canonical, indexable page: drops `X-Robots-Tag: noindex` and allows analytics. */
+  readonly indexable?: boolean;
+  readonly cacheControl?: string;
+  readonly headers?: Record<string, string>;
+}
+
+function html(body: string, status = 200, options: ResponseOptions = {}): Response {
+  const indexable = options.indexable === true;
   return new Response(body, {
     status,
-    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...headers },
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      ...securityHeaders({
+        kind: "document",
+        noindex: !indexable,
+        cacheControl: options.cacheControl ?? (indexable ? "no-transform, max-age=0, must-revalidate" : "no-store"),
+      }),
+      ...(options.headers ?? {}),
+    },
   });
 }
 
-function json(body: unknown, status = 200): Response {
+function json(body: unknown, status = 200, options: ResponseOptions = {}): Response {
   return new Response(JSON.stringify(body, (_k, v) => (typeof v === "bigint" ? v.toString() : v), 2), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      ...securityHeaders({ kind: "data", noindex: options.indexable !== true, cacheControl: "no-store" }),
+      ...(options.headers ?? {}),
+    },
+  });
+}
+
+/** Crawler files, the analytics client and the release manifest. */
+function textResponse(body: string, contentType: string, cacheControl: string): Response {
+  return new Response(body, {
+    headers: {
+      "content-type": contentType,
+      ...securityHeaders({ kind: "asset", cacheControl }),
+    },
   });
 }
 
@@ -131,8 +191,70 @@ function isAdmin(request: Request, services: Services): boolean {
   if (!expected) return false;
   const bearer = request.headers.get("authorization");
   if (bearer && bearer.startsWith("Bearer ") && timingSafeEqual(bearer.slice(7), expected)) return true;
-  const cookie = readCookie(request, COOKIE);
+  const cookie = readCookie(request, "__Host-" + COOKIE) ?? readCookie(request, COOKIE);
   return cookie !== null && timingSafeEqual(cookie, expected);
+}
+
+/**
+ * The session cookie.
+ *
+ * `__Host-` is used on HTTPS because the prefix is enforced by the browser: a cookie with that
+ * name must be Secure, must be path `/`, and must not carry a Domain, which makes it impossible
+ * for a related subdomain to set or overwrite it. Local development over http cannot satisfy the
+ * prefix, so it falls back to the unprefixed name and both are accepted on read.
+ */
+function sessionCookieName(request: Request): string {
+  try {
+    return new URL(request.url).protocol === "https:" ? "__Host-lh_admin" : COOKIE;
+  } catch {
+    return COOKIE;
+  }
+}
+
+/** Cloudflare always sets CF-Connecting-IP; the constant keeps a missing header from disabling limits. */
+function clientKey(request: Request): string {
+  return request.headers.get("cf-connecting-ip") ?? "unknown";
+}
+
+/**
+ * CSRF defence for state-changing requests.
+ *
+ * The session cookie is `SameSite=Strict`, so a cross-site form post does not carry it in the first
+ * place; this is the second, independent check. A browser always sends `Origin` (and modern
+ * browsers send `Sec-Fetch-Site`) on a mutation, so a mismatch is a cross-site attempt and not a
+ * curious user. A request with neither header is a non-browser client, which must prove itself
+ * with a Bearer token rather than an ambient cookie.
+ */
+function isSameOriginMutation(request: Request): boolean {
+  const method = request.method.toUpperCase();
+  if (method === "GET" || method === "HEAD" || method === "OPTIONS") return true;
+  const site = request.headers.get("sec-fetch-site");
+  if (site !== null && site !== "same-origin" && site !== "none") return false;
+  const originHeader = request.headers.get("origin");
+  if (originHeader !== null) {
+    try {
+      return new URL(originHeader).origin === new URL(request.url).origin;
+    } catch {
+      return false;
+    }
+  }
+  const bearer = request.headers.get("authorization");
+  return bearer !== null && bearer.startsWith("Bearer ");
+}
+
+/** Consumes one unit of a budget; returns a 429 response when the budget is spent. */
+async function enforceRateLimit(
+  services: Services,
+  request: Request,
+  policy: RateLimitPolicy,
+  wantsHtml: boolean,
+): Promise<Response | null> {
+  const decision = await consume(services.db, policy, services.nowSeconds());
+  if (decision.allowed) return null;
+  const headers = { "retry-after": String(Math.max(1, decision.retryAfterSeconds)) };
+  const message = `Too many requests. Try again in ${Math.max(1, Math.ceil(decision.retryAfterSeconds / 60))} minute(s).`;
+  if (wantsHtml) return html(errorPage(429, message), 429, { headers });
+  return json({ error: "rate_limited", message }, 429, { headers });
 }
 
 function timingSafeEqual(a: string, b: string): boolean {
@@ -161,6 +283,11 @@ function pageContext(services: Services, admin: boolean): PageContext {
     network: services.settings.network,
     admin,
     walletAddress: services.settings.walletAddress,
+    originUrl: canonicalOrigin(services.settings, "https://localhost"),
+    analyticsSiteId: services.settings.cflabSiteId,
+    mode: "app",
+    // The workspace is never indexable and never instrumented.
+    indexable: false,
   };
 }
 
@@ -176,7 +303,38 @@ function paymentRequestUri(services: Services, invoice: InvoiceRow): string {
   return `solana:${services.settings.walletAddress}?${params.toString()}`;
 }
 
+/**
+ * HTTP entry point.
+ *
+ * HEAD is served as GET with the body stripped: crawlers, link checkers and uptime monitors use
+ * it, and answering a HEAD with a login redirect would make a healthy public page look private.
+ */
 export async function handleRequest(request: Request, services: Services): Promise<Response> {
+  if (request.method.toUpperCase() !== "HEAD") return route(request, services);
+  const response = await route(
+    new Request(request.url, { method: "GET", headers: request.headers }),
+    services,
+  );
+  return new Response(null, { status: response.status, headers: response.headers });
+}
+
+async function route(request: Request, services: Services): Promise<Response> {
+  // Canonical origin for this request, resolved once: `PUBLIC_BASE_URL` wins so a preview
+  // deployment keeps the production canonical, and the request origin is the fallback.
+  const origin = canonicalOrigin(services.settings, request.url);
+  const canonicalHost = (() => {
+    try {
+      return new URL(origin).host;
+    } catch {
+      return "";
+    }
+  })();
+  // WPS-03: the collector is inert on preview hosts. A workers.dev deployment is a preview even
+  // when it is the canonical origin for the metadata, so it never emits the tag.
+  const analyticsSiteId =
+    canonicalHost.endsWith(".workers.dev") || isPreviewHost(services.settings, request.url)
+      ? null
+      : services.settings.cflabSiteId;
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const method = request.method.toUpperCase();
@@ -185,19 +343,6 @@ export async function handleRequest(request: Request, services: Services): Promi
   try {
     if (path === "/api/health") {
       return json({ ok: true, network: services.settings.network, merchant: services.settings.merchantId });
-    }
-    if (path === "/api/version") {
-      return json({
-        app: "ledgerhound",
-        version: "0.3.0-phase3",
-        policyId: services.settings.policy.policyId,
-        network: services.settings.network,
-        ingestEnabled: services.settings.ingestEnabled,
-        coingeckoConfigured: services.coingecko !== null,
-        investigationsEnabled: services.settings.investigationsEnabled,
-        modelProviderConfigured: services.provider.configured,
-        model: services.settings.openRouterModel,
-      });
     }
 
     // --- public ---------------------------------------------------------
@@ -235,6 +380,21 @@ export async function handleRequest(request: Request, services: Services): Promi
     if (path === "/favicon.svg" || path === "/brand-mark.svg") {
       return svgAsset(path);
     }
+    // Crawler contract, release manifest and the first-party analytics client.
+    if (path === "/robots.txt" && method === "GET") {
+      return textResponse(robotsTxt(origin), "text/plain; charset=utf-8", "public, max-age=300, no-transform");
+    }
+    if (path === "/sitemap.xml" && method === "GET") {
+      return textResponse(sitemapXml(origin, SITEMAP_LASTMOD), "application/xml; charset=utf-8", "public, max-age=300, no-transform");
+    }
+    if ((path === "/version.json" || path === "/api/version") && method === "GET") {
+      return json(versionPayload(services.settings, services.nowIso()));
+    }
+    if (path === "/assets/analytics.js" && method === "GET") {
+      // Served even when no Site is registered: the tag is absent, so nothing calls it, and a 404
+      // here would look like a broken page rather than an unconfigured one.
+      return textResponse(analyticsClientJs(), "text/javascript; charset=utf-8", "public, max-age=3600");
+    }
     if (path === "/" && method === "GET") {
       const merchant = await services.merchantPromise;
       const index = await loadDemoIndex(services);
@@ -244,6 +404,8 @@ export async function handleRequest(request: Request, services: Services): Promi
           merchantName: merchant.display_name,
           network: services.settings.network,
           admin,
+          originUrl: origin,
+          analyticsSiteId: analyticsSiteId,
           demoEnabled: true,
           proof: {
             payments: index.payments.length,
@@ -266,17 +428,27 @@ export async function handleRequest(request: Request, services: Services): Promi
               }
             : null,
         }),
+        200,
+        { indexable: true },
       );
     }
     if (path === "/demo" && method === "GET") {
       const index = await loadDemoIndex(services);
-      return html(demoIndexPage(services, demoPageContext(services), index));
+      return html(
+        demoIndexPage(services, demoPageContext(services, { originUrl: origin, analyticsSiteId }), index),
+        200,
+        { indexable: true },
+      );
     }
     const demoInvestigationMatch = /^\/demo\/investigations\/([A-Za-z0-9:._%-]{3,300})$/.exec(path);
     if (demoInvestigationMatch && method === "GET") {
-      const view = await demoInvestigationView(services, safeDecode(demoInvestigationMatch[1] as string));
-      if (!view.found) return html(demoNotFound(), 404);
-      return html(view.html);
+      const view = await demoInvestigationView(services, safeDecode(demoInvestigationMatch[1] as string), {
+        originUrl: origin,
+        pathname: path,
+        analyticsSiteId,
+      });
+      if (!view.found) return html(notFoundPage(services), 404);
+      return html(view.html, 200, { indexable: true });
     }
     // Old workspace links keep working: they are documented and screenshotted.
     if (method === "GET" && LEGACY_APP_REDIRECTS[path]) {
@@ -290,26 +462,38 @@ export async function handleRequest(request: Request, services: Services): Promi
         const token = form.get("token") ?? "";
         const expected = services.settings.adminToken;
         if (!expected) return html(loginPage("No admin token is configured for this deployment."), 403);
+        const limited = await enforceRateLimit(services, request, LOGIN_POLICY(clientKey(request)), true);
+        if (limited) return limited;
         if (!timingSafeEqual(token, expected)) return html(loginPage("That token is not correct."), 401);
         return new Response(null, {
           status: 303,
           headers: {
             location: "/",
-            "set-cookie": `${COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=43200`,
+            "set-cookie": `${sessionCookieName(request)}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=43200`,
           },
         });
       }
       if (path === "/logout") {
         return new Response(null, {
           status: 303,
-          headers: { location: "/", "set-cookie": `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` },
+          headers: { location: "/", "set-cookie": `${sessionCookieName(request)}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0` },
         });
       }
     }
 
     if (!admin) {
       if (path.startsWith("/api/")) return json({ error: "unauthorized" }, 401);
+      // Only the workspace is a private surface. An unknown public path is a 404, not a login
+      // prompt, so a monitor or a crawler is told the truth about a URL that does not exist.
+      if (!path.startsWith("/app")) return html(notFoundPage(services), 404);
       return html(loginPage("Sign in to view the merchant workspace."), 401);
+    }
+
+    // CSRF: an authenticated, state-changing request must have come from this origin (or from a
+    // Bearer-authenticated client). Independent of the SameSite=Strict cookie by design.
+    if (!isSameOriginMutation(request)) {
+      if (path.startsWith("/api/")) return json({ error: "cross_origin_request_rejected" }, 403);
+      return html(errorPage(403, "That request did not come from LedgerHound."), 403);
     }
 
     // --- merchant workspace ---------------------------------------------
@@ -345,6 +529,8 @@ export async function handleRequest(request: Request, services: Services): Promi
     }
     const decisionMatch = /^\/app\/investigations\/([A-Za-z0-9:._%-]{3,300})\/decision$/.exec(path);
     if (decisionMatch && method === "POST") {
+      const limited = await enforceRateLimit(services, request, WRITE_POLICY(clientKey(request)), true);
+      if (limited) return limited;
       return decideFromForm(request, services, safeDecode(decisionMatch[1] as string));
     }
     if (path === "/app/journal" && method === "GET") return html(await journalView(services));
@@ -353,6 +539,10 @@ export async function handleRequest(request: Request, services: Services): Promi
     // --- admin API ------------------------------------------------------
     if (path === "/api/ingest" && method === "POST") {
       if (!services.settings.ingestEnabled) return json({ error: "ingestion disabled" }, 409);
+      for (const policy of [WRITE_POLICY(clientKey(request)), EXPENSIVE_POLICY(clientKey(request))]) {
+        const limited = await enforceRateLimit(services, request, policy, false);
+        if (limited) return limited;
+      }
       const merchant = await services.merchantPromise;
       // Deterministic interruption testing. Only honoured when the deployment opts
       // in via INGEST_DEBUG_OVERRIDES=1 (never set in production), so an operator can
@@ -390,6 +580,8 @@ export async function handleRequest(request: Request, services: Services): Promi
     }
     // Operator-triggered autonomous pass: identical to what the scheduler runs.
     if (path === "/api/investigations/run" && method === "POST") {
+      const limited = await enforceRateLimit(services, request, EXPENSIVE_POLICY(clientKey(request)), false);
+      if (limited) return limited;
       const idempotencyKey = request.headers.get("idempotency-key");
       const sweep = await runSweep(services);
       const acceptsHtml = request.headers.get("accept")?.includes("text/html");
@@ -481,7 +673,7 @@ export async function handleRequest(request: Request, services: Services): Promi
     // --- exports --------------------------------------------------------
     if (path.startsWith("/export/") && method === "GET") return exportCsv(services, path.slice(8));
 
-    return html(errorPage(404, "Not found."), 404);
+    return html(notFoundPage(services), 404);
   } catch (error) {
     if (error instanceof ConfigError) {
       return html(errorPage(500, `Configuration error: ${error.message}`), 500);
@@ -629,6 +821,9 @@ async function readBody(request: Request): Promise<Record<string, string>> {
 }
 
 async function createInvoice(request: Request, services: Services): Promise<Response> {
+  const wantsHtmlEarly = !(request.headers.get("content-type") ?? "").includes("application/json");
+  const limited = await enforceRateLimit(services, request, WRITE_POLICY(clientKey(request)), wantsHtmlEarly);
+  if (limited) return limited;
   const merchant = await services.merchantPromise;
   const body = await readBody(request);
   const wantsHtml = !(request.headers.get("content-type") ?? "").includes("application/json");

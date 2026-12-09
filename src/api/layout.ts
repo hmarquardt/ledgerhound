@@ -13,6 +13,8 @@
 import { FAVICON_DATA_URI, brandMark } from "./brand.ts";
 import { esc } from "./html.ts";
 import { THEME_CSS } from "./theme.ts";
+import { ANALYTICS_ENDPOINT } from "./analytics.ts";
+import { SITE_NAME, SOCIAL_CARD_ALT, SOCIAL_CARD_PATH } from "./site.ts";
 
 export const REPOSITORY_URL = "https://github.com/hmarquardt/ledgerhound";
 export const ELASTIC_BANANA_URL = "https://elasticbanana.com";
@@ -33,6 +35,14 @@ export interface LayoutOptions {
   readonly banner?: string;
   /** True for pages that must not be indexed (admin, payment request pages). */
   readonly noindex?: boolean;
+  /** Canonical origin used for every absolute URL. */
+  readonly originUrl?: string;
+  /** Canonical path for this page (no query, no fragment). */
+  readonly pathname?: string;
+  /** Indexable pages emit a canonical link, an `index` robots directive and analytics. */
+  readonly indexable?: boolean;
+  /** CFLab Site ID; when absent no collector is emitted at all. */
+  readonly analyticsSiteId?: string | null;
 }
 
 const APP_NAV: ReadonlyArray<readonly [string, string]> = [
@@ -67,37 +77,56 @@ function sessionLinkFor(options: LayoutOptions): string {
 }
 
 export function layout(options: LayoutOptions): string {
-  const canonical = "https://ledgerhound.elasticbanana.com";
+  const origin = (options.originUrl ?? "https://ledgerhound.elasticbanana.com").replace(/\/$/, "");
+  const pathname = options.pathname ?? options.active ?? "/";
   const description = options.description ?? DEFAULT_DESCRIPTION;
+  const indexable = options.indexable === true;
+  const canonical = `${origin}${pathname === "/" ? "/" : pathname}`;
+  const socialImage = `${origin}${SOCIAL_CARD_PATH}`;
+  const pageTitle = `${options.title} · ${SITE_NAME}`;
+  // Analytics is emitted only where it belongs: an indexable page on the canonical origin, with a
+  // registered Site. Preview hosts, the workspace, payment requests and 404 pages never load it.
+  const analyticsTag =
+    indexable && options.analyticsSiteId
+      ? `<script defer src="/assets/analytics.js" data-lh-analytics data-site="${esc(options.analyticsSiteId)}" data-host="${esc(hostOf(origin))}" data-endpoint="${ANALYTICS_ENDPOINT}"></script>`
+      : "";
+  const nav = navHtmlFor(options);
+  const sessionLink = sessionLinkFor(options);
   const footerLinks =
-    (options.mode ?? "app") === "app"
+    options.mode === "app" || (options.mode ?? "app") === "app"
       ? `<a href="/demo">Public demonstration</a><a href="/api/health">Status</a><a href="${REPOSITORY_URL}">Source</a>`
       : `<a href="/login">Merchant sign-in</a><a href="${REPOSITORY_URL}">Source</a><a href="${REPOSITORY_URL}/blob/main/docs/PHASE_3_REPORT.md">Method</a>`;
+
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(options.title)} · LedgerHound</title>
+<title>${esc(pageTitle)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="#16402F">
 <meta name="color-scheme" content="light">
-${options.noindex ? '<meta name="robots" content="noindex,nofollow">' : ""}
-<link rel="icon" href="${FAVICON_DATA_URI}">
+<meta name="robots" content="${indexable ? "index,follow,max-image-preview:large,max-snippet:-1" : "noindex,nofollow"}">
+<link rel="icon" type="image/svg+xml" href="${FAVICON_DATA_URI}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/brand-mark.svg">
+${indexable ? `<link rel="canonical" href="${esc(canonical)}">` : ""}
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="LedgerHound">
-<meta property="og:title" content="${esc(options.title)} · LedgerHound">
+<meta property="og:site_name" content="${SITE_NAME}">
+<meta property="og:title" content="${esc(pageTitle)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:url" content="${canonical}${esc(options.active ?? "/")}">
-<meta property="og:image" content="${canonical}/og.png">
+<meta property="og:url" content="${esc(canonical)}">
+<meta property="og:image" content="${esc(socialImage)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="${esc(SOCIAL_CARD_ALT)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${esc(options.title)} · LedgerHound">
+<meta name="twitter:title" content="${esc(pageTitle)}">
 <meta name="twitter:description" content="${esc(description)}">
-<meta name="twitter:image" content="${canonical}/og.png">
+<meta name="twitter:image" content="${esc(socialImage)}">
+<meta name="twitter:image:alt" content="${esc(SOCIAL_CARD_ALT)}">
 <style>${THEME_CSS}</style>
+${analyticsTag}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap">
@@ -105,7 +134,7 @@ ${options.noindex ? '<meta name="robots" content="noindex,nofollow">' : ""}
     ${brandMark({ size: 30 })}
     <span>LedgerHound<small> · Elastic Banana</small></span>
   </a>
-  <nav class="main${(options.mode ?? "app") === "public" ? " public" : ""}" aria-label="Primary">${navHtmlFor(options)}${sessionLinkFor(options)}</nav>
+  <nav class="main${(options.mode ?? "app") === "public" ? " public" : ""}" aria-label="Primary">${nav}${sessionLink}</nav>
 </div></header>
 ${options.banner ?? ""}
 <main id="main"><div class="wrap">
@@ -113,10 +142,18 @@ ${(options.mode ?? "app") === "app" ? `<div class="note" style="margin-bottom:16
 ${options.body}
 </div></main>
 <footer class="site"><div class="wrap">
-  <div>LedgerHound · an <a href="${ELASTIC_BANANA_URL}">Elastic Banana</a> product. It never holds, controls or moves your funds.</div>
+  <div>LedgerHound · an <a href="${ELASTIC_BANANA_URL}">Elastic Banana</a> product. It never holds, controls or moves money.</div>
   <div class="row" style="gap:16px">${footerLinks}</div>
 </div></footer>
 </body></html>`;
+}
+
+function hostOf(origin: string): string {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return "";
+  }
 }
 
 /** A standalone document for pages that should not carry the workspace chrome (login, errors). */

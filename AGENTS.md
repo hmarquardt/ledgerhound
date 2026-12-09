@@ -143,6 +143,23 @@ Secrets come from the environment. Never write a key into a file in this reposit
 - [ ] Anything claimed in docs was actually executed
 - [ ] Evidence files regenerated with their command, not hand-edited
 
+## Release standard (mandatory)
+
+LedgerHound is an Elastic Banana web property and follows
+`hmarquardt/elasticbanana` → `skills/web-project-standard/SKILL.md` (**WPS-01…WPS-28**). The
+compliance matrix, the defects found against it and the evidence for each item live in
+`docs/PHASE_3_1_RELEASE_READINESS.md`.
+
+The rules that are easiest to break by accident:
+
+- Every HTML document needs the **percent-encoded inline SVG favicon**, including login and 404.
+- Public pages are indexable with a canonical URL; the workspace, payment requests, login and 404
+  are `noindex` and load **no** analytics.
+- All responses carry the full security header set — add a route through `html()`/`json()`/
+  `textResponse()`, never a bare `new Response()`.
+- Releases go through CI (`docs/deployment.md`); `wrangler deploy` by hand is break-glass only, and a
+  D1 Time Travel bookmark is recorded before any migration.
+
 ## Current state (keep this honest)
 
 Phases 0, 1, 2, 2.1 and 3 are complete on Devnet: durable Worker + D1 engine, staged pipeline,
@@ -166,6 +183,13 @@ approval and accounting all work today.
 **Not authorised:** `ledgerhound.elasticbanana.com` (route written, commented), Mainnet
 execution, hackathon submission, any publication or social post. Plans: `docs/PHASE_4_MAINNET_PLAN.md`,
 `docs/HACKATHON_REQUIREMENTS.md`.
+
+**Phase 3.1 (release readiness):** 135 tests, the canonical Elastic Banana validator passes with 0
+errors and 0 warnings against the live Worker (`check-live --browser`), 82/82 machine release checks,
+security headers, CSRF, durable rate limits, `/robots.txt`, `/sitemap.xml`, `/version.json` with the
+exact commit, and a gated CI deploy path. Still blocked: hosted chain discovery (one Devnet RPC
+secret), CFLab Analytics Site registration, and the custom-domain release — all owner actions, listed
+in `docs/PHASE_3_1_RELEASE_READINESS.md` §15.
 
 What changed in Phase 2.1, and why it is stated rather than assumed:
 

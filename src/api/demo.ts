@@ -129,14 +129,21 @@ export function demoBanner(): string {
 
 const REPO_DOC = "https://github.com/hmarquardt/ledgerhound/blob/main/docs/PHASE_3_REPORT.md";
 
-export function demoPageContext(services: Services, banner?: string): PageContext {
+export function demoPageContext(
+  services: Services,
+  options: { banner?: string; originUrl?: string; pathname?: string; analyticsSiteId?: string | null } = {},
+): PageContext {
   return {
     merchantName: services.settings.merchantName,
     network: services.settings.network,
     admin: false,
     walletAddress: services.settings.walletAddress,
     mode: "public",
-    banner: banner ?? demoBanner(),
+    banner: options.banner ?? demoBanner(),
+    originUrl: options.originUrl ?? services.settings.publicBaseUrl ?? undefined,
+    pathname: options.pathname ?? "/demo",
+    analyticsSiteId: options.analyticsSiteId ?? services.settings.cflabSiteId,
+    indexable: true,
   };
 }
 
@@ -185,6 +192,10 @@ export function demoIndexPage(services: Services, ctx: PageContext, index: DemoI
     admin: false,
     active: "/demo",
     banner: demoBanner(),
+    originUrl: ctx.originUrl,
+    pathname: "/demo",
+    indexable: true,
+    analyticsSiteId: ctx.analyticsSiteId ?? null,
     body: `<h1 class="display">The demonstration</h1>
       <p class="lede">Everything here happened. These are Devnet payments that were verified against the chain, valued from recorded market data, reconciled by the engine, and investigated by ${esc(index.model)} — with the evidence it used.</p>
 
@@ -224,6 +235,7 @@ export function demoIndexPage(services: Services, ctx: PageContext, index: DemoI
 export async function demoInvestigationView(
   services: Services,
   investigationId: string,
+  options: { originUrl?: string; pathname?: string; analyticsSiteId?: string | null } = {},
 ): Promise<{ found: boolean; html: string }> {
   const input = await loadInvestigationDetail(services, investigationId);
   if (!input) return { found: false, html: "" };
@@ -239,5 +251,5 @@ export async function demoInvestigationView(
         journalEntries: [],
       }
     : { ...input, journalEntries: [] };
-  return { found: true, html: investigationDetailPage(demoPageContext(services), publicInput) };
+  return { found: true, html: investigationDetailPage(demoPageContext(services, options), publicInput) };
 }

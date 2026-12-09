@@ -126,7 +126,10 @@ transactions captured from RPC, valuated by the real pipeline, reconciled by the
 investigated by real model runs. The snapshot excludes customers, cursors, leases and usage ledgers —
 deployment state, not evidence. The hosted database then went further on its own: at 00:30:45Z the
 Worker's pipeline re-valued the previously blocked SOL payment from CoinGecko and matched it to
-INV-2026-1002 by its on-chain reference, settling $5.00 of a $4.99 invoice inside the $0.01 tolerance.
+INV-2026-1002 by its on-chain reference: a **$4.99** payment settling a **$5.00** invoice, because the
+$0.01 shortfall sits inside that invoice's declared `settlement_tolerance_cents = 2` (recorded as
+`tolerance_applied_cents = 1`). Corrected in Phase 3.1 after reading the persisted rows — the earlier
+wording had the direction of the comparison backwards.
 
 ## 6. Genuine investigation timeline evidence
 

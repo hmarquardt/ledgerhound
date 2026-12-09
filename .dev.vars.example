@@ -20,3 +20,22 @@ OPENROUTER_API_KEY=
 # validator) because api.devnet.solana.com blocks Cloudflare Worker egress; locally point
 # this at tools/devnet-sim/rpc-proxy.ts.
 SOLANA_RPC_URL=http://127.0.0.1:8899
+
+# ---------------------------------------------------------------------------
+# Web release standard (WPS-01..WPS-28). These are Worker VARS, not secrets:
+# they describe the deployment, and `wrangler.jsonc` carries the production values.
+# ---------------------------------------------------------------------------
+
+# Canonical origin for canonical links, og:url, og:image and the preview/index decision.
+# Local development: http://127.0.0.1:8789 (keeps metadata self-consistent and testable).
+# Authorised preview: https://ledgerhound.hmarquardt.workers.dev
+# Production (owner-gated): https://ledgerhound.elasticbanana.com
+# PUBLIC_BASE_URL=http://127.0.0.1:8789
+
+# CFLab Analytics public Site ID (as_...). Leave EMPTY until a Site is registered through
+# the owner-authorised CFLab procedure: with no Site ID the collector tag is never emitted.
+# CFLAB_SITE_ID=
+
+# Exact commit of the deployed build, set by CI (`--var DEPLOY_COMMIT:$GITHUB_SHA`).
+# Surfaced by /version.json and /api/version so a release can be verified by revision.
+# DEPLOY_COMMIT=

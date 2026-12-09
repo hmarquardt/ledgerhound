@@ -30,6 +30,8 @@ export interface Env {
   readonly MAX_RPC_CALLS_PER_RUN?: string;
   readonly MAX_PRICE_CALLS_PER_RUN?: string;
   readonly PUBLIC_BASE_URL?: string;
+  readonly CFLAB_SITE_ID?: string;
+  readonly DEPLOY_COMMIT?: string;
   readonly INGEST_DEBUG_OVERRIDES?: string;
   // --- Phase 2: autonomous investigation -----------------------------------
   readonly OPENROUTER_API_KEY?: string;
@@ -59,6 +61,11 @@ export interface Settings {
   readonly maxRpcCallsPerRun: number;
   readonly maxPriceCallsPerRun: number;
   readonly publicBaseUrl: string | null;
+
+  /** CFLab Analytics public Site ID (`as_...`). Empty means analytics is not emitted at all. */
+  readonly cflabSiteId: string | null;
+  /** Exact git commit this build was deployed from; surfaced by /api/version and /version.json. */
+  readonly deployCommit: string | null;
   /** When enabled, the ingest endpoint accepts per-request budget overrides for testing. */
   readonly ingestDebugOverrides: boolean;
   // --- Phase 2 ------------------------------------------------------------
@@ -149,6 +156,10 @@ export function loadSettings(env: Env): Settings {
     maxRpcCallsPerRun: intOr(env, "MAX_RPC_CALLS_PER_RUN", 40),
     maxPriceCallsPerRun: intOr(env, "MAX_PRICE_CALLS_PER_RUN", 6),
     publicBaseUrl: env.PUBLIC_BASE_URL ?? null,
+    // Registration of a CFLab Site is an owner-authorized action; until a Site ID exists the
+    // collector is never emitted, so no page can post to it by accident.
+    cflabSiteId: env.CFLAB_SITE_ID && /^as_[A-Za-z0-9]{8,64}$/.test(env.CFLAB_SITE_ID.trim()) ? env.CFLAB_SITE_ID.trim() : null,
+    deployCommit: env.DEPLOY_COMMIT?.trim() || null,
     ingestDebugOverrides: (env.INGEST_DEBUG_OVERRIDES ?? "0") === "1",
     openRouterKey:
       env.OPENROUTER_API_KEY && env.OPENROUTER_API_KEY.trim().length > 0 ? env.OPENROUTER_API_KEY.trim() : null,

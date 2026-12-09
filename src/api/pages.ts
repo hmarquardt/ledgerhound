@@ -14,6 +14,14 @@ export interface PageContext {
   readonly mode?: "public" | "app";
   /** Optional notice under the header (public demonstration banner). */
   readonly banner?: string;
+  /** Canonical origin for absolute URLs (og:image, canonical, twitter:image). */
+  readonly originUrl?: string;
+  /** Canonical path for this page, without query or fragment. */
+  readonly pathname?: string;
+  /** Indexable public page: canonical link, index directive, analytics. */
+  readonly indexable?: boolean;
+  /** CFLab Site ID, or null when no Site is registered for this deployment. */
+  readonly analyticsSiteId?: string | null;
 }
 
 function shell(ctx: PageContext, title: string, active: string, body: string, description?: string): string {
@@ -26,6 +34,10 @@ function shell(ctx: PageContext, title: string, active: string, body: string, de
     mode: ctx.mode ?? "app",
     banner: ctx.banner,
     description,
+    originUrl: ctx.originUrl,
+    pathname: ctx.pathname,
+    indexable: ctx.indexable === true,
+    analyticsSiteId: ctx.analyticsSiteId ?? null,
     body,
   });
 }
@@ -913,4 +925,36 @@ export function investigationDetailPage(ctx: PageContext, input: InvestigationDe
      ${!publicView && input.journalEntries.length > 0 ? `<div class="card"><h2 style="margin-top:0">Journal entries from this case</h2><div class="table-scroll"><table><thead><tr><th>Action</th><th>When</th><th>Detail</th></tr></thead><tbody>${input.journalEntries.map((entry) => `<tr><td class="mono">${esc(entry.action)}</td><td class="note">${esc(entry.createdAt)}</td><td class="mono note" style="word-break:break-all">${esc(entry.detailJson)}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
      ${publicView ? `<p class="note">This is a read-only record. Nothing on this page can change LedgerHound's accounting state.</p>` : `<p class="note">Investigation id <span class="mono">${esc(inv.id)}</span></p>`}`,
   );
+}
+
+/**
+ * The branded 404 page.
+ *
+ * It reuses the public shell so a visitor keeps the navigation and the identity, but it is marked
+ * `noindex, follow`, carries no canonical link and loads no analytics — a mistyped URL must not
+ * become an indexed page or a tracked visit. The status code, not the copy, is what tells a client
+ * the resource is absent.
+ */
+export function notFoundHtml(input: { merchantName: string; network: string; originUrl?: string }): string {
+  return layout({
+    title: "Page not found",
+    description: "That page does not exist. LedgerHound is an autonomous accounts-receivable investigator for businesses that accept cryptocurrency.",
+    merchantName: input.merchantName,
+    network: input.network,
+    mode: "public",
+    admin: false,
+    active: "/__not-found",
+    originUrl: input.originUrl,
+    indexable: false,
+    noindex: true,
+    body: `<p class="eyebrow amber">Error 404</p>
+      <h1 class="display">That page isn't here</h1>
+      <p class="lede">The link may be from an older version of the site, or the address may have a typo. Nothing is broken on your account.</p>
+      <div class="actions" style="margin-top:24px">
+        <a class="btn" href="/">Go to the home page</a>
+        <a class="btn secondary" href="/demo">Open the demonstration</a>
+        <a class="btn secondary" href="/login">Merchant sign-in</a>
+      </div>
+      <p class="note" style="margin-top:26px">If you followed a link from an earlier version of LedgerHound, the workspace now lives under <span class="mono">/app</span>.</p>`,
+  });
 }

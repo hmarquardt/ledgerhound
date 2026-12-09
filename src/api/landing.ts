@@ -67,6 +67,8 @@ export function landingPage(input: {
   readonly proof: LandingProof;
   readonly featured: FeaturedInvestigation | null;
   readonly demoEnabled: boolean;
+  readonly originUrl: string;
+  readonly analyticsSiteId: string | null;
 }): string {
   const proof = input.proof;
   const demoHref = input.demoEnabled ? "/demo" : "/login";
@@ -102,6 +104,11 @@ export function landingPage(input: {
     mode: "public",
     admin: input.admin,
     active: "/",
+    // The landing page is the one page a crawler should see: canonical, indexable, instrumented.
+    originUrl: input.originUrl,
+    pathname: "/",
+    indexable: true,
+    analyticsSiteId: input.analyticsSiteId,
     body: `<section class="hero"><div class="inner">
   <div>
     <p class="eyebrow">Accounts receivable · autonomous investigation</p>

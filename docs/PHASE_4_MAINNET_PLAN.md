@@ -112,3 +112,61 @@ node tools/phase1/check-invariants.ts --remote --config wrangler.mainnet.jsonc
 - No reuse of the Devnet merchant wallet or admin token.
 - No Devnet rows copied into the Mainnet database.
 - No claim of Mainnet results before the transactions confirm and the invariants pass.
+
+## 8. Phase 3.1 refinement: what Mainnet must prove, and what Devnet already has
+
+The Mainnet run exists to answer one question a judge cannot answer from Devnet evidence: *does the
+same code behave correctly against money?* Everything that can be shown without moving real value
+should stay on Devnet, because it is already evidenced and repetition adds cost without adding
+proof.
+
+| Scenario | Where it belongs | Why |
+|---|---|---|
+| Exact USDC payment, reference attached | **Mainnet** | proves real settlement end to end |
+| Partial payment then completion | **Mainnet** | proves the invoice state machine against real value |
+| SOL payment valued historically | **Mainnet** | the CoinGecko dependency is the product's spine |
+| Unreferenced payment → autonomous investigation → merchant approval | **Mainnet** | the centrepiece; nothing else demonstrates it |
+| Independent blockchain verification (explorer) | **Mainnet** | identical on both, but only meaningful on money |
+| Ambiguous invoices (two candidates) | Devnet evidence + one Mainnet case if cheap | already demonstrated (`evidence/phase2_1`, `evidence/phase3`) |
+| Overpayment and unallocated receipts | Devnet evidence | the arithmetic is network-independent and already proven |
+| Duplicate ingestion / idempotency | Devnet evidence | `tests/db.test.ts` plus the re-ingest check |
+| Unsupported mint | **Devnet only** | a Mainnet test requires creating a valueless token: cost, confusion and no extra proof |
+
+**Do not create any Mainnet token.** The unsupported-asset path is demonstrated on Devnet with a
+self-issued mint, and the policy refuses by mint address regardless of network.
+
+## 9. Owner funding and execution, step by step
+
+Everything in this section is executed by the owner, in this order. Nothing here is done by an
+agent, and the application never receives a key.
+
+1. **Create the wallets** (outside this repository, e.g. `solana-keygen new` on an offline machine):
+   one merchant receiving wallet, two customer wallets. Record only the **public** addresses.
+2. **Fund the customer wallets** with a total of **$40 USDC** (Circle USDC mint
+   `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`) and **0.06 SOL** for fees and token accounts
+   (≈ $12 at the plan price; two ATA creations ≈ 0.004 SOL, nine transfers ≈ 0.0005 SOL).
+   Total committed working capital: **≤ $52**, of which the USDC is reusable.
+3. **Provision the deployment** (`wrangler.mainnet.jsonc`): new D1 (`ledgerhound-mainnet`), new admin
+   token, `NETWORK=mainnet-beta`, `POLICY_ID=ledgerhound-mainnet-v1`, the merchant wallet, the USDC
+   mint in `ACCEPTED_MINTS_JSON`, `PUBLIC_BASE_URL` per the chosen host, `INVESTIGATIONS_ENABLED=0`.
+4. **Verify before any money moves:** `/version.json` must read `network: mainnet-beta`, the policy id
+   must be the Mainnet one, and `node tools/phase3/verify-rpc-discovery.ts --base <mainnet origin>`
+   must pass its egress check (a Mainnet-capable endpoint is required: the Devnet one will not do).
+5. **Create the invoices** through the workspace UI (or `POST /app/invoices` with the admin token).
+6. **Pay them** from the customer wallets, using Solana Pay links where the scenario calls for a
+   reference.
+7. **Run ingestion** (`POST /api/ingest`) and the investigation sweep (`POST /api/investigations/run`,
+   bounded to one case), then review and decide as the merchant.
+8. **Record** signatures, the `api_usage`/`model_usage` rows, the journal and the invariant output in
+   `evidence/phase4-mainnet/`.
+9. **Refund the customer wallets** from the merchant wallet if the USDC is to be reused, and keep the
+   SOL balance as the fee float.
+
+Expected consumption for the whole run: ~120 RPC calls, 4–8 CoinGecko requests (1–2 credits each),
+≤ 6 investigations at ≤ $0.15 = **≤ $0.90 inference**, ≈ 0.02 SOL in fees.
+
+## 10. Explicit non-goals
+
+No signing capability in the Worker. No reuse of the Devnet admin token or merchant wallet. No
+copying Devnet rows into the Mainnet database. No Mainnet claim before the transactions confirm and
+the invariants pass. No token creation.

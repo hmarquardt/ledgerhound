@@ -51,7 +51,10 @@
     "INGEST_ENABLED": "1",
     "MAX_RPC_CALLS_PER_RUN": "40",
     "MAX_PRICE_CALLS_PER_RUN": "6",
-    "PUBLIC_BASE_URL": "https://ledgerhound.elasticbanana.com",
+    // Canonical origin for every absolute URL and for the indexable/preview decision.
+    // This is the authorised preview origin until the custom domain is approved; the production
+    // release changes this single value to https://ledgerhound.elasticbanana.com (O-8).
+    "PUBLIC_BASE_URL": "https://ledgerhound.hmarquardt.workers.dev",
     // Phase 2. OPENROUTER_API_KEY is a secret (wrangler secret put), never a var.
     // Without it, investigations defer instead of spending anything.
     // Measured in the Phase 2.1 evaluation (docs/PHASE_2_1_MODEL_EVALUATION.md): 5/5 cases
