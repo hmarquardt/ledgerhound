@@ -12,6 +12,7 @@
  * Anything unparseable is dropped rather than guessed.
  */
 
+import { redactSecretsInText } from "./redact.ts";
 import type { ConfirmationStatus, MintRef, Network, TransferFact } from "./types.ts";
 
 export interface RpcEndpointOptions {
@@ -76,13 +77,17 @@ export function createRpcClient(options: RpcEndpointOptions): RpcClient {
             method,
             httpStatus: response.status,
             rpcCode: body.error.code,
-            message: body.error.message,
+            message: redactSecretsInText(body.error.message),
           });
         }
         if (body.result === undefined) {
           throw new RpcError({ method, httpStatus: response.status, rpcCode: null, message: "empty result" });
         }
         return body.result;
+      } catch (error) {
+        if (error instanceof RpcError) throw error;
+        const message = error instanceof Error ? error.message : String(error);
+        throw new RpcError({ method, httpStatus: null, rpcCode: null, message: redactSecretsInText(message) });
       } finally {
         clearTimeout(timer);
       }

@@ -46,7 +46,7 @@
     "results": [
       {
         "label": "configured",
-        "url": "https://devnet.helius-rpc.com/?api-key=fbab9602-1532-458f-91a0-8b7b3885533b",
+        "url": "https://devnet.helius-rpc.com",
         "host": "devnet.helius-rpc.com",
         "ok": true,
         "httpStatus": 200,
@@ -234,5 +234,11 @@
       "detail": "$0.807942"
     }
   ],
-  "failures": []
+  "failures": [],
+  "sanitizationProvenance": {
+    "sanitizedAt": "2026-12-09T21:00:12.778Z",
+    "reason": "Removed exposed Helius RPC api-key query parameter from rpcEgress.results[0].url; all measurement timestamps, HTTP statuses, latencies, genesis identity, ledger status, and check verdicts are preserved verbatim.",
+    "originalGeneratedAt": "2026-12-09T18:04:31.749Z",
+    "originalSha256": "cc58281c714f2d65fce5d2117987cbf5b7f5c896af7006a635abc9c965092285"
+  }
 }

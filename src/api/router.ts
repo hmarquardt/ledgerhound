@@ -55,6 +55,7 @@ import {
 } from "./pages.ts";
 import type { PageContext } from "./pages.ts";
 import { qrSvg } from "./qr.ts";
+import { redactSecretsInText } from "../core/redact.ts";
 import { probeSolanaEgress } from "./diagnostics.ts";
 import { analyticsClientJs } from "./analytics.ts";
 import {
@@ -676,9 +677,9 @@ async function route(request: Request, services: Services): Promise<Response> {
     return html(notFoundPage(services), 404);
   } catch (error) {
     if (error instanceof ConfigError) {
-      return html(errorPage(500, `Configuration error: ${error.message}`), 500);
+      return html(errorPage(500, `Configuration error: ${redactSecretsInText(error.message)}`), 500);
     }
-    const message = error instanceof Error ? error.message : String(error);
+    const message = redactSecretsInText(error instanceof Error ? error.message : String(error));
     if (path.startsWith("/api/")) return json({ error: message }, 500);
     return html(errorPage(500, message), 500);
   }

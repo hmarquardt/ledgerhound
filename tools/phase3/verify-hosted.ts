@@ -9,6 +9,7 @@
  */
 
 import { writeFileSync } from "node:fs";
+import { redactSecretsInText, sanitizeRpcEndpoint } from "../../src/core/redact.ts";
 
 function arg(name: string, fallback: string | null = null): string | null {
   const index = process.argv.indexOf(`--${name}`);
@@ -78,7 +79,24 @@ async function main(): Promise<void> {
   record("landing", "the landing page states the product promise", landing.status === 200 && landing.text.includes("You run your business"), `HTTP ${landing.status}`);
 
   const egress = await get("/api/diagnostics/solana-egress", true);
-  const egressBody = egress.json as { anyUsable?: boolean; results?: Array<{ label: string; host: string; httpStatus: number | null; bodySnippet: string }> } | null;
+  const rawEgress = egress.json as {
+    configured?: string;
+    anyUsable?: boolean;
+    results?: Array<{ label: string; url?: string; host: string; ok?: boolean; httpStatus: number | null; latencyMs?: number; bodySnippet: string }>;
+    networkIdentity?: Record<string, unknown>;
+    ranAt?: string;
+  } | null;
+  // Defense in depth: scrub any query/path credentials from diagnostic output even if an older Worker responded.
+  const egressBody = rawEgress
+    ? {
+        ...rawEgress,
+        results: (rawEgress.results ?? []).map((entry) => ({
+          ...entry,
+          ...(entry.url ? { url: sanitizeRpcEndpoint(entry.url) } : {}),
+          bodySnippet: redactSecretsInText(entry.bodySnippet ?? ""),
+        })),
+      }
+    : null;
   record("rpc-egress", "the Worker's own view of Solana Devnet egress is recorded (blocked or not)", egress.status === 200, `HTTP ${egress.status}`);
 
   const status = await get("/api/status", true);
@@ -104,7 +122,8 @@ async function main(): Promise<void> {
     checks,
     failures: checks.filter((check) => !check.ok),
   };
-  writeFileSync(OUT, `${JSON.stringify(payload, null, 2)}\n`);
+  const serialized = redactSecretsInText(`${JSON.stringify(payload, null, 2)}\n`);
+  writeFileSync(OUT, serialized);
   console.log(`\n${checks.filter((check) => check.ok).length}/${checks.length} checks passed · written to ${OUT}`);
   if (payload.failures.length > 0) process.exitCode = 1;
 }

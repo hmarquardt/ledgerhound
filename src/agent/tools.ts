@@ -12,6 +12,7 @@
 import { getMintInfo } from "../core/solana.ts";
 import { findAcceptedMint } from "../core/policy.ts";
 import { formatUsdCents } from "../core/money.ts";
+import { sanitizeRpcEndpoint } from "../core/redact.ts";
 import { all, first } from "../db/d1.ts";
 import type { ExceptionRow, InvoiceRow, PaymentRow } from "../db/rows.ts";
 import { getException, getInvoice, getPayment, listOpenInvoices } from "../db/queries.ts";
@@ -196,7 +197,13 @@ export const TOOLS: readonly ToolDefinition[] = [
           memoVerbatim: payment.memo,
           memoTrust: "untrusted_external_data",
           evidence: evidence
-            ? { id: evidence.id, source: evidence.source, capturedAt: evidence.captured_at, sha256: evidence.payload_sha256, rpcEndpoint: evidence.rpc_endpoint }
+            ? {
+                id: evidence.id,
+                source: evidence.source,
+                capturedAt: evidence.captured_at,
+                sha256: evidence.payload_sha256,
+                rpcEndpoint: evidence.rpc_endpoint ? sanitizeRpcEndpoint(evidence.rpc_endpoint) : null,
+              }
             : null,
         },
         evidenceRefs: evidenceRefsForPayment(payment),

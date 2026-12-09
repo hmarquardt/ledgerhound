@@ -13,6 +13,7 @@
 
 export interface EndpointProbe {
   readonly label: string;
+  /** Origin only (`https://host`). Query strings, path tokens and userinfo are stripped before echoing. */
   readonly url: string;
   /** Host only. Full URLs may carry an API key in a query string and are never echoed. */
   readonly host: string;
@@ -23,6 +24,7 @@ export interface EndpointProbe {
 }
 
 /** Re-exported for callers that only import the API layer. */
+import { redactSecretsInText, sanitizeRpcEndpoint } from "../core/redact.ts";
 import { KNOWN_GENESIS_HASHES } from "../core/solana.ts";
 export { KNOWN_GENESIS_HASHES };
 
@@ -57,25 +59,26 @@ async function probe(label: string, url: string, timeoutMs = 5000): Promise<Endp
     });
     const text = await response.text();
     const ok = response.ok && /"result"\s*:\s*"ok"/.test(text);
+    const safeUrl = sanitizeRpcEndpoint(url);
     return {
       label,
-      url,
+      url: safeUrl,
       host: hostOf(url),
       ok,
       httpStatus: response.status,
       latencyMs: Date.now() - started,
-      bodySnippet: text.slice(0, 160).replace(/\s+/g, " "),
+      bodySnippet: redactSecretsInText(text.slice(0, 160).replace(/\s+/g, " ")),
     };
   } catch (error) {
     const aborted = error instanceof Error && error.name === "AbortError";
     return {
       label,
-      url,
+      url: sanitizeRpcEndpoint(url),
       host: hostOf(url),
       ok: false,
       httpStatus: null,
       latencyMs: Date.now() - started,
-      bodySnippet: aborted ? `no response within ${timeoutMs}ms` : String(error).slice(0, 160),
+      bodySnippet: aborted ? `no response within ${timeoutMs}ms` : redactSecretsInText(String(error)).slice(0, 160),
     };
   } finally {
     clearTimeout(timer);
@@ -118,10 +121,18 @@ export async function probeNetworkIdentity(configuredUrl: string, expectedNetwor
       network,
       expected,
       matchesDeployment: genesisHash !== null && network === expected,
-      detail: genesisHash ? `${network} genesis ${genesisHash.slice(0, 12)}…` : `HTTP ${response.status}: ${(parsed.error?.message ?? text).slice(0, 120)}`,
+      detail: genesisHash
+        ? `${network} genesis ${genesisHash.slice(0, 12)}…`
+        : redactSecretsInText(`HTTP ${response.status}: ${(parsed.error?.message ?? text).slice(0, 120)}`),
     };
   } catch (error) {
-    return { genesisHash: null, network: "unknown", expected, matchesDeployment: false, detail: String(error).slice(0, 160) };
+    return {
+      genesisHash: null,
+      network: "unknown",
+      expected,
+      matchesDeployment: false,
+      detail: redactSecretsInText(String(error)).slice(0, 160),
+    };
   }
 }
 

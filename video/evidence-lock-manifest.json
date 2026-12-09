@@ -1,0 +1,151 @@
+{
+  "lockedAt": "2026-12-09T21:05:40.360Z",
+  "checkpointCommit": "2c555d4",
+  "network": "mainnet-beta",
+  "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+  "policyId": "ledgerhound-mainnet-v1",
+  "acceptanceRecord": {
+    "path": "../evidence/phase4-mainnet/acceptance-verification.json",
+    "bytes": 9822,
+    "sha256": "734f2f7efbdf4a6ff3e066e41bd919af6d27941800c4f34c4d13171bda2c80ca"
+  },
+  "recordings": [
+    {
+      "path": "../evidence/phase4-mainnet/recordings/01-mainnet-dashboard-and-settlements.mp4",
+      "bytes": 936320,
+      "sha256": "31ede9956ad3256db02a3af0f74554e386ca2a12f2d8b20a268102ecce0f19ee"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/recordings/02-autonomous-investigation-recovery-approval.mp4",
+      "bytes": 2138395,
+      "sha256": "128e7e3482633775556e211c86aff97ce0ba497ecdc0a31f64604f756f0eb069"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/recordings/03-final-ledger-and-journal.mp4",
+      "bytes": 1602827,
+      "sha256": "43e435b375d05592d5a36b26e364163e3e9a1bc60ee8c2382515c65a69e1421c"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/recordings/04-solana-explorer-five-finalized-txs.mp4",
+      "bytes": 1315150,
+      "sha256": "4a740588771f1502cbfc61bb8a56e6de4c590c40836295b607b1f100422dbf97"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/01-mainnet-dashboard.png",
+      "bytes": 645329,
+      "sha256": "62adde96fb668fb8b3ca7950673b3caea6c2d7b7405ce4d99a078b691d371f75"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/02-invoices-all.png",
+      "bytes": 229497,
+      "sha256": "8402b24a6e7e5f5ab9ceac3465cc8557ddacca404452efa3a2f576fd3a3ffc6b"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/03-invoice-exact-usdc-INV-M-1001.png",
+      "bytes": 339840,
+      "sha256": "52893b77d9a95a874ee9132eceea6577dabfd5a0bda40469a36fccb7754fd9a9"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/04-payment-exact-usdc-2rUNGfbL.png",
+      "bytes": 673615,
+      "sha256": "298c927ddf008a22c17d0e4f08340e1c83a298b0df94b1f38216b6300d4ae37e"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/05-invoice-partial-complete-INV-M-1002.png",
+      "bytes": 383024,
+      "sha256": "1b5ef079c2609252e5713c5265271d8457135b9747d0f0c554a46bf7d2f2a38b"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/06-invoice-sol-coingecko-INV-M-1003.png",
+      "bytes": 329683,
+      "sha256": "ec9e8ec1e57a69ef97a61dd83490861375b46db003ee9442933637c67875f94d"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/07-payment-sol-coingecko-EKVFas5M.png",
+      "bytes": 634381,
+      "sha256": "2fdd720c0765cd5ceb856084546a6e7abb577ff80856f09766f7c97719db78b7"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/08-invoice-approved-INV-M-1004.png",
+      "bytes": 332299,
+      "sha256": "ad33a49eed9edba9d00d9e9b6d4d0638377edbb927e084840417b7b6d910fa0e"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/09-payment-unreferenced-sol-5ocPWccx.png",
+      "bytes": 908514,
+      "sha256": "34af200f12ce89eaeb553efad3a8c14188eaea4f75bae3f869fcdbb9af8fc4f0"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/10-payments-all.png",
+      "bytes": 270420,
+      "sha256": "503f66395276f369b1ef65c865f3d09e0123468bea83257f8861c72443b55495"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/11-investigation-timeline-full.png",
+      "bytes": 2696111,
+      "sha256": "b7bca2cdfb87929e85075a0bc5007a4487b335eabd43b014492f4486a8e5e9de"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/12-investigation-pricing-and-recovery.png",
+      "bytes": 263878,
+      "sha256": "d4ce182d586fa1414b38d2beb6508853445c790907826c97a78258ae26214f6d"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/13-investigation-gate-and-approval.png",
+      "bytes": 396918,
+      "sha256": "40b52c40c97b8bfcc6523fda7533b97dcb1e90d44e03b0de80f0111f99d59bcb"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/13b-investigation-recovery-and-policy-gate.png",
+      "bytes": 329661,
+      "sha256": "0a767a3e0e49da811fd58019c491bf2e4d105ace3b62b656bf1e871af3881f4b"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/14-agent-tools-audit.png",
+      "bytes": 855827,
+      "sha256": "a33fa7a2b1c4e2991c4d1c30f049bd225ea1f4b1507cd3c9c4a820be27bd3038"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/15-attention-queue-clear.png",
+      "bytes": 134872,
+      "sha256": "0f35dd2c7913c9b5e80d60682338b59fa5457da3571f61583254d8a6d1598292"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/16-exceptions-resolved.png",
+      "bytes": 116135,
+      "sha256": "e6491c1548a9266678b90c49c08f28f0d6c6387ad1aa09320848b26ebed0a2dc"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/17-accounting-journal.png",
+      "bytes": 2205871,
+      "sha256": "8f3aea822ebe5e8d806e78caa77b096dd45c268b8aeefe9de0a9bd3962c377f0"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/18-explorer-tx1-usdc-exact.png",
+      "bytes": 226390,
+      "sha256": "289f5f970aa8e328f33644703cabaac5b7092935be7e2026aa4d68dcf414bd14"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/19-explorer-tx2a-usdc-partial.png",
+      "bytes": 227313,
+      "sha256": "e4a27039fcfd6709413031293a5333a2cdb4fde84a8ef121bafec066592df17b"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/20-explorer-tx2b-usdc-complete.png",
+      "bytes": 227022,
+      "sha256": "7c281a10d9361b609c1f4573946d72dd855ecfaa1f4f2c415339e91a0a735054"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/21-explorer-tx3-sol-historical.png",
+      "bytes": 227102,
+      "sha256": "e0be3f9880411a823c0f6813a284d743327e4b214c3310360e06d3efd0ae3459"
+    },
+    {
+      "path": "../evidence/phase4-mainnet/screenshots/22-explorer-tx4-sol-unreferenced.png",
+      "bytes": 226926,
+      "sha256": "830033e5ca7434b3883571be10a9b38a5c51cccb9ecd69ef5ab9f2513964363b"
+    }
+  ]
+}

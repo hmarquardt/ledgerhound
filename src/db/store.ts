@@ -11,6 +11,7 @@
 import type { D1Like, D1Statement } from "./d1.ts";
 import { batch } from "./d1.ts";
 import type { MerchantPolicy } from "../core/policy.ts";
+import { redactSecretsInText, sanitizeRpcEndpoint } from "../core/redact.ts";
 import type { InvoiceRecord, TransferFact, Valuation } from "../core/types.ts";
 
 export function id(prefix: string, ...parts: string[]): string {
@@ -325,7 +326,7 @@ export async function recordVerifiedTransfers(
         input.network,
         input.signature,
         input.now,
-        input.rpcEndpoint,
+        sanitizeRpcEndpoint(input.rpcEndpoint),
         input.payloadJson,
         input.payloadSha256,
       ),
@@ -770,7 +771,7 @@ export async function finishRun(
         input.state,
         input.now,
         JSON.stringify(input.stats),
-        input.error,
+        input.error ? redactSecretsInText(input.error) : null,
         input.id,
       ),
   ]);
@@ -785,7 +786,7 @@ export async function logRpcUsage(
       .prepare(
         `INSERT INTO rpc_usage (at, endpoint, method, http_status, ok, run_id, note) VALUES (?, ?, ?, ?, ?, ?, NULL)`,
       )
-      .bind(input.at, input.endpoint, input.method, input.httpStatus, input.ok ? 1 : 0, input.runId),
+      .bind(input.at, sanitizeRpcEndpoint(input.endpoint), input.method, input.httpStatus, input.ok ? 1 : 0, input.runId),
   ]);
 }
 

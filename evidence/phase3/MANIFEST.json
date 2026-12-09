@@ -1,0 +1,190 @@
+{
+  "generatedAt": "2026-12-09T21:02:27.905Z",
+  "phase": "Phase 3 — Devnet hosted product verification (sanitized manifest)",
+  "network": "devnet",
+  "policyId": "ledgerhound-devnet-v1",
+  "worker": "ledgerhound",
+  "databaseId": "ece76d9e-6ab6-476f-b6cd-4fd7a61779a8",
+  "sanitization": {
+    "sanitizedFiles": [
+      {
+        "path": "hosted-verification.json",
+        "originalGeneratedAt": "2026-12-09T18:04:41.000Z",
+        "originalSha256": "cc58281c714f2d65fce5d2117987cbf5b7f5c896af7006a635abc9c965092285",
+        "sanitizedSha256": "61d924dbcddb6d30324a84d6fc5da11000c5891fc9b6232b55c7d29283d4d44a",
+        "change": "Stripped exposed Helius api-key query parameter from rpcEgress.results[0].url; all measurement values, checks, and timestamps preserved verbatim."
+      }
+    ]
+  },
+  "counts": {
+    "totalFiles": 33,
+    "totalBytes": 24476646
+  },
+  "files": [
+    {
+      "path": "approval-harness.json",
+      "bytes": 6334,
+      "sha256": "30ff88f16c513da4a2db69c15de35ddf094b862fd890a89896f10270fbeeb4c2"
+    },
+    {
+      "path": "demo-snapshot.sql",
+      "bytes": 235882,
+      "sha256": "8a2828659f5dbfca579cfb5263754791a6fa714a6c413c8ca7850d56f5c42986"
+    },
+    {
+      "path": "hosted-approval-3-2.json",
+      "bytes": 10269,
+      "sha256": "9eb59b07aa373d183ac944fe6f55d321c45ee65ac6eb754b184587222d7e6c7f"
+    },
+    {
+      "path": "hosted-investigation-3-2.json",
+      "bytes": 45304,
+      "sha256": "7d406965453dce2def34bc375f05276b99aed0101d7204d970be11cb8ac38121"
+    },
+    {
+      "path": "hosted-investigation-trace.json",
+      "bytes": 47129,
+      "sha256": "91b6bc77b878d18798cbeced843f01757f1a640e2e527cbdb33361fa270ae250"
+    },
+    {
+      "path": "hosted-verification.json",
+      "bytes": 8002,
+      "sha256": "61d924dbcddb6d30324a84d6fc5da11000c5891fc9b6232b55c7d29283d4d44a"
+    },
+    {
+      "path": "release-verification-preview.json",
+      "bytes": 10999,
+      "sha256": "67d7a745c3546424c0cfe108c55f9b8c5a7bfedbc5e252fd4f90c79755656bb6"
+    },
+    {
+      "path": "release-verification-production.json",
+      "bytes": 11020,
+      "sha256": "5f225137fbab59096c42870166d99bcb64e0b9add857dede47b1a34e91161b7f"
+    },
+    {
+      "path": "release-verification.json",
+      "bytes": 10999,
+      "sha256": "e08ca45715cab542344b4445a7f1208fe8d241ce27cc627a2d8a6e116ec36f2e"
+    },
+    {
+      "path": "screenshots/01-landing-desktop.jpg",
+      "bytes": 1081954,
+      "sha256": "5ba2f493873ce50164274b203f6b66d5222599835c777caac60086cc4400b590"
+    },
+    {
+      "path": "screenshots/01-landing-mobile.jpg",
+      "bytes": 1590308,
+      "sha256": "06494a8eb64c346db06491860b48f52a3ea7e4b11691b38a72941dda541e4829"
+    },
+    {
+      "path": "screenshots/01-landing-tablet.jpg",
+      "bytes": 993316,
+      "sha256": "3f0aaa38f0da4bf53f82c0c57eaeae2cadbd36a55e3932a316e6eb5b877e10f0"
+    },
+    {
+      "path": "screenshots/02-demo-desktop.jpg",
+      "bytes": 831754,
+      "sha256": "c26b3f1b80cc4afa434cad9865c01b06a2cd9cf47ee89d03920d3893817bbe5b"
+    },
+    {
+      "path": "screenshots/02-demo-mobile.jpg",
+      "bytes": 1234221,
+      "sha256": "8d2a77b0bb5b7aa4b9bd4a4a115a8059139caca83346aa5cb6445b7d6523dfe8"
+    },
+    {
+      "path": "screenshots/03-demo-investigation-desktop.jpg",
+      "bytes": 1554963,
+      "sha256": "a6578f6ce35ff6654262dc7898aa4c7e83f2c0beab3efd46a0215d9eea792d2c"
+    },
+    {
+      "path": "screenshots/03-demo-investigation-mobile.jpg",
+      "bytes": 2796946,
+      "sha256": "f5aef42dcc6f48a3d9a3b19ce73bfcdfe77ef18b881b40c78c60c5a8e9d18211"
+    },
+    {
+      "path": "screenshots/04-app-overview-desktop.jpg",
+      "bytes": 726113,
+      "sha256": "990a2edec95994deea7b382df52a01df7c575048a7deb63deec1734493e0755b"
+    },
+    {
+      "path": "screenshots/04-app-overview-mobile.jpg",
+      "bytes": 1107169,
+      "sha256": "114871800770641fc618c5863aa3cde4cff510013f562ad0d4ff8208c7f91b71"
+    },
+    {
+      "path": "screenshots/05-app-attention-desktop.jpg",
+      "bytes": 135454,
+      "sha256": "74efafe117c7f2f03363e6285202cd5c56a6db7e7cad0bd85f3c99cc89b2689d"
+    },
+    {
+      "path": "screenshots/06-app-invoices-desktop.jpg",
+      "bytes": 192807,
+      "sha256": "a17bfc8a1aaa688aca79d38acf7bc16a198f3cc890a6229119f2fd270fe9f47a"
+    },
+    {
+      "path": "screenshots/07-app-payments-desktop.jpg",
+      "bytes": 224264,
+      "sha256": "2280fffa13e327b16d3074b7498617b49cbf7871a8424239e027a3269c55dc6e"
+    },
+    {
+      "path": "screenshots/08-app-investigations-desktop.jpg",
+      "bytes": 660528,
+      "sha256": "0715306b47fdee68248a906959be80afde1e6ccdf1f08c8e7abbbac77abfddfd"
+    },
+    {
+      "path": "screenshots/08-app-investigations-mobile.jpg",
+      "bytes": 742539,
+      "sha256": "5c4d55819c77120c4c00c51011d34df554a2b18eccbf9ced5a90396b48d97d8b"
+    },
+    {
+      "path": "screenshots/09-login-desktop.jpg",
+      "bytes": 94541,
+      "sha256": "16824277f3c8db7408dbdeb52c52bbea535c70bdc5437839d790d7d8efff0815"
+    },
+    {
+      "path": "screenshots/10-demo-investigation-coingecko-desktop.jpg",
+      "bytes": 1781780,
+      "sha256": "47b44bac98848ae432a103af3598ad1a666b7a0b99daa970aa2423de7687e971"
+    },
+    {
+      "path": "screenshots/10-demo-investigation-coingecko-mobile.jpg",
+      "bytes": 3135588,
+      "sha256": "6aba7c278b03cc221e74ae2a94fe63c7508d7e878fa58e9bd4e2f0f104167905"
+    },
+    {
+      "path": "screenshots/11-demo-approved-reconciliation-desktop.jpg",
+      "bytes": 1440622,
+      "sha256": "70a17c6d91db7aa94e241767460372dc125f91e4195a5ca63748aad8cb893e29"
+    },
+    {
+      "path": "screenshots/12-production-landing-desktop.jpg",
+      "bytes": 1081408,
+      "sha256": "c8bcb6a2f4d0ef23968082954264537687ab1f532e436b2676375d42b9794272"
+    },
+    {
+      "path": "screenshots/13-production-demo-desktop.jpg",
+      "bytes": 1243072,
+      "sha256": "c93c9e30d3a1362da07807ee47bb9630897f57e6381c245482cfe252471ee71a"
+    },
+    {
+      "path": "screenshots/14-production-approved-timeline.jpg",
+      "bytes": 1440622,
+      "sha256": "70a17c6d91db7aa94e241767460372dc125f91e4195a5ca63748aad8cb893e29"
+    },
+    {
+      "path": "screenshots/qa-findings.json",
+      "bytes": 120,
+      "sha256": "73bea5b615cdc6851a4904787efdd0e06b5a58ea86c525b819a6edb52a27f003"
+    },
+    {
+      "path": "web-standard-check-live.json",
+      "bytes": 396,
+      "sha256": "3708eed5afb652d9803452c8a3d4ce8f2b96c7a064789b4db2472069fae3b32b"
+    },
+    {
+      "path": "web-standard-check-preview.txt",
+      "bytes": 223,
+      "sha256": "d4c76b54678270383b50c8b5c4a325c26936b86910c33e53577321e510fceed0"
+    }
+  ]
+}

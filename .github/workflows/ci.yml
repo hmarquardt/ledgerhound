@@ -64,6 +64,18 @@ jobs:
             echo "Hard-coded OpenRouter key found." >&2
             exit 1
           fi
+          if git grep -nIE '(api[-_]?key|apikey)=[A-Za-z0-9._-]{12,}' -- . ':!*.md' ':!docs/*' ':!tests/*'; then
+            echo "Unredacted URL API key parameter found." >&2
+            exit 1
+          fi
+          if git grep -nIE 'helius-rpc\.com/\?[^"'\''[:space:]]*[A-Za-z0-9]{12,}' -- . ':!*.md' ':!docs/*' ':!tests/*'; then
+            echo "Unredacted Helius RPC endpoint URL found." >&2
+            exit 1
+          fi
+          if git grep -nIE 'Bearer [A-Za-z0-9._~+/=-]{20,}' -- . ':!*.md' ':!docs/*' ':!tests/*'; then
+            echo "Hard-coded Bearer token found." >&2
+            exit 1
+          fi
           # The renderer must never gain signing capability.
           if git grep -nIE 'from "@solana/web3\.js"' -- src/ ; then
             echo "src/ must not depend on a Solana SDK (no signing, no key handling)." >&2

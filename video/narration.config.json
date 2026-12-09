@@ -1,0 +1,60 @@
+{
+  "project": "LedgerHound",
+  "status": "PROPOSED_AWAITING_SCRIPT_APPROVAL",
+  "paid_generation_authorized": false,
+  "script_approved": false,
+  "active_provider": "openai_realtime",
+  "fallback_provider": "openai",
+  "target_duration_window_s": [165, 175],
+  "budget_cap_usd": 3.0,
+  "soundtrack": {
+    "active_preset": "ledger_warm_minimal",
+    "target_integrated_lufs": -14.0,
+    "target_true_peak_dbtp": -1.5,
+    "target_lra_lu": 7.0,
+    "speech_pocket_eq_hz": 2400,
+    "speech_pocket_eq_db": -3.0,
+    "duck_ratio": 2.2,
+    "duck_attack_ms": 110,
+    "duck_release_ms": 520,
+    "aesthetic_note": "Restrained, warm acoustic/electronic ledger bed distinct from Dead Reckoning's D-Dorian observatory underscore — calm small-business accounting confidence, zero trading-hype percussion."
+  },
+  "voice_direction": "Speak as a clear, grounded technical founder and former finance operator — calm, articulate, matter-of-fact, and unhurried. Emphasize clarity on dollar figures, SOL amounts, and safety boundaries without hype or salesmanship. Pronounce LedgerHound (LED-jer-hound), Solana (soh-LAH-nah), CoinGecko (coin-GEK-oh), Circle USDC (SIR-kul U-S-D-C), Mainnet (MAIN-net), Devnet (DEV-net), lamports (LAM-ports), D1 (D-one), and Claude Sonnet five point five crisply and verbatim.",
+  "verification": {
+    "enabled": true,
+    "stt_model": "whisper-1",
+    "max_attempts": 3,
+    "require_manual_review_on_exhaustion": true,
+    "strict_zero_omissions": true,
+    "strict_zero_insertions": true,
+    "strict_zero_substitutions": true,
+    "validate_technical_terms": true,
+    "validate_numerical_findings": true,
+    "validate_closing_tagline": true,
+    "required_tagline_sentences": [
+      "You run your business.",
+      "LedgerHound follows the money."
+    ]
+  },
+  "providers": {
+    "openai_realtime": {
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "speed": 1.0,
+      "env_key": "OPENAI_API_KEY",
+      "role": "Proposed primary narrator (same closed-loop Whisper-verified methodology; pending script approval)"
+    },
+    "openai": {
+      "model": "gpt-4o-mini-tts-2025-12-15",
+      "voice": "cedar",
+      "speed": 1.0,
+      "response_format": "wav",
+      "env_key": "OPENAI_API_KEY",
+      "role": "Deterministic fallback narrator"
+    },
+    "human": {
+      "directory": "human-voice/",
+      "role": "Optional owner-recorded voice drop-in (scene-01.wav .. scene-07.wav)"
+    }
+  }
+}

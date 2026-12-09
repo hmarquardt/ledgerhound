@@ -1,0 +1,178 @@
+# LedgerHound — Security Closeout & Credential Remediation Report
+
+Recorded `2026-12-09`. Preserves Phase 4 final acceptance checkpoint `2c555d4` and the complete
+Mainnet evidence package (`evidence/phase4-mainnet/`) untouched. No secret value is printed anywhere
+in this document.
+
+---
+
+## 1. Exposure Audit (Complete Footprint)
+
+The compromised Helius RPC API key (SHA-256 prefix `662fa84ee0a1…`) was exposed in a single Phase 3
+file on the **public** repository `hmarquardt/ledgerhound`.
+
+| Surface Audited | Findings | Action Taken / Required |
+|---|---|---|
+| Tracked worktree files | **1 file:** `evidence/phase3/hosted-verification.json` (`rpcEgress.results[0].url`) | **Sanitized** in worktree; original SHA-256 (`cc58281c…`) preserved in `sanitizationProvenance` and `evidence/phase3/MANIFEST.json` |
+| Git history (`git log --all -S`) | **1 commit:** `f4f56952b5e0df82468b4e8f2d7ad156d955060c` (`2026-12-09`) introducing `evidence/phase3/hosted-verification.json` | History-sanitization procedure prepared (§5); **no force-push executed** |
+| GitHub releases | `0` releases (`no releases found`) | Clean |
+| GitHub Actions CI logs | Scanned latest 15 workflow runs — **0 matches** | Clean |
+| Local config & dotfiles | `~/.config/elasticbanana/*`, `~/.config/secrets/*`, shell profiles, `.env*`, `.dev.vars*` — **0 matches** | Clean |
+| Sibling projects (read-only) | `~/dead-reckoning`, `~/bananagate`, `~/elasticbanana` worktrees — **0 file matches** | **Important:** `dead-reckoning-forecast` Worker holds encrypted secret `SOLANA_RPC_URL` (Helius Mainnet) — see §2 |
+| Cloudflare Worker `ledgerhound` (Devnet) | `SOLANA_RPC_URL` (`devnet.helius-rpc.com`) — **confirmed matches exposed key** (by SHA-256 hash) | **Must rotate before revoking old key** (§3) |
+| Cloudflare Worker `ledgerhound-mainnet` (Mainnet) | `SOLANA_RPC_URL` (`mainnet.helius-rpc.com`) — **confirmed matches exposed key** (by SHA-256 hash) | **Must rotate before revoking old key** (§3) |
+| Cloudflare Worker `dead-reckoning-forecast` | Encrypted secret `SOLANA_RPC_URL` (Helius Mainnet; value unreadable via Wrangler) | **Verify/rotate BEFORE revoking old Helius key** so autonomous PumpSwap forecasting is not interrupted (§3) |
+| D1 `ledgerhound` (`ece76d9e…`) | `payment_evidence.rpc_endpoint`: **7/12** rows contain `?api-key=`; `rpc_usage.endpoint`: **432/1,361** rows contain `?api-key=` | New writes patched; optional non-accounting column scrub SQL included in §3 (Step 4) |
+| D1 `ledgerhound-mainnet` (`4e6ef46c…`) | `payment_evidence.rpc_endpoint`: **5/5** rows contain `?api-key=`; `rpc_usage.endpoint`: **45/45** rows contain `?api-key=` | New writes patched; optional non-accounting column scrub SQL included in §3 (Step 4) |
+| Other secret patterns (`sk-or-v1-`, `CG-`, `Bearer`, userinfo) | **0 matches** across `evidence/`, `docs/`, `src/`, `tools/` | Clean |
+
+## 2. Helius Tooling Assessment
+
+Checked locally for automated rotation capabilities:
+- `helius` CLI: **not installed**
+- `~/.helius*` / `~/.config/helius*` / Helius management API key: **not present**
+
+**Conclusion:** Generating the replacement Helius key and revoking the compromised key requires
+owner action in the Helius Dashboard (`https://dashboard.helius.dev/`). All required owner actions
+are consolidated into one ordered sequence in §3 below.
+
+## 3. Consolidated Owner Action Runbook (Rotate → Redeploy → Verify → Revoke)
+
+> **CRITICAL ORDERING RULE:** Provision the replacement key and verify **all three** affected
+> Cloudflare Workers (`ledgerhound`, `ledgerhound-mainnet`, and `dead-reckoning-forecast`) **before**
+> revoking the compromised key in Helius Dashboard.
+
+### Step 1 — Create replacement Helius API key (do NOT revoke old key yet)
+
+1. Sign in to <https://dashboard.helius.dev/>.
+2. Create a **new** API key (or one per project if you prefer isolating Dead Reckoning from LedgerHound).
+3. Export it in your local shell without writing it to disk:
+   ```bash
+   read -s NEW_HELIUS_KEY
+   ```
+
+### Step 2 — Deploy the patched redaction build and rotate `SOLANA_RPC_URL`
+
+```bash
+cd /Users/hmarquardt/ledgerhound
+
+# 2a. Rotate LedgerHound Devnet Worker secret & deploy patched code (via CI or break-glass OAuth)
+printf 'https://devnet.helius-rpc.com/?api-key=%s' "$NEW_HELIUS_KEY" \
+  | env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx wrangler secret put SOLANA_RPC_URL --name ledgerhound
+env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx wrangler deploy
+
+# 2b. Rotate LedgerHound Mainnet demo Worker secret & deploy patched code
+printf 'https://mainnet.helius-rpc.com/?api-key=%s' "$NEW_HELIUS_KEY" \
+  | env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx wrangler secret put SOLANA_RPC_URL --name ledgerhound-mainnet -c wrangler.mainnet.jsonc
+env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx wrangler deploy -c wrangler.mainnet.jsonc
+
+# 2c. Rotate Dead Reckoning forecast Worker secret (only if sharing the same Helius key)
+printf 'https://mainnet.helius-rpc.com/?api-key=%s' "$NEW_HELIUS_KEY" \
+  | (cd /Users/hmarquardt/dead-reckoning/forecast-worker && env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx wrangler secret put SOLANA_RPC_URL --name dead-reckoning-forecast)
+
+unset NEW_HELIUS_KEY
+```
+
+### Step 3 — Verify both LedgerHound deployments (network identity + zero leakage + unchanged accounting)
+
+```bash
+cd /Users/hmarquardt/ledgerhound
+DEVNET_ADMIN_TOKEN="$(grep -E '^(ADMIN_TOKEN|LEDGERHOUND_ADMIN_TOKEN)=' ~/.config/elasticbanana/ledgerhound.env | head -n1 | cut -d= -f2- | tr -d "\"'")" \
+MAINNET_ADMIN_TOKEN="$(grep -E '^ADMIN_TOKEN=' ~/.config/elasticbanana/ledgerhound-mainnet.env | head -n1 | cut -d= -f2- | tr -d "\"'")" \
+  node tools/mainnet-demo/verify-post-rotation.ts
+```
+
+Required result before revoking: **ALL POST-ROTATION CHECKS PASSED** on both `ledgerhound.elasticbanana.com`
+(`devnet`, genesis `EtWTRABZ…`, 12 payments / `301942¢` valued / `126322¢` allocated) and
+`ledgerhound-mainnet.hmarquardt.workers.dev` (`mainnet-beta`, genesis `5eykt4Us…`, 5 payments / `2740¢`
+valued / `2739¢` allocated / `1¢` excess / `0¢` unallocated), plus `egress-redacted: PASS` on both.
+Also confirm `dead-reckoning-forecast` `/health` remains green if Step 2c was applied.
+
+### Step 4 — Scrub legacy historical `rpc_endpoint` / `endpoint` audit rows in D1 (non-accounting columns only)
+
+Records a D1 Time Travel bookmark first, touches zero accounting columns (`payments`, `invoices`,
+`allocations`, `valuations`, `journal`, `payload_json`, `payload_sha256` remain byte-identical):
+
+```bash
+# Devnet D1
+env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx wrangler d1 time-travel info ledgerhound
+env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx wrangler d1 execute ledgerhound --remote \
+  --command "UPDATE payment_evidence SET rpc_endpoint = substr(rpc_endpoint, 1, instr(rpc_endpoint, '?') - 1) WHERE rpc_endpoint LIKE '%?api-key=%'; UPDATE rpc_usage SET endpoint = substr(endpoint, 1, instr(endpoint, '?') - 1) WHERE endpoint LIKE '%?api-key=%';"
+
+# Mainnet D1
+env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx wrangler d1 time-travel info ledgerhound-mainnet -c wrangler.mainnet.jsonc
+env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx wrangler d1 execute ledgerhound-mainnet --remote -c wrangler.mainnet.jsonc \
+  --command "UPDATE payment_evidence SET rpc_endpoint = substr(rpc_endpoint, 1, instr(rpc_endpoint, '?') - 1) WHERE rpc_endpoint LIKE '%?api-key=%'; UPDATE rpc_usage SET endpoint = substr(endpoint, 1, instr(endpoint, '?') - 1) WHERE endpoint LIKE '%?api-key=%';"
+```
+
+### Step 5 — Revoke the compromised Helius API key
+
+Once Step 3 passes for all affected services, revoke/delete the old Helius key (`SHA-256 662fa84ee0a1…`)
+in <https://dashboard.helius.dev/>.
+
+---
+
+## 4. Code & CI Redaction Remediation (Implemented & Verified)
+
+Surgical security-only changes (zero feature expansion; strict feature freeze preserved):
+
+- **`src/core/redact.ts`** (new, pure, zero-dependency): `sanitizeRpcEndpoint()` strips query strings,
+  path-embedded tokens, fragments, and URL userinfo (emitting origin `protocol//host` only);
+  `redactSecretsInText()` scrubs query-param keys (`api-key`, `api_key`, `apikey`, `token`, `key`,
+  `secret`, etc.), URL userinfo, Bearer tokens, OpenRouter keys, and CoinGecko headers.
+- **`src/api/diagnostics.ts`**: `EndpointProbe.url`, `bodySnippet`, and `probeNetworkIdentity.detail`
+  (including thrown fetch errors) are now always sanitized.
+- **`src/core/solana.ts`**: `createRpcClient` catches thrown transport errors and wraps them in
+  `RpcError` with `redactSecretsInText()`.
+- **`src/pipeline/run.ts` & `src/db/store.ts`**: `rpcEndpoint` is sanitized before writing
+  `payment_evidence.rpc_endpoint` or `rpc_usage.endpoint`; pipeline error strings are sanitized before
+  persisting `ingest_runs.error`.
+- **`src/agent/tools.ts`**: `get_transaction_evidence` applies `sanitizeRpcEndpoint()` on read so even
+  legacy D1 rows can never forward a keyed RPC URL to the LLM provider.
+- **`src/api/router.ts`**: Top-level HTTP 500 error responses sanitize exception text before output.
+- **`tools/phase3/verify-hosted.ts`**: Defensively scrubs `rpcEgress` and the serialized JSON output
+  before writing to disk.
+- **`.github/workflows/ci.yml`**: Extended `Guard against committed secrets` to fail CI on unredacted
+  `(api[-_]?key|apikey)=...`, `helius-rpc.com/?...`, and `Bearer ...` strings.
+- **`tests/credential-redaction.test.ts`**: 6 new regression tests covering every redaction boundary
+  plus a full-tree scan of `evidence/` (`148/148` total tests passing, `npm run typecheck` clean).
+- **`tools/mainnet-demo/verify-post-rotation.ts`**: Read-only verifier checking both Devnet and
+  Mainnet network identity, zero diagnostic leakage, and unchanged conservation after rotation.
+
+---
+
+## 5. Coordinated Git History-Sanitization Procedure (NOT EXECUTED — Awaiting Approval)
+
+Because `hmarquardt/ledgerhound` is public, revoking the exposed key (§3) is the primary cryptographic
+remediation; rewriting Git history removes the revoked string from public history cleanly.
+
+**Preconditions:** Explicit owner approval before any history rewrite or force-push; `git-filter-repo`
+installed (`brew install git-filter-repo`); clean backup mirror created first.
+
+```bash
+# 1. Create an offline safety mirror before rewriting anything
+git clone --mirror git@github.com:hmarquardt/ledgerhound.git /tmp/ledgerhound-pre-scrub-mirror.git
+
+# 2. Clone a fresh working mirror for sanitization
+git clone --mirror git@github.com:hmarquardt/ledgerhound.git /tmp/ledgerhound-scrub.git
+cd /tmp/ledgerhound-scrub.git
+
+# 3. Put ONLY the compromised key in a temporary mode-0600 expressions file (never committed)
+umask 077
+printf 'regex:(api-key=)[0-9a-f-]{20,}==>\\1REDACTED\n' > /tmp/helius-redact-expressions.txt
+
+# 4. Rewrite history deterministically (preserves commit structure & timestamps, scrubs only the exposed key)
+git filter-repo --replace-text /tmp/helius-redact-expressions.txt --force
+rm -f /tmp/helius-redact-expressions.txt
+
+# 5. Verify zero occurrences remain across all refs
+git log --all -G 'api-key=[0-9a-f-]{20,}' --oneline   # MUST print nothing
+
+# 6. ONLY AFTER EXPLICIT OWNER APPROVAL: force-push rewritten refs and contact GitHub Support
+#    to purge cached commit f4f56952b5e0df82468b4e8f2d7ad156d955060c from GitHub's pack cache.
+# git push --force --all
+# git push --force --tags
+```
+
+After pushing rewritten history, re-clone or `git fetch origin && git reset --hard origin/main` in
+local checkouts, then remove `/tmp/ledgerhound-pre-scrub-mirror.git` and `/tmp/ledgerhound-scrub.git`.

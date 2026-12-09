@@ -15,6 +15,7 @@
 
 import type { CoinGeckoClient } from "../core/coingecko.ts";
 import type { MerchantPolicy } from "../core/policy.ts";
+import { redactSecretsInText, sanitizeRpcEndpoint } from "../core/redact.ts";
 import type { RpcClient } from "../core/solana.ts";
 import type { D1Like } from "../db/d1.ts";
 import type { MerchantRow } from "../db/rows.ts";
@@ -100,10 +101,12 @@ export async function runPipeline(config: PipelineConfig, trigger: string): Prom
   const rpcLog: RpcCallRecord[] = [];
   const notes: string[] = [];
 
+  const safeRpcEndpoint = sanitizeRpcEndpoint(config.rpcEndpoint);
+
   const deps: PipelineDeps = {
     db: config.db,
     rpc: config.rpc,
-    rpcEndpoint: config.rpcEndpoint,
+    rpcEndpoint: safeRpcEndpoint,
     coingecko: config.coingecko,
     merchant: config.merchant,
     policy: config.policy,
@@ -152,13 +155,13 @@ export async function runPipeline(config: PipelineConfig, trigger: string): Prom
       notes.push(`superseded: ${error.message}`);
     } else {
       state = "failed";
-      errors.push(error instanceof Error ? error.message : String(error));
+      errors.push(redactSecretsInText(error instanceof Error ? error.message : String(error)));
     }
   } finally {
     for (const record of rpcLog) {
       try {
         await logRpcUsage(config.db, {
-          endpoint: config.rpcEndpoint,
+          endpoint: safeRpcEndpoint,
           method: record.method,
           ok: record.ok,
           httpStatus: record.httpStatus,
