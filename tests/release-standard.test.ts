@@ -232,3 +232,26 @@ test("HEAD is served like GET without a body (WPS-26)", async () => {
   assert.equal(await response.text(), "", "HEAD must not return a body");
   assert.ok(!(response.headers.get("x-robots-tag") ?? "").includes("noindex"), "HEAD must not look private");
 });
+
+test("a preview host keeps the production canonical but is never indexed (WPS-09)", async () => {
+  // The production origin is the custom domain; this request arrives on the workers.dev preview
+  // host. The canonical must still point at production (one identity), while the page itself must
+  // be noindex and uninstrumented.
+  const services = await servicesWith({
+    PUBLIC_BASE_URL: "https://ledgerhound.elasticbanana.com",
+    CFLAB_SITE_ID: "as_TEST0000000000000001",
+  });
+  const previewRequest = new Request("https://ledgerhound.hmrq.workers.dev/");
+  const response = await handleRequest(previewRequest, services);
+  const html = await body(response);
+  assert.ok(html.includes('<link rel="canonical" href="https://ledgerhound.elasticbanana.com/">'), "preview keeps the production canonical");
+  assert.ok(/<meta name="robots" content="noindex/.test(html), "preview must be noindex");
+  assert.ok((response.headers.get("x-robots-tag") ?? "").includes("noindex"), "preview must send X-Robots-Tag: noindex");
+  assert.ok(!html.includes("data-lh-analytics"), "preview must not load the collector");
+
+  // The same route on the production origin is indexable, canonical and instrumented.
+  const productionRequest = new Request("https://ledgerhound.elasticbanana.com/");
+  const productionHtml = await body(await handleRequest(productionRequest, services));
+  assert.ok(/<meta name="robots" content="index/.test(productionHtml), "production must be indexable");
+  assert.ok(productionHtml.includes("data-lh-analytics"), "production must load the collector");
+});

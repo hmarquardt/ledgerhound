@@ -43,6 +43,8 @@ export interface LayoutOptions {
   readonly indexable?: boolean;
   /** CFLab Site ID; when absent no collector is emitted at all. */
   readonly analyticsSiteId?: string | null;
+  /** Emit the canonical link even when the page must not be indexed (preview hosts). */
+  readonly emitCanonical?: boolean;
 }
 
 const APP_NAV: ReadonlyArray<readonly [string, string]> = [
@@ -109,7 +111,7 @@ export function layout(options: LayoutOptions): string {
 <link rel="icon" type="image/svg+xml" href="${FAVICON_DATA_URI}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/brand-mark.svg">
-${indexable ? `<link rel="canonical" href="${esc(canonical)}">` : ""}
+${(options.emitCanonical ?? indexable) ? `<link rel="canonical" href="${esc(canonical)}">` : ""}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${SITE_NAME}">
 <meta property="og:title" content="${esc(pageTitle)}">

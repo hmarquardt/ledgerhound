@@ -22,6 +22,18 @@ export interface EndpointProbe {
   readonly bodySnippet: string;
 }
 
+/**
+ * Network identity by genesis hash, measured 2026-12-09 from the public endpoints themselves rather
+ * than recalled: a cluster is identified by its genesis hash, and a URL that says "devnet" proves
+ * nothing. Getting this wrong means a Mainnet endpoint behind a Devnet label — which is exactly the
+ * mistake the operator brief warns about.
+ */
+export const KNOWN_GENESIS_HASHES: Readonly<Record<string, string>> = {
+  EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG: "devnet",
+  "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d": "mainnet-beta",
+  "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY": "testnet",
+};
+
 /** Public Devnet endpoints that might accept serverless egress. No keys are invented here. */
 export const CANDIDATE_DEVNET_ENDPOINTS: ReadonlyArray<{ label: string; url: string }> = [
   { label: "solana-public-devnet", url: "https://api.devnet.solana.com" },
@@ -83,10 +95,49 @@ async function probe(label: string, url: string, timeoutMs = 5000): Promise<Endp
  * Sequential on purpose: a parallel burst is exactly what an abuse filter rejects, and this
  * diagnostic must not be the reason an endpoint fails.
  */
-export async function probeSolanaEgress(configuredUrl: string): Promise<{
+/**
+ * Asks the configured endpoint for its genesis hash and names the cluster.
+ *
+ * Separate from the reachability probe because it is the check that catches a *wrong* endpoint:
+ * reachable but Mainnet is worse than unreachable, and a Devnet deployment must refuse to run
+ * against the wrong cluster.
+ */
+export async function probeNetworkIdentity(configuredUrl: string, expectedNetwork: string): Promise<{
+  readonly genesisHash: string | null;
+  readonly network: string;
+  readonly expected: string;
+  readonly matchesDeployment: boolean;
+  readonly detail: string;
+}> {
+  const expected = expectedNetwork;
+  try {
+    const response = await fetch(configuredUrl, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getGenesisHash" }),
+      signal: AbortSignal.timeout(5000),
+    });
+    const text = await response.text();
+    const parsed = JSON.parse(text) as { result?: string; error?: { message?: string } };
+    const genesisHash = typeof parsed.result === "string" ? parsed.result : null;
+    const network = genesisHash ? (KNOWN_GENESIS_HASHES[genesisHash] ?? "unknown") : "unknown";
+    return {
+      genesisHash,
+      network,
+      expected,
+      matchesDeployment: genesisHash !== null && network === expected,
+      detail: genesisHash ? `${network} genesis ${genesisHash.slice(0, 12)}…` : `HTTP ${response.status}: ${(parsed.error?.message ?? text).slice(0, 120)}`,
+    };
+  } catch (error) {
+    return { genesisHash: null, network: "unknown", expected, matchesDeployment: false, detail: String(error).slice(0, 160) };
+  }
+}
+
+export async function probeSolanaEgress(configuredUrl: string, expected = "devnet"): Promise<{
   readonly configured: string;
   readonly results: readonly EndpointProbe[];
   readonly anyUsable: boolean;
+  readonly networkIdentity: Awaited<ReturnType<typeof probeNetworkIdentity>>;
   readonly ranAt: string;
 }> {
   const results: EndpointProbe[] = [await probe("configured", configuredUrl)];
@@ -98,6 +149,7 @@ export async function probeSolanaEgress(configuredUrl: string): Promise<{
     configured: hostOf(configuredUrl),
     results,
     anyUsable: results.some((entry) => entry.ok),
+    networkIdentity: await probeNetworkIdentity(configuredUrl, expected),
     ranAt: new Date().toISOString(),
   };
 }

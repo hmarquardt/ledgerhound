@@ -170,3 +170,71 @@ Expected consumption for the whole run: ~120 RPC calls, 4–8 CoinGecko requests
 No signing capability in the Worker. No reuse of the Devnet admin token or merchant wallet. No
 copying Devnet rows into the Mainnet database. No Mainnet claim before the transactions confirm and
 the invariants pass. No token creation.
+
+## 11. Phase 3.2: the reduced four-scenario release plan
+
+Four scenarios carry the whole Mainnet case. Everything else stays on Devnet, where it is already
+evidenced and costs nothing to show again.
+
+| # | Scenario | Amount | What it proves that Devnet cannot |
+|---|---|---|---|
+| 1 | Genuine USDC exact payment, reference attached | $10.00 | real settlement of a dollar invoice in a regulated stablecoin |
+| 2 | Partial payment, then completion | $12.50 = $7.50 + $5.00 | the invoice state machine under real value and a second transaction |
+| 3 | SOL payment requiring historical USD valuation | 0.05 SOL | CoinGecko valuation is load-bearing on money |
+| 4 | Unreferenced SOL payment → autonomous investigation → merchant-approved reconciliation | 0.03 SOL | the complete agent-to-human decision chain, end to end |
+
+**Demonstrated on Devnet instead (no Mainnet repetition):** unsupported asset rejection, prompt
+injection in a memo, duplicate ingestion, ambiguous invoice matching, overpayment and unallocated
+receipts, and stale-approval rejection. Each is in `evidence/phase2_1`, `evidence/phase3` or the test
+suite.
+
+### Funding, inside the original $50 ceiling
+
+| Item | Amount | Value | Reusable |
+|---|---|---|---|
+| USDC for scenarios 1–2 | 25.00 USDC | $25.00 | yes — returns to the merchant wallet |
+| SOL for scenarios 3–4 | 0.08 SOL | ~$16 at the plan price | yes — lands in the merchant wallet |
+| SOL for fees and two token accounts | 0.015 SOL | ~$3 | no (network fees + rent) |
+| **Total committed** | | **~$44** | ~$41 recoverable |
+
+The ceiling holds even if SOL is 25 % higher at execution time (~$47). No token is created: scenario 4
+uses native SOL, and the unsupported-asset path is Devnet-only.
+
+### Verify the network before funding anything
+
+A URL that says "mainnet" proves nothing. The endpoint must report the Mainnet genesis hash:
+
+```bash
+# Expect 5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d (measured 2026-12-09 from api.mainnet-beta.solana.com)
+curl -s -X POST "$MAINNET_RPC_URL" -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"getGenesisHash"}'
+```
+
+LedgerHound's own diagnostic does this from inside the Worker and names the cluster:
+
+```bash
+curl -s -H "Authorization: Bearer $ADMIN_TOKEN" \
+  https://ledgerhound-mainnet.<sub>.workers.dev/api/diagnostics/solana-egress \
+  | jq '.networkIdentity'
+# { "genesisHash": "5eykt4Us…", "network": "mainnet-beta", "expected": "mainnet-beta", "matchesDeployment": true }
+```
+
+`matchesDeployment` is false when the Worker's `NETWORK` and the endpoint's cluster disagree, which is
+the exact mistake this check exists to prevent (a Devnet deployment pointed at Mainnet, or the
+reverse).
+
+### Execution order (owner, after funding approval)
+
+1. Create the Mainnet Worker + D1 (`wrangler.mainnet.jsonc`), set `NETWORK=mainnet-beta`,
+   `POLICY_ID=ledgerhound-mainnet-v1`, the new merchant wallet, the Circle USDC mint, a new
+   `ADMIN_TOKEN`, `INVESTIGATIONS_ENABLED=0`.
+2. Set `SOLANA_RPC_URL` to the **Mainnet** endpoint and confirm `matchesDeployment: true`.
+3. Fund the customer wallets (§ funding table) and record the public addresses.
+4. Create the two invoices; pay scenario 1, then scenario 2 in two transfers.
+5. `POST /api/ingest` after each payment; confirm discovery, verification and reconciliation.
+6. Run one bounded sweep (`POST /api/investigations/run`) for scenario 4; review the timeline;
+   approve through the merchant interface as the owner.
+7. Capture: signatures, `api_usage`, `model_usage`, journal entries, invariant output, screenshots.
+8. Return the USDC and SOL to the merchant wallet if the float is to be reused.
+
+Nothing in steps 1–8 is performed by an agent, and no signing capability exists in the application.

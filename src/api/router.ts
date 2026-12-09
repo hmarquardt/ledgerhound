@@ -331,10 +331,8 @@ async function route(request: Request, services: Services): Promise<Response> {
   })();
   // WPS-03: the collector is inert on preview hosts. A workers.dev deployment is a preview even
   // when it is the canonical origin for the metadata, so it never emits the tag.
-  const analyticsSiteId =
-    canonicalHost.endsWith(".workers.dev") || isPreviewHost(services.settings, request.url)
-      ? null
-      : services.settings.cflabSiteId;
+  const onPreviewHost = canonicalHost.endsWith(".workers.dev") || isPreviewHost(services.settings, request.url);
+  const analyticsSiteId = onPreviewHost ? null : services.settings.cflabSiteId;
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const method = request.method.toUpperCase();
@@ -406,6 +404,7 @@ async function route(request: Request, services: Services): Promise<Response> {
           admin,
           originUrl: origin,
           analyticsSiteId: analyticsSiteId,
+          indexable: !onPreviewHost,
           demoEnabled: true,
           proof: {
             payments: index.payments.length,
@@ -429,15 +428,15 @@ async function route(request: Request, services: Services): Promise<Response> {
             : null,
         }),
         200,
-        { indexable: true },
+        { indexable: !onPreviewHost },
       );
     }
     if (path === "/demo" && method === "GET") {
       const index = await loadDemoIndex(services);
       return html(
-        demoIndexPage(services, demoPageContext(services, { originUrl: origin, analyticsSiteId }), index),
+        demoIndexPage(services, demoPageContext(services, { originUrl: origin, analyticsSiteId, indexable: !onPreviewHost }), index),
         200,
-        { indexable: true },
+        { indexable: !onPreviewHost },
       );
     }
     const demoInvestigationMatch = /^\/demo\/investigations\/([A-Za-z0-9:._%-]{3,300})$/.exec(path);
@@ -446,9 +445,10 @@ async function route(request: Request, services: Services): Promise<Response> {
         originUrl: origin,
         pathname: path,
         analyticsSiteId,
+        indexable: !onPreviewHost,
       });
       if (!view.found) return html(notFoundPage(services), 404);
-      return html(view.html, 200, { indexable: true });
+      return html(view.html, 200, { indexable: !onPreviewHost });
     }
     // Old workspace links keep working: they are documented and screenshotted.
     if (method === "GET" && LEGACY_APP_REDIRECTS[path]) {
@@ -576,7 +576,7 @@ async function route(request: Request, services: Services): Promise<Response> {
     // answer differs from the laptop's, which is the whole point of asking from here.
     if (path === "/api/diagnostics/solana-egress" && method === "GET") {
       if (!admin) return json({ error: "unauthorized" }, 401);
-      return json(await probeSolanaEgress(services.settings.rpcEndpoint));
+      return json(await probeSolanaEgress(services.settings.rpcEndpoint, services.settings.network));
     }
     // Operator-triggered autonomous pass: identical to what the scheduler runs.
     if (path === "/api/investigations/run" && method === "POST") {

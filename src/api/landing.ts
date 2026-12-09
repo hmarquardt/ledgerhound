@@ -69,6 +69,8 @@ export function landingPage(input: {
   readonly demoEnabled: boolean;
   readonly originUrl: string;
   readonly analyticsSiteId: string | null;
+  /** False on a preview host: the canonical stays production, the page is not indexed. */
+  readonly indexable: boolean;
 }): string {
   const proof = input.proof;
   const demoHref = input.demoEnabled ? "/demo" : "/login";
@@ -107,7 +109,8 @@ export function landingPage(input: {
     // The landing page is the one page a crawler should see: canonical, indexable, instrumented.
     originUrl: input.originUrl,
     pathname: "/",
-    indexable: true,
+    indexable: input.indexable,
+    emitCanonical: true,
     analyticsSiteId: input.analyticsSiteId,
     body: `<section class="hero"><div class="inner">
   <div>

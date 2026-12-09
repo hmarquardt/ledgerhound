@@ -1,0 +1,167 @@
+{
+  "generatedAt": "2026-12-09T15:22:41.445Z",
+  "note": "Local harness on a throwaway database. The provider is scripted and labelled 'scripted'; the decision was made by operator:local-harness, not by the owner. This demonstrates the mechanism, not a real approval.",
+  "investigation": {
+    "id": "inv:exc:sigHarnessApprovalExactMatch:6f6d85c645bb",
+    "outcome": "awaiting_approval",
+    "disposition": "awaiting_approval",
+    "reason": null
+  },
+  "proposal": {
+    "id": "prop:inv:exc:sigHarnessApprovalExactMatch:6f6d85c645bb",
+    "state": "awaiting_approval",
+    "kind": "allocate",
+    "amount_cents": 30000,
+    "invoice_id": "inv:merchant-investigation:INV-HARNESS-0001",
+    "gate_json": "{\"permitted\":true,\"requiresHumanApproval\":true,\"reasons\":[\"ok_requires_human_approval\"],\"detail\":[\"engine credit 30000 cents to INV-HARNESS-0001\",\"no tolerance is needed\"],\"engineCreditCents\":\"30000\"}",
+    "rationale": "The amount matches the single open invoice exactly; allocating settles it and leaves no unexplained remainder."
+  },
+  "decision": {
+    "ok": true,
+    "applied": true,
+    "state": "approved",
+    "reason": "approved",
+    "allocationId": "alloc:pay:devnet:sigHarnessApprovalExactMatch:0",
+    "journalId": "jr:pay:devnet:sigHarnessApprovalExactMatch:0:approved",
+    "gateReasons": [
+      "ok_requires_human_approval"
+    ]
+  },
+  "decisions": [
+    {
+      "decision": "approved",
+      "decided_by": "operator:local-harness",
+      "note": "Harness approval: exact amount match against the single open invoice.",
+      "at": "2026-12-10T09:01:00.000Z"
+    }
+  ],
+  "allocation": {
+    "id": "alloc:pay:devnet:sigHarnessApprovalExactMatch:0",
+    "payment_id": "pay:devnet:sigHarnessApprovalExactMatch:0",
+    "invoice_id": "inv:merchant-investigation:INV-HARNESS-0001",
+    "amount_cents": 30000,
+    "reason": "human_approved",
+    "created_at": "2026-12-10T09:01:00.000Z"
+  },
+  "invoice": {
+    "number": "INV-HARNESS-0001",
+    "status": "paid",
+    "due": 30000,
+    "paid": 30000,
+    "tolerance_applied": 0
+  },
+  "journal": [
+    {
+      "seq": 4,
+      "action": "payment.human_approved_allocation",
+      "entity_id": "pay:devnet:sigHarnessApprovalExactMatch:0",
+      "detail": "{\"investigationId\":\"inv:exc:sigHarnessApprovalExactMatch:6f6d85c645bb\",\"proposalId\":\"prop:inv:exc:sigHarnessApprovalExactMatch:6f6d85c645bb\",\"invoiceId\":\"inv:merchant-investigation:INV-HARNESS-0001\",\"creditCents\":\"30000\",\"toleranceAppliedCents\":\"0\",\"decidedBy\":\"operator:local-harness\",\"policyId\":\"ledgerhound-devnet-phase0-v1\",\"note\":\"Harness approval: exact amount match against the single open invoice.\",\"evidenceRefs\":[\"payment:pay:devnet:sigHarnessApprovalExactMatch:0\",\"payment:pay:devnet:sigHarnessApprovalExactMatch:0\"]}",
+      "at": "2026-12-10T09:01:00.000Z"
+    },
+    {
+      "seq": 3,
+      "action": "payment.valued",
+      "entity_id": "pay:devnet:sigHarnessApprovalExactMatch:0",
+      "detail": "{\"valueCents\":\"30000\",\"source\":\"issuer_peg\",\"priceAsOfUnix\":1796800000,\"skewSeconds\":0,\"attempt\":1}",
+      "at": "2026-12-10T09:00:00.000Z"
+    },
+    {
+      "seq": 2,
+      "action": "payment.observed",
+      "entity_id": "pay:devnet:sigHarnessApprovalExactMatch:0",
+      "detail": "{\"ingestKey\":\"devnet:sigHarnessApprovalExactMatch:transfer:0\",\"signature\":\"sigHarnessApprovalExactMatch\",\"transferIndex\":0,\"mint\":\"21iBJv1vsZc2DNFZ8PWZf5NLzND9CGAmQX9ZDXZGw2Lj\",\"amountMinor\":\"300000000\",\"blockTime\":1796800000,\"evidenceId\":\"ev:sigHarnessApprovalExactMatch\"}",
+      "at": "2026-12-10T09:00:00.000Z"
+    },
+    {
+      "seq": 1,
+      "action": "invoice.created",
+      "entity_id": "inv:merchant-investigation:INV-HARNESS-0001",
+      "detail": "{\"invoiceNumber\":\"INV-HARNESS-0001\",\"amountDueCents\":\"30000\",\"reference\":\"7CPLs9DBD6Ciz542g37xxB3iuQB4WCEBZyqEsEboJACD\",\"settlementToleranceCents\":\"2\",\"acceptedMints\":[\"spl:21iBJv1vsZc2DNFZ8PWZf5NLzND9CGAmQX9ZDXZGw2Lj\",\"native:SOL\"]}",
+      "at": "2026-12-10T09:00:00.000Z"
+    }
+  ],
+  "conservation": {
+    "payments": 1,
+    "valuedCents": 30000,
+    "allocatedCents": 30000,
+    "excessCents": 0,
+    "unallocatedCents": 0,
+    "overpaymentCents": 0,
+    "invoicedCents": 30000,
+    "paidCents": 30000,
+    "overAllocatedInvoices": 0,
+    "conservationOk": true
+  },
+  "timeline": [
+    {
+      "seq": 1,
+      "type": "investigation.enqueued",
+      "summary": "Exception discovered: investigation queued."
+    },
+    {
+      "seq": 2,
+      "type": "investigation.claimed",
+      "summary": "Investigator claimed the case (attempt 1)."
+    },
+    {
+      "seq": 3,
+      "type": "investigation.context",
+      "summary": "unidentified_payment on sigHarness… · Unverified SPL token 21iB…w2Lj · 300.00"
+    },
+    {
+      "seq": 4,
+      "type": "model.turn",
+      "summary": "Turn 1: the model requested find_candidate_invoices"
+    },
+    {
+      "seq": 5,
+      "type": "tool.called",
+      "summary": "find_candidate_invoices → 1 candidate(s) within 100 cents"
+    },
+    {
+      "seq": 6,
+      "type": "model.turn",
+      "summary": "Turn 2: the model requested get_invoice"
+    },
+    {
+      "seq": 7,
+      "type": "tool.called",
+      "summary": "get_invoice → INV-HARNESS-0001 · 300.00 open"
+    },
+    {
+      "seq": 8,
+      "type": "model.turn",
+      "summary": "Turn 3: the model requested evaluate_settlement_policy"
+    },
+    {
+      "seq": 9,
+      "type": "tool.called",
+      "summary": "evaluate_settlement_policy → would credit 300.00 · settles"
+    },
+    {
+      "seq": 10,
+      "type": "model.turn",
+      "summary": "Turn 4: the model returned a finding"
+    },
+    {
+      "seq": 11,
+      "type": "finding.validated",
+      "summary": "Validated finding after 4 turn(s): awaiting_approval"
+    },
+    {
+      "seq": 12,
+      "type": "policy.gate_passed",
+      "summary": "Policy gate passed: human approval required"
+    },
+    {
+      "seq": 13,
+      "type": "proposal.awaiting_approval",
+      "summary": "Proposal recorded: credit 30000 cents to INV-HARNESS-0001. Awaiting a human decision."
+    },
+    {
+      "seq": 14,
+      "type": "proposal.approved",
+      "summary": "Approved by operator:local-harness: 30000 cents credited to the invoice and journaled."
+    }
+  ]
+}
