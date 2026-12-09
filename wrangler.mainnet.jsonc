@@ -29,8 +29,9 @@
       "migrations_dir": "migrations"
     }
   ],
-  // Ingestion only. Investigation is operator-triggered, as on Devnet.
-  "triggers": { "crons": ["*/15 * * * *"] },
+  // Completed historical Mainnet demonstration: scheduled ingestion is disabled so fund recovery
+  // transactions can never alter or contaminate the verified final accounting state.
+  "triggers": { "crons": [] },
   "vars": {
     "MERCHANT_ID": "merchant-elastic-banana-mainnet",
     "MERCHANT_NAME": "Elastic Banana Studio",
@@ -48,7 +49,11 @@
     "PRICE_MAX_AGE_SECONDS": "3600",
     "CANDIDATE_WINDOW_CENTS": "100",
     "COINGECKO_HOST": "pro-api.coingecko.com",
-    "INGEST_ENABLED": "1",
+    // Ledger frozen prior to owner-authorized fund recovery (no chain ingestion or mutations).
+    "INGEST_ENABLED": "0",
+    "PAYMENT_REQUESTS_DISABLED": "1",
+    // Flip to "completed_funds_recovered" once owner-authorized fund recovery is confirmed on chain.
+    "DEMO_STATUS": "completed_awaiting_recovery",
     "MAX_RPC_CALLS_PER_RUN": "40",
     "MAX_PRICE_CALLS_PER_RUN": "6",
     "OPENROUTER_MODEL": "anthropic/claude-sonnet-5.5",

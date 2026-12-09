@@ -45,6 +45,10 @@ export interface Env {
   readonly MAX_COST_MICROS_PER_INVESTIGATION?: string;
   readonly PHASE2_INFERENCE_CAP_MICROS?: string;
   readonly MAX_PRICE_CALLS_PER_INVESTIGATION?: string;
+  /** Disable actionable Solana Pay URIs and QR codes for retired demonstration wallets. */
+  readonly PAYMENT_REQUESTS_DISABLED?: string;
+  /** Public demonstration lifecycle banner state: live | completed_awaiting_recovery | completed_funds_recovered. */
+  readonly DEMO_STATUS?: string;
 }
 
 export interface Settings {
@@ -74,6 +78,8 @@ export interface Settings {
   readonly openRouterBaseUrl: string;
   readonly investigationsEnabled: boolean;
   readonly maxInvestigationsPerRun: number;
+  readonly paymentRequestsDisabled: boolean;
+  readonly demoStatus: "live" | "completed_awaiting_recovery" | "completed_funds_recovered";
   readonly investigationLimits: {
     readonly maxTurns: number;
     readonly maxToolCalls: number;
@@ -87,6 +93,14 @@ export interface Settings {
 }
 
 export class ConfigError extends Error {}
+
+function parseDemoStatus(raw?: string): Settings["demoStatus"] {
+  const value = (raw ?? "live").trim();
+  if (value === "live" || value === "completed_awaiting_recovery" || value === "completed_funds_recovered") {
+    return value;
+  }
+  throw new ConfigError(`unsupported DEMO_STATUS: ${value}`);
+}
 
 function required(env: Env, key: keyof Env): string {
   const value = env[key];
@@ -181,6 +195,8 @@ export function loadSettings(env: Env): Settings {
     openRouterBaseUrl: env.OPENROUTER_BASE_URL?.trim() || "https://openrouter.ai/api/v1",
     investigationsEnabled: (env.INVESTIGATIONS_ENABLED ?? "1") === "1",
     maxInvestigationsPerRun: intOr(env, "MAX_INVESTIGATIONS_PER_RUN", 2),
+    paymentRequestsDisabled: (env.PAYMENT_REQUESTS_DISABLED ?? "0") === "1",
+    demoStatus: parseDemoStatus(env.DEMO_STATUS),
     investigationLimits: {
       maxTurns: intOr(env, "MAX_TURNS_PER_INVESTIGATION", 6),
       maxToolCalls: intOr(env, "MAX_TOOL_CALLS_PER_INVESTIGATION", 8),

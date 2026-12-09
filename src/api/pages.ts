@@ -1,6 +1,8 @@
 /** Server-rendered pages for the Phase 1 workflow. */
 
 import type { ExceptionRow, InvoiceRow, JournalRow, PaymentView } from "../db/rows.ts";
+import { redactSecretsInText } from "../core/redact.ts";
+import { FAVICON_DATA_URI } from "./brand.ts";
 import { esc, isoTime, shortKey, statusPill, usd } from "./html.ts";
 import { layout, minimalLayout } from "./layout.ts";
 import { dispositionTone, prettyDisposition } from "./landing.ts";
@@ -185,7 +187,43 @@ function prettyStats(statsJson: string | null): string {
   }
 }
 
-export function invoiceTable(invoices: readonly InvoiceRow[]): string {
+function basePath(ctx: PageContext): string {
+  return (ctx.mode ?? "app") === "public" ? "/demo" : "/app";
+}
+
+/** Redacts operator identifiers and any credential-like strings before public rendering. */
+export function sanitizePublicDetail(detailJson: string): string {
+  try {
+    const parsed = JSON.parse(detailJson) as unknown;
+    const scrub = (value: unknown): unknown => {
+      if (typeof value === "string") {
+        if (value.startsWith("operator:")) return "the merchant";
+        return redactSecretsInText(value);
+      }
+      if (Array.isArray(value)) return value.map(scrub);
+      if (value && typeof value === "object") {
+        const out: Record<string, unknown> = {};
+        for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+          out[key] = key === "decidedBy" && typeof item === "string" && item !== "policy:auto" ? "the merchant" : scrub(item);
+        }
+        return out;
+      }
+      return value;
+    };
+    return redactSecretsInText(JSON.stringify(scrub(parsed)));
+  } catch {
+    return redactSecretsInText(detailJson).replace(/operator:[A-Za-z0-9 _.-]+/g, "the merchant");
+  }
+}
+
+function formatPriceMicros(raw: unknown): string {
+  if (raw === null || raw === undefined || raw === "") return "—";
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return String(raw);
+  return `$${(num / 1_000_000).toFixed(4)}`;
+}
+
+export function invoiceTable(invoices: readonly InvoiceRow[], base = "/app"): string {
   if (invoices.length === 0) return `<div class="card empty">No invoices yet.</div>`;
   return `<div class="card" style="padding:0"><div class="table-scroll"><table>
     <thead><tr><th>Invoice</th><th>Status</th><th>Due</th><th>Paid</th><th>Outstanding</th><th>Issued</th></tr></thead>
@@ -193,7 +231,7 @@ export function invoiceTable(invoices: readonly InvoiceRow[]): string {
       .map((invoice) => {
         const outstanding = Math.max(invoice.amount_due_cents - invoice.paid_cents, 0);
         return `<tr>
-          <td><a href="/app/invoices/${esc(invoice.id)}">${esc(invoice.invoice_number)}</a><div class="note">${esc(invoice.memo_label)}</div></td>
+          <td><a href="${base}/invoices/${encodeURIComponent(invoice.id)}">${esc(invoice.invoice_number)}</a><div class="note">${esc(invoice.memo_label)}</div></td>
           <td>${statusPill(invoice.status)}</td>
           <td>${usd(invoice.amount_due_cents)}</td>
           <td>${usd(invoice.paid_cents)}${invoice.tolerance_applied_cents > 0 ? `<div class="note">${usd(invoice.tolerance_applied_cents)} tolerance</div>` : ""}</td>
@@ -204,34 +242,35 @@ export function invoiceTable(invoices: readonly InvoiceRow[]): string {
       .join("")}</tbody></table></div></div>`;
 }
 
-export function paymentTable(payments: readonly PaymentView[]): string {
+export function paymentTable(payments: readonly PaymentView[], base = "/app"): string {
   if (payments.length === 0) return `<div class="card empty">No payments discovered yet.</div>`;
   return `<div class="card" style="padding:0"><div class="table-scroll"><table>
     <thead><tr><th>Signature</th><th>Asset</th><th>Amount</th><th>Value</th><th>State</th><th>Invoice</th></tr></thead>
     <tbody>${payments
       .map(
         (payment) => `<tr>
-        <td><a href="/app/payments/${esc(payment.id)}" class="mono">${esc(shortKey(payment.signature, 8, 8))}</a><div class="note">slot ${payment.slot} · ${esc(isoTime(payment.block_time))}</div></td>
+        <td><a href="${base}/payments/${encodeURIComponent(payment.id)}" class="mono">${esc(shortKey(payment.signature, 8, 8))}</a><div class="note">slot ${payment.slot} · ${esc(isoTime(payment.block_time))}</div></td>
         <td class="mono">${esc(shortKey(payment.mint, 8, 6))}</td>
         <td class="mono">${esc(payment.amount_minor)}<div class="note">${payment.mint_decimals} dp</div></td>
         <td>${usd(payment.value_cents)}</td>
         <td>${statusPill(payment.state)}</td>
-        <td>${payment.invoice_number ? esc(payment.invoice_number) : '<span class="note">unallocated</span>'}</td>
+        <td>${payment.invoice_number && payment.invoice_id ? `<a href="${base}/invoices/${encodeURIComponent(payment.invoice_id)}">${esc(payment.invoice_number)}</a>` : payment.invoice_number ? esc(payment.invoice_number) : '<span class="note">unallocated</span>'}</td>
       </tr>`,
       )
       .join("")}</tbody></table></div></div>`;
 }
 
 export function invoicesPage(ctx: PageContext, invoices: readonly InvoiceRow[]): string {
+  const base = basePath(ctx);
   return shell(
     ctx,
     "Invoices",
-    "/app/invoices",
+    `${base}/invoices`,
     `<div class="row" style="justify-content:space-between;align-items:flex-end">
-       <div><h1>Invoices</h1><p class="lede">USD amounts, paid in crypto to your own wallet.</p></div>
+       <div><h1>Invoices</h1><p class="lede">USD amounts, paid in crypto directly to the merchant's own wallet.</p></div>
        ${ctx.admin ? `<a href="/app/invoices/new"><button type="button">New invoice</button></a>` : ""}
      </div>
-     ${invoiceTable(invoices)}`,
+     ${invoiceTable(invoices, base)}`,
   );
 }
 
@@ -272,13 +311,39 @@ export function invoiceDetailPage(
     payUrl: string;
     solanaPayUri: string;
     qrPath: string;
+    paymentRequestsDisabled?: boolean;
   },
 ): string {
+  const base = basePath(ctx);
   const outstanding = Math.max(input.invoice.amount_due_cents - input.invoice.paid_cents, 0);
+  const disabled = input.paymentRequestsDisabled === true;
+  const paymentRequestCard = disabled
+    ? `<div class="card">
+        <h2 style="margin-top:0">Payment request disabled</h2>
+        <div class="banner info" style="margin-top:10px">Actionable Solana Pay QR codes and payment URIs are disabled for this completed demonstration so funds are never sent to a retired demonstration wallet.</div>
+        <dl class="kv">
+          <dt>Historical reference</dt><dd class="mono">${esc(input.invoice.reference)}</dd>
+          <dt>Accepted assets</dt><dd class="mono">${esc((JSON.parse(input.invoice.accepted_mints_json) as string[]).join(", "))}</dd>
+        </dl>
+      </div>`
+    : `<div class="card">
+        <h2 style="margin-top:0">Payment request</h2>
+        <div class="row" style="align-items:flex-start;gap:24px">
+          <div style="background:#fff;padding:8px;border:1px solid var(--line);border-radius:8px"><img src="${esc(input.qrPath)}" alt="Solana Pay QR code" width="170" height="170"></div>
+          <div style="flex:1;min-width:260px">
+            <dl class="kv">
+              <dt>Reference</dt><dd class="mono">${esc(input.invoice.reference)}</dd>
+              <dt>Solana Pay URL</dt><dd class="mono" style="font-size:12px">${esc(input.solanaPayUri)}</dd>
+              <dt>Public page</dt><dd><a href="${esc(input.payUrl)}">${esc(input.payUrl)}</a></dd>
+              <dt>Accepts</dt><dd class="mono">${esc((JSON.parse(input.invoice.accepted_mints_json) as string[]).join(", "))}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>`;
   return shell(
     ctx,
     input.invoice.invoice_number,
-    "/app/invoices",
+    `${base}/invoices`,
     `<div class="row" style="justify-content:space-between;align-items:flex-start">
        <div><h1>${esc(input.invoice.invoice_number)}</h1>
        <p class="lede">${esc(input.invoice.memo_label)} · issued ${esc(input.invoice.issued_at.slice(0, 10))}</p></div>
@@ -289,31 +354,19 @@ export function invoiceDetailPage(
        <div class="stat"><div class="k">Paid</div><div class="v">${usd(input.invoice.paid_cents)}</div>${input.invoice.tolerance_applied_cents > 0 ? `<div class="note">incl. ${usd(input.invoice.tolerance_applied_cents)} tolerance</div>` : ""}</div>
        <div class="stat"><div class="k">Outstanding</div><div class="v">${usd(outstanding)}</div></div>
      </div>
-     <div class="card">
-       <h2 style="margin-top:0">Payment request</h2>
-       <div class="row" style="align-items:flex-start;gap:24px">
-         <div style="background:#fff;padding:8px;border:1px solid var(--line);border-radius:8px"><img src="${esc(input.qrPath)}" alt="Solana Pay QR code" width="170" height="170"></div>
-         <div style="flex:1;min-width:260px">
-           <dl class="kv">
-             <dt>Reference</dt><dd class="mono">${esc(input.invoice.reference)}</dd>
-             <dt>Solana Pay URL</dt><dd class="mono" style="font-size:12px">${esc(input.solanaPayUri)}</dd>
-             <dt>Public page</dt><dd><a href="${esc(input.payUrl)}">${esc(input.payUrl)}</a></dd>
-             <dt>Accepts</dt><dd class="mono">${esc((JSON.parse(input.invoice.accepted_mints_json) as string[]).join(", "))}</dd>
-           </dl>
-         </div>
-       </div>
-     </div>
+     ${paymentRequestCard}
      <h2>Payments applied</h2>
-     ${paymentTable(input.payments)}`,
+     ${paymentTable(input.payments, base)}`,
   );
 }
 
 export function paymentsPage(ctx: PageContext, payments: readonly PaymentView[]): string {
+  const base = basePath(ctx);
   return shell(
     ctx,
     "Payments",
-    "/app/payments",
-    `<h1>Payments</h1><p class="lede">Every row is a verified on-chain credit to your wallet. Open one to see its evidence.</p>${paymentTable(payments)}`,
+    `${base}/payments`,
+    `<h1>Payments</h1><p class="lede">Every row is a verified on-chain credit to the merchant's wallet. Open any payment to inspect its CoinGecko valuation evidence, explorer links and accounting journal.</p>${paymentTable(payments, base)}`,
   );
 }
 
@@ -322,6 +375,7 @@ export function paymentDetailPage(
   input: {
     payment: PaymentView;
     exception: ExceptionRow | null;
+    investigationId?: string | null;
     valuations: readonly Record<string, unknown>[];
     journal: readonly JournalRow[];
     explorerUrl: string;
@@ -330,19 +384,22 @@ export function paymentDetailPage(
     evidenceCapturedAt: string | null;
   },
 ): string {
+  const base = basePath(ctx);
+  const publicView = (ctx.mode ?? "app") === "public";
   const p = input.payment;
   const memoFlag = p.memo ? `<div class="banner" style="border-left-color:#c6d3e6;background:#eff3fa"><strong>Memo (untrusted data)</strong><div class="mono">${esc(p.memo)}</div><div class="note">Recorded verbatim as data. It is never read as an instruction.</div></div>` : "";
+  const exceptionHref = publicView ? "/demo/exceptions" : "/app/attention";
   return shell(
     ctx,
     `Payment ${shortKey(p.signature, 8, 8)}`,
-    "/app/payments",
+    `${base}/payments`,
     `<h1>Payment</h1>
      <p class="lede mono">${esc(p.signature)}</p>
      ${memoFlag}
      <div class="grid">
        <div class="stat"><div class="k">Amount received</div><div class="v mono">${esc(p.amount_minor)}</div><div class="note">base units · ${p.mint_decimals} dp</div></div>
        <div class="stat"><div class="k">Valued</div><div class="v">${usd(p.value_cents)}</div><div class="note">${esc(p.valuation_reason ?? "not valued")}</div></div>
-       <div class="stat"><div class="k">Allocated</div><div class="v">${usd(p.allocated_cents)}</div><div class="note">${p.invoice_number ? esc(p.invoice_number) : "unallocated"}</div></div>
+       <div class="stat"><div class="k">Allocated</div><div class="v">${usd(p.allocated_cents)}</div><div class="note">${p.invoice_number && p.invoice_id ? `<a href="${base}/invoices/${encodeURIComponent(p.invoice_id)}">${esc(p.invoice_number)}</a>` : p.invoice_number ? esc(p.invoice_number) : "unallocated"}</div></div>
        <div class="stat"><div class="k">Excess</div><div class="v">${usd(p.excess_cents)}</div><div class="note">never absorbed</div></div>
      </div>
      <div class="card">
@@ -365,46 +422,64 @@ export function paymentDetailPage(
          <a href="${esc(input.solscanUrl)}" rel="noreferrer noopener" target="_blank">Solscan ↗</a>
        </div>
      </div>
-     ${input.exception ? `<div class="card"><h2 style="margin-top:0">Exception</h2><p>${statusPill(input.exception.kind)} ${statusPill(input.exception.status)}</p><div class="mono note">${esc(input.exception.detail_json)}</div><p><a href="/app/attention">Back to the queue</a></p></div>` : ""}
+     ${input.exception ? `<div class="card"><h2 style="margin-top:0">Exception</h2><p>${statusPill(input.exception.kind)} ${statusPill(input.exception.status)}</p><div class="mono note">${esc(input.exception.detail_json)}</div><div class="row" style="margin-top:12px">${input.investigationId ? `<a class="btn small" href="${base}/investigations/${encodeURIComponent(input.investigationId)}">Open investigation timeline</a>` : ""}<a href="${exceptionHref}">${publicView ? "All exceptions" : "Back to the queue"}</a></div></div>` : ""}
      <div class="card">
-       <h2 style="margin-top:0">Valuation attempts</h2>
-       ${input.valuations.length === 0 ? `<div class="empty">No valuation attempts recorded.</div>` : `<table><thead><tr><th>#</th><th>Status</th><th>Reason</th><th>Value</th><th>Price</th><th>As of</th><th>Skew</th></tr></thead><tbody>${input.valuations
-         .map((v) => `<tr><td>${esc(v.attempt)}</td><td>${statusPill(String(v.status))}</td><td class="mono">${esc(v.reason_code)}</td><td>${usd(v.value_cents as number | null)}</td><td class="mono">${esc(v.price_usd_micros ?? "—")}</td><td class="mono">${v.price_as_of_unix ? esc(isoTime(Number(v.price_as_of_unix))) : "—"}</td><td class="mono">${esc(v.skew_seconds ?? "—")}s</td></tr>`)
-         .join("")}</tbody></table>`}
+       <h2 style="margin-top:0">Valuation evidence</h2>
+       ${input.valuations.length === 0 ? `<div class="empty">No valuation attempts recorded.</div>` : `<div class="table-scroll"><table><thead><tr><th>#</th><th>Source</th><th>Status</th><th>Reason</th><th>Value</th><th>Price</th><th>As of</th><th>Skew</th></tr></thead><tbody>${input.valuations
+         .map((v) => `<tr><td>${esc(v.attempt)}</td><td class="mono note">${esc(v.source ?? "—")}</td><td>${statusPill(String(v.status))}</td><td class="mono">${esc(v.reason_code)}</td><td>${usd(v.value_cents as number | null)}</td><td class="mono">${esc(formatPriceMicros(v.price_usd_micros))}</td><td class="mono">${v.price_as_of_unix ? esc(isoTime(Number(v.price_as_of_unix))) : "—"}</td><td class="mono">${v.skew_seconds !== null && v.skew_seconds !== undefined ? `${esc(v.skew_seconds)}s` : "—"}</td></tr>`)
+         .join("")}</tbody></table></div>`}
      </div>
      <div class="card">
-       <h2 style="margin-top:0">Journal</h2>
-       <table><thead><tr><th>When</th><th>Action</th><th>Detail</th></tr></thead><tbody>${input.journal
-         .map((row) => `<tr><td class="note">${esc(row.created_at)}</td><td class="mono">${esc(row.action)}</td><td class="mono note">${esc(row.detail_json)}</td></tr>`)
-         .join("")}</tbody></table>
+       <h2 style="margin-top:0">Auditable accounting journal</h2>
+       ${input.journal.length === 0 ? `<div class="empty">No journal entries recorded for this payment.</div>` : `<div class="table-scroll"><table><thead><tr><th>When</th><th>Action</th><th>Detail</th></tr></thead><tbody>${input.journal
+         .map((row) => `<tr><td class="note">${esc(row.created_at)}</td><td class="mono">${esc(row.action)}</td><td class="mono note" style="word-break:break-all">${esc(publicView ? sanitizePublicDetail(row.detail_json) : row.detail_json)}</td></tr>`)
+         .join("")}</tbody></table></div>`}
      </div>`,
   );
 }
 
-export function exceptionsPage(ctx: PageContext, exceptions: readonly ExceptionRow[], payments: readonly PaymentView[]): string {
+export function exceptionsPage(
+  ctx: PageContext,
+  exceptions: readonly ExceptionRow[],
+  payments: readonly PaymentView[],
+  investigationByExceptionId: ReadonlyMap<string, string> = new Map(),
+): string {
+  const base = basePath(ctx);
+  const publicView = (ctx.mode ?? "app") === "public";
   const byId = new Map(payments.map((p) => [p.id, p] as const));
   return shell(
     ctx,
     "Exceptions",
-    "/app/attention",
-    `<h1>Exceptions</h1><p class="lede">Payments LedgerHound will not decide alone: unreferenced, unsupported, unpriced or overpaid.</p>
-     ${exceptions.length === 0 ? `<div class="card empty">Nothing needs attention.</div>` : `<div class="card" style="padding:0"><div class="table-scroll"><table><thead><tr><th>Kind</th><th>Signature</th><th>Value</th><th>Reason codes</th><th>Opened</th></tr></thead><tbody>${exceptions
+    publicView ? "/demo/exceptions" : "/app/attention",
+    `<h1>Exceptions${publicView ? " and resolutions" : ""}</h1><p class="lede">Payments LedgerHound will not decide alone: unreferenced, unsupported, unpriced or overpaid.</p>
+     ${exceptions.length === 0 ? `<div class="card empty">No exceptions recorded on this deployment.</div>` : `<div class="card" style="padding:0"><div class="table-scroll"><table><thead><tr><th>Kind</th><th>Status</th><th>Payment</th><th>Value</th><th>Reason codes</th><th>Investigation</th><th>Opened</th></tr></thead><tbody>${exceptions
        .map((exception) => {
          const payment = byId.get(exception.payment_id);
-         return `<tr><td>${statusPill(exception.kind)}</td><td>${payment ? `<a href="/app/payments/${esc(payment.id)}" class="mono">${esc(shortKey(payment.signature, 8, 8))}</a>` : `<span class="mono">${esc(exception.payment_id)}</span>`}</td><td>${usd(payment?.value_cents ?? null)}</td><td class="mono note">${esc(exception.reason_codes_json)}</td><td class="note">${esc(exception.opened_at)}</td></tr>`;
+         const invId = investigationByExceptionId.get(exception.id);
+         return `<tr>
+           <td>${statusPill(exception.kind)}</td>
+           <td>${statusPill(exception.status)}${exception.status !== "open" ? `<div class="note">${esc(exception.updated_at.slice(0, 10))}</div>` : ""}</td>
+           <td>${payment ? `<a href="${base}/payments/${encodeURIComponent(payment.id)}" class="mono">${esc(shortKey(payment.signature, 8, 8))}</a>` : `<span class="mono">${esc(exception.payment_id)}</span>`}</td>
+           <td>${usd(payment?.value_cents ?? null)}</td>
+           <td class="mono note">${esc(exception.reason_codes_json)}</td>
+           <td>${invId ? `<a class="btn secondary small" href="${base}/investigations/${encodeURIComponent(invId)}">Timeline</a>` : '<span class="note">—</span>'}</td>
+           <td class="note">${esc(exception.opened_at)}</td>
+         </tr>`;
        })
        .join("")}</tbody></table></div>`}`,
   );
 }
 
 export function journalPage(ctx: PageContext, journal: readonly JournalRow[]): string {
+  const base = basePath(ctx);
+  const publicView = (ctx.mode ?? "app") === "public";
   return shell(
     ctx,
     "Journal",
-    "/app/journal",
-    `<h1>Reconciliation journal</h1><p class="lede">Append-only. Every accounting action, in order, with the evidence it relied on.</p>
+    `${base}/journal`,
+    `<h1>Auditable accounting journal</h1><p class="lede">Append-only. Every accounting action, in order, with the evidence it relied on.</p>
      ${journal.length === 0 ? `<div class="card empty">Empty.</div>` : `<div class="card" style="padding:0"><div class="table-scroll"><table><thead><tr><th>#</th><th>When</th><th>Entity</th><th>Action</th><th>Detail</th></tr></thead><tbody>${journal
-       .map((row) => `<tr><td class="mono">${row.seq}</td><td class="note">${esc(row.created_at)}</td><td class="mono note">${esc(row.entity_type)}:${esc(shortKey(row.entity_id, 10, 6))}</td><td class="mono">${esc(row.action)}</td><td class="mono note" style="max-width:520px;word-break:break-all">${esc(row.detail_json)}</td></tr>`)
+       .map((row) => `<tr><td class="mono">${row.seq}</td><td class="note">${esc(row.created_at)}</td><td class="mono note">${esc(row.entity_type)}:${esc(shortKey(row.entity_id, 10, 6))}</td><td class="mono">${esc(row.action)}</td><td class="mono note" style="max-width:520px;word-break:break-all">${esc(publicView ? sanitizePublicDetail(row.detail_json) : row.detail_json)}</td></tr>`)
        .join("")}</tbody></table></div>`}`,
   );
 }
@@ -452,26 +527,35 @@ export function publicPayPage(input: {
   solanaPayUri: string;
   qrPath: string;
   acceptedMints: readonly string[];
+  paymentRequestsDisabled?: boolean;
+  demoNotice?: string;
 }): string {
+  const disabled = input.paymentRequestsDisabled === true;
+  const body = disabled
+    ? `<div class="notice"><strong>Payment requests disabled.</strong> ${esc(input.demoNotice ?? "This is a completed historical demonstration and the demonstration receiving wallet has been retired. Do not send funds to this address.")}</div>
+  <p class="note"><a href="/demo">Explore the read-only demonstration →</a></p>`
+    : `<div class="qr"><img src="${esc(input.qrPath)}" alt="QR code for the Solana Pay request" width="210" height="210"></div>
+  <p class="note">Scan with a Solana wallet, or copy the request:</p>
+  <code class="uri">${esc(input.solanaPayUri)}</code>
+  <p class="note">Paying in: ${esc(input.acceptedMints.join(", "))}</p>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pay ${esc(input.invoiceNumber)} · ${esc(input.merchantName)}</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="${FAVICON_DATA_URI}">
+<title>${disabled ? "Retired payment request" : "Pay"} ${esc(input.invoiceNumber)} · ${esc(input.merchantName)}</title>
 <style>${publicCss()}</style></head><body>
 <main class="pay">
   <p class="eyebrow">${esc(input.merchantName)} · ${esc(input.network)}</p>
   <h1>${usd(input.outstandingCents > 0 ? input.outstandingCents : input.amountDueCents)}</h1>
   <p class="sub">${esc(input.invoiceNumber)} · <span class="pill">${esc(input.status)}</span></p>
-  <div class="qr"><img src="${esc(input.qrPath)}" alt="QR code for the Solana Pay request" width="210" height="210"></div>
-  <p class="note">Scan with a Solana wallet, or copy the request:</p>
-  <code class="uri">${esc(input.solanaPayUri)}</code>
-  <p class="note">Paying in: ${esc(input.acceptedMints.join(", "))}</p>
+  ${body}
   <footer>Payment goes directly to the merchant's wallet. LedgerHound never holds funds.</footer>
 </main></body></html>`;
 }
 
 function publicCss(): string {
   return `
-:root{--ink:#12100e;--muted:#6b645c;--line:#e2ddd6;--bg:#faf8f5}
+:root{--ink:#12100e;--muted:#6b645c;--line:#e2ddd6;--bg:#faf8f5;--forest:#16402F}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,-apple-system,"Segoe UI",sans-serif}
 .pay{max-width:520px;margin:0 auto;padding:48px 22px}
@@ -480,7 +564,9 @@ h1{font-size:40px;letter-spacing:-.03em;margin:0 0 6px}
 .sub{color:var(--muted);margin:0 0 26px}
 .pill{display:inline-block;padding:1px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:600}
 .qr{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:inline-block;margin-bottom:20px}
+.notice{background:#EDF2F8;border:1px solid #C6D3E6;border-left:4px solid #274A6E;border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:14px}
 .note{color:var(--muted);font-size:13px;margin:12px 0 6px}
+.note a{color:var(--forest);font-weight:600}
 .uri{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all}
 footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 `;
@@ -551,33 +637,37 @@ export function investigationsPage(
     limits: { readonly maxTurns: number; readonly maxToolCalls: number; readonly maxCostMicros: number };
   },
 ): string {
+  const base = basePath(ctx);
+  const publicView = (ctx.mode ?? "app") === "public";
   const scriptedNote =
     input.scriptedCalls > 0
       ? ` ${input.scriptedCalls} additional inference call(s) were made by the <em>scripted</em> test harness and are excluded from that figure because they cost nothing.`
       : "";
   const capNote = `Each case is capped at ${input.limits.maxTurns} model turns, ${input.limits.maxToolCalls} tool calls and $${(input.limits.maxCostMicros / 1_000_000).toFixed(2)} of inference.`;
-  const banner = input.providerConfigured
-    ? `<div class="banner" style="border-left-color:var(--info);background:#eff3fa">Investigating with <strong>${esc(input.modelName)}</strong>. ${capNote} Phase 2 inference spend so far: <strong>$${(input.spendMicros / 1_000_000).toFixed(4)}</strong>.${scriptedNote}</div>`
-    : `<div class="banner">No model credential is configured, so investigations will defer rather than run. Set <code>OPENROUTER_API_KEY</code> as a Worker secret to enable autonomous investigation. Nothing else in LedgerHound depends on it.${scriptedNote}</div>`;
+  const banner = publicView
+    ? `<div class="banner info">Persisted model-led investigations recorded with <strong>${esc(input.modelName)}</strong>. ${capNote} Recorded inference spend on this deployment: <strong>$${(input.spendMicros / 1_000_000).toFixed(4)}</strong>. Public browsing triggers zero model or market API calls.${scriptedNote}</div>`
+    : input.providerConfigured
+      ? `<div class="banner" style="border-left-color:var(--info);background:#eff3fa">Investigating with <strong>${esc(input.modelName)}</strong>. ${capNote} Phase 2 inference spend so far: <strong>$${(input.spendMicros / 1_000_000).toFixed(4)}</strong>.${scriptedNote}</div>`
+      : `<div class="banner">No model credential is configured, so investigations will defer rather than run. Set <code>OPENROUTER_API_KEY</code> as a Worker secret to enable autonomous investigation. Nothing else in LedgerHound depends on it.${scriptedNote}</div>`;
 
   return shell(
     ctx,
     "Investigations",
-    "/app/investigations",
+    `${base}/investigations`,
     `<h1>Investigations</h1>
-     <p class="lede">Each unresolved payment exception becomes an investigation. LedgerHound gathers evidence, explains what it found, and either recommends an action for your approval or escalates.</p>
+     <p class="lede">Each unresolved payment exception becomes an investigation. LedgerHound gathers evidence, explains what it found, and either recommends an action for merchant approval or escalates.</p>
      ${banner}
-     ${input.pendingApprovals > 0 ? `<div class="banner"><strong>${input.pendingApprovals}</strong> recommendation${input.pendingApprovals === 1 ? "" : "s"} waiting for your decision. Nothing has been credited yet.</div>` : ""}
-     <form method="post" action="/api/investigations/run" style="margin-bottom:18px"><button type="submit">Investigate now</button>
-       <span class="note" style="margin-left:12px">Runs the same autonomous pass the scheduler runs. No prompt required.</span></form>
+     ${input.pendingApprovals > 0 ? `<div class="banner"><strong>${input.pendingApprovals}</strong> recommendation${input.pendingApprovals === 1 ? "" : "s"} waiting for a merchant decision. Nothing has been credited yet.</div>` : ""}
+     ${!publicView ? `<form method="post" action="/api/investigations/run" style="margin-bottom:18px"><button type="submit">Investigate now</button>
+       <span class="note" style="margin-left:12px">Runs the same autonomous pass the scheduler runs. No prompt required.</span></form>` : ""}
      ${input.items.length === 0 ? `<div class="card empty">No investigations yet. An investigation is opened automatically when a payment needs explaining.</div>` : `<div class="card" style="padding:0"><div class="table-scroll"><table><thead><tr><th>State</th><th>Payment</th><th>Invoice</th><th>Value</th><th>What the agent concluded</th><th>Spend</th></tr></thead><tbody>${input.items
        .map(
          (item) => `<tr>
            <td>${statusPill(item.state)}</td>
-           <td class="mono">${esc(shortKey(item.signature, 8, 8))}<div class="note">${esc(item.createdAt)}</div></td>
+           <td class="mono"><a href="${base}/payments/${encodeURIComponent(item.paymentId)}">${esc(shortKey(item.signature, 8, 8))}</a><div class="note">${esc(item.createdAt)}</div></td>
            <td class="mono note">${esc(item.invoiceNumber ?? "—")}</td>
            <td>${esc(item.valueUsd ?? "unvalued")}</td>
-           <td><a href="/app/investigations/${esc(item.id)}">${esc(item.summary ?? "Open the timeline")}</a>
+           <td><a href="${base}/investigations/${encodeURIComponent(item.id)}">${esc(item.summary ?? "Open the timeline")}</a>
              ${item.proposalState === "awaiting_approval" ? `<div class="note">Waiting for approval: ${esc(item.proposedAmountUsd ?? "")}</div>` : ""}</td>
            <td class="note">${item.turns} turn(s), ${item.toolCalls} tool(s), $${(item.costMicros / 1_000_000).toFixed(4)}</td>
          </tr>`,
@@ -907,8 +997,8 @@ export function investigationDetailPage(ctx: PageContext, input: InvestigationDe
 
   return shell(
     ctx,
-    publicView ? "Investigation" : "Investigation",
-    publicView ? "/demo" : "/app/investigations",
+    "Investigation",
+    publicView ? "/demo/investigations" : "/app/investigations",
     `<h1>${publicView ? "How LedgerHound investigated this payment" : "Investigation"}</h1>
      <p class="lede">${esc(inv.stateDescription)}</p>
      ${answer}
@@ -923,7 +1013,7 @@ export function investigationDetailPage(ctx: PageContext, input: InvestigationDe
      ${evidenceCard}
      ${technical}
      ${!publicView && input.journalEntries.length > 0 ? `<div class="card"><h2 style="margin-top:0">Journal entries from this case</h2><div class="table-scroll"><table><thead><tr><th>Action</th><th>When</th><th>Detail</th></tr></thead><tbody>${input.journalEntries.map((entry) => `<tr><td class="mono">${esc(entry.action)}</td><td class="note">${esc(entry.createdAt)}</td><td class="mono note" style="word-break:break-all">${esc(entry.detailJson)}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
-     ${publicView ? `<p class="note">This is a read-only record. Nothing on this page can change LedgerHound's accounting state.</p>` : `<p class="note">Investigation id <span class="mono">${esc(inv.id)}</span></p>`}`,
+     ${publicView ? `<p class="note">This is a read-only record. Nothing on this page can change LedgerHound's accounting state. <a href="/demo/payments/${encodeURIComponent(inv.paymentId)}">Inspect payment evidence →</a> · <a href="/demo/journal">View auditable accounting journal →</a></p>` : `<p class="note">Investigation id <span class="mono">${esc(inv.id)}</span></p>`}`,
   );
 }
 

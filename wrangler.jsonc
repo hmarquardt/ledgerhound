@@ -19,9 +19,9 @@
   "compatibility_date": "2026-12-08",
   "observability": { "enabled": true },
   "triggers": {
-    // A floor on ingestion: frequent enough to feel live, cheap enough to stay
-    // inside the documented RPC budget (see MAX_RPC_CALLS_PER_RUN).
-    "crons": ["*/5 * * * *"]
+    // Completed public demonstration: scheduled ingestion is paused so the archived Devnet ledger
+    // stays deterministic and incurs zero ongoing RPC or CoinGecko API usage.
+    "crons": []
   },
   "d1_databases": [
     {
@@ -55,7 +55,9 @@
     // public endpoint. Any credential belongs in the secret store, never in this file.
 
     "COINGECKO_HOST": "pro-api.coingecko.com",
-    "INGEST_ENABLED": "1",
+    "INGEST_ENABLED": "0",
+    "PAYMENT_REQUESTS_DISABLED": "1",
+    "DEMO_STATUS": "live",
     "MAX_RPC_CALLS_PER_RUN": "40",
     "MAX_PRICE_CALLS_PER_RUN": "6",
     // Canonical origin for every absolute URL and for the indexable/preview decision.

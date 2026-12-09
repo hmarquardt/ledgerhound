@@ -71,6 +71,8 @@ export function landingPage(input: {
   readonly analyticsSiteId: string | null;
   /** False on a preview host: the canonical stays production, the page is not indexed. */
   readonly indexable: boolean;
+  /** Optional notice banner rendered under the header (e.g., completed Mainnet historical notice). */
+  readonly banner?: string;
 }): string {
   const proof = input.proof;
   const demoHref = input.demoEnabled ? "/demo" : "/login";
@@ -106,6 +108,7 @@ export function landingPage(input: {
     mode: "public",
     admin: input.admin,
     active: "/",
+    banner: input.banner,
     // The landing page is the one page a crawler should see: canonical, indexable, instrumented.
     originUrl: input.originUrl,
     pathname: "/",
@@ -143,7 +146,7 @@ export function landingPage(input: {
     <div class="step"><div class="n">02</div><h3>It is valued at the right moment</h3><p>The dollar value is calculated from historical market data at the time of payment, and the price, source and timestamp are stored with it.</p></div>
     <div class="step"><div class="n">03</div><h3>The invoice is matched</h3><p>If the payment carries the invoice's reference it reconciles automatically. If it does not, LedgerHound refuses to guess.</p></div>
     <div class="step"><div class="n">04</div><h3>The investigator explains</h3><p>An autonomous investigator gathers the evidence, weighs the plausible invoices and recommends an action — with the references to prove it.</p></div>
-    <div class="step"><div class="n">05</div><h3>You decide</h3><p>Anything that moves money waits for you. One button, one sentence of rationale, and an immutable record of who approved what.</p></div>
+    <div class="step"><div class="n">05</div><h3>You decide</h3><p>Anything that moves money waits for you. One button, one sentence of rationale, and an auditable record of who approved what.</p></div>
   </div>
 </section>
 
@@ -180,7 +183,7 @@ export function landingPage(input: {
     <div class="card"><h3 style="margin-top:0">What LedgerHound will not do</h3><p class="note" style="margin:0">It will not hold or move funds, guess which invoice an anonymous payment belongs to, settle an asset your policy does not accept, or apply an allocation without a human approval.</p></div>
     <div class="card"><h3 style="margin-top:0">What it is running on</h3><p class="note" style="margin:0">Solana ${esc(input.network)} for payment evidence, CoinGecko for historical valuation, and ${esc(proof.model)} as the investigator — chosen by measured evaluation rather than reputation.</p></div>
   </div>
-  <p class="note" style="margin-top:18px">Built for the CoinGecko × Superteam Solana “Long Tail” hackathon, AI Agents track. Demonstration figures are Devnet reference valuations of assets with no monetary value.</p>
+  <p class="note" style="margin-top:18px">Built for the CoinGecko × Superteam Solana “Long Tail” hackathon, AI Agents track. ${input.network === "mainnet-beta" ? "This is a completed historical Solana Mainnet demonstration using genuine Circle USDC and native SOL (payment requests disabled; read-only)." : "Demonstration figures are Devnet reference valuations of assets with no monetary value."}</p>
 </section>`,
   });
 }

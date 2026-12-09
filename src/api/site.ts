@@ -176,6 +176,8 @@ export function versionPayload(settings: Settings, now: string): Record<string, 
     coingeckoConfigured: Boolean(settings.coingeckoKey),
     ingestEnabled: settings.ingestEnabled,
     investigationsEnabled: settings.investigationsEnabled,
+    paymentRequestsDisabled: settings.paymentRequestsDisabled,
+    demoStatus: settings.demoStatus,
     analytics: settings.cflabSiteId ? "configured" : "disabled",
     servedAt: now,
   };

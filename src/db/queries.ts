@@ -82,6 +82,17 @@ export function listExceptions(db: D1Like, merchantId: string, status = "open"):
   );
 }
 
+/** Open and resolved exceptions together, so an audit or public demo can inspect resolutions too. */
+export function listAllExceptions(db: D1Like, merchantId: string, limit = 100): Promise<ExceptionRow[]> {
+  return all<ExceptionRow>(
+    db,
+    `SELECT * FROM exceptions WHERE merchant_id = ?
+      ORDER BY CASE status WHEN 'open' THEN 0 ELSE 1 END, opened_at DESC LIMIT ?`,
+    merchantId,
+    limit,
+  );
+}
+
 export function getException(db: D1Like, exceptionId: string): Promise<ExceptionRow | null> {
   return first<ExceptionRow>(db, `SELECT * FROM exceptions WHERE id = ?`, exceptionId);
 }

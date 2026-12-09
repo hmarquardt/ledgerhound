@@ -70,7 +70,21 @@ import {
 } from "./site.ts";
 import { FAVICON_SVG, brandMark } from "./brand.ts";
 import { landingPage } from "./landing.ts";
-import { demoIndexPage, demoInvestigationView, demoPageContext, loadDemoIndex } from "./demo.ts";
+import {
+  demoBanner,
+  demoExceptionsView,
+  demoIndexPage,
+  demoInvestigationView,
+  demoInvestigationsView,
+  demoInvoiceDetailView,
+  demoInvoicesView,
+  demoJournalView,
+  demoNoticeText,
+  demoPageContext,
+  demoPaymentDetailView,
+  demoPaymentsView,
+  loadDemoIndex,
+} from "./demo.ts";
 import { attentionView } from "./attention.ts";
 import { notFoundHtml } from "./pages.ts";
 import { EXPENSIVE_POLICY, LOGIN_POLICY, WRITE_POLICY, consume } from "./rateLimit.ts";
@@ -349,6 +363,7 @@ async function route(request: Request, services: Services): Promise<Response> {
     if (payMatch && method === "GET") {
       const invoice = await getInvoiceByReference(services.db, payMatch[1] as string);
       if (!invoice) return html(errorPage(404, "No payment request with that reference."), 404);
+      const disabled = services.settings.paymentRequestsDisabled;
       return html(
         publicPayPage({
           merchantName: services.settings.merchantName,
@@ -357,19 +372,33 @@ async function route(request: Request, services: Services): Promise<Response> {
           amountDueCents: invoice.amount_due_cents,
           outstandingCents: Math.max(invoice.amount_due_cents - invoice.paid_cents, 0),
           status: invoice.status,
-          solanaPayUri: paymentRequestUri(services, invoice),
+          solanaPayUri: disabled ? "" : paymentRequestUri(services, invoice),
           qrPath: `/pay/${invoice.reference}/qr.svg`,
           acceptedMints: JSON.parse(invoice.accepted_mints_json) as string[],
+          paymentRequestsDisabled: disabled,
+          demoNotice: demoNoticeText(services.settings),
         }),
       );
     }
 
     const qrMatch = /^\/pay\/([1-9A-HJ-NP-Za-km-z]{32,44})\/qr\.svg$/.exec(path);
     if (qrMatch && method === "GET") {
+      if (services.settings.paymentRequestsDisabled) {
+        return new Response("Payment requests are disabled for this completed demonstration.", {
+          status: 410,
+          headers: {
+            "content-type": "text/plain; charset=utf-8",
+            ...securityHeaders({ kind: "data", noindex: true, cacheControl: "no-store" }),
+          },
+        });
+      }
       const invoice = await getInvoiceByReference(services.db, qrMatch[1] as string);
       if (!invoice) return new Response("not found", { status: 404 });
       return new Response(qrSvg(paymentRequestUri(services, invoice)), {
-        headers: { "content-type": "image/svg+xml", "cache-control": "no-store" },
+        headers: {
+          "content-type": "image/svg+xml",
+          ...securityHeaders({ kind: "asset", noindex: true, cacheControl: "no-store" }),
+        },
       });
     }
 
@@ -407,6 +436,7 @@ async function route(request: Request, services: Services): Promise<Response> {
           analyticsSiteId: analyticsSiteId,
           indexable: !onPreviewHost,
           demoEnabled: true,
+          banner: services.settings.network === "mainnet-beta" ? demoBanner(services.settings) : undefined,
           proof: {
             payments: index.payments.length,
             investigations: index.investigations.length,
@@ -432,24 +462,53 @@ async function route(request: Request, services: Services): Promise<Response> {
         { indexable: !onPreviewHost },
       );
     }
-    if (path === "/demo" && method === "GET") {
-      const index = await loadDemoIndex(services);
-      return html(
-        demoIndexPage(services, demoPageContext(services, { originUrl: origin, analyticsSiteId, indexable: !onPreviewHost }), index),
-        200,
-        { indexable: !onPreviewHost },
-      );
-    }
-    const demoInvestigationMatch = /^\/demo\/investigations\/([A-Za-z0-9:._%-]{3,300})$/.exec(path);
-    if (demoInvestigationMatch && method === "GET") {
-      const view = await demoInvestigationView(services, safeDecode(demoInvestigationMatch[1] as string), {
-        originUrl: origin,
-        pathname: path,
-        analyticsSiteId,
-        indexable: !onPreviewHost,
-      });
-      if (!view.found) return html(notFoundPage(services), 404);
-      return html(view.html, 200, { indexable: !onPreviewHost });
+    if (path === "/demo" || path.startsWith("/demo/")) {
+      if (method !== "GET") {
+        return json({ error: "method_not_allowed", message: "The public demonstration is strictly read-only." }, 405, {
+          headers: { allow: "GET, HEAD" },
+        });
+      }
+      const demoOpts = { originUrl: origin, pathname: path, analyticsSiteId, indexable: !onPreviewHost };
+      if (path === "/demo") {
+        const index = await loadDemoIndex(services);
+        return html(demoIndexPage(services, demoPageContext(services, demoOpts), index), 200, {
+          indexable: !onPreviewHost,
+        });
+      }
+      if (path === "/demo/invoices") {
+        return html(await demoInvoicesView(services, demoOpts), 200, { indexable: !onPreviewHost });
+      }
+      const demoInvoiceMatch = /^\/demo\/invoices\/([A-Za-z0-9:._%-]{3,200})$/.exec(path);
+      if (demoInvoiceMatch) {
+        const view = await demoInvoiceDetailView(services, safeDecode(demoInvoiceMatch[1] as string), demoOpts);
+        if (!view.found) return html(notFoundPage(services), 404);
+        return html(view.html, 200, { indexable: !onPreviewHost });
+      }
+      if (path === "/demo/payments") {
+        return html(await demoPaymentsView(services, demoOpts), 200, { indexable: !onPreviewHost });
+      }
+      const demoPaymentMatch = /^\/demo\/payments\/([A-Za-z0-9:._%-]{3,240})$/.exec(path);
+      if (demoPaymentMatch) {
+        const view = await demoPaymentDetailView(services, safeDecode(demoPaymentMatch[1] as string), demoOpts);
+        if (!view.found) return html(notFoundPage(services), 404);
+        return html(view.html, 200, { indexable: !onPreviewHost });
+      }
+      if (path === "/demo/exceptions") {
+        return html(await demoExceptionsView(services, demoOpts), 200, { indexable: !onPreviewHost });
+      }
+      if (path === "/demo/investigations") {
+        return html(await demoInvestigationsView(services, demoOpts), 200, { indexable: !onPreviewHost });
+      }
+      const demoInvestigationMatch = /^\/demo\/investigations\/([A-Za-z0-9:._%-]{3,300})$/.exec(path);
+      if (demoInvestigationMatch) {
+        const view = await demoInvestigationView(services, safeDecode(demoInvestigationMatch[1] as string), demoOpts);
+        if (!view.found) return html(notFoundPage(services), 404);
+        return html(view.html, 200, { indexable: !onPreviewHost });
+      }
+      if (path === "/demo/journal") {
+        return html(await demoJournalView(services, demoOpts), 200, { indexable: !onPreviewHost });
+      }
+      return html(notFoundPage(services), 404);
     }
     // Old workspace links keep working: they are documented and screenshotted.
     if (method === "GET" && LEGACY_APP_REDIRECTS[path]) {
@@ -505,14 +564,14 @@ async function route(request: Request, services: Services): Promise<Response> {
     }
     if (path === "/app/invoices/new" && method === "GET") return html(await newInvoiceView(services));
     if (path === "/app/invoices" && method === "POST") return createInvoice(request, services);
-    const invoiceMatch = /^\/app\/invoices\/([A-Za-z0-9:_-]{3,120})$/.exec(path);
-    if (invoiceMatch && method === "GET") return invoiceDetailView(services, invoiceMatch[1] as string);
+    const invoiceMatch = /^\/app\/invoices\/([A-Za-z0-9:._%-]{3,200})$/.exec(path);
+    if (invoiceMatch && method === "GET") return invoiceDetailView(services, safeDecode(invoiceMatch[1] as string));
     if (path === "/app/payments" && method === "GET") {
       const merchant = await services.merchantPromise;
       return html(paymentsPage(pageContext(services, true), await listPayments(services.db, merchant.id, 100)));
     }
-    const paymentMatch = /^\/app\/payments\/([A-Za-z0-9:_-]{3,160})$/.exec(path);
-    if (paymentMatch && method === "GET") return paymentDetailView(services, paymentMatch[1] as string);
+    const paymentMatch = /^\/app\/payments\/([A-Za-z0-9:._%-]{3,240})$/.exec(path);
+    if (paymentMatch && method === "GET") return paymentDetailView(services, safeDecode(paymentMatch[1] as string));
     if (path === "/app/attention" && method === "GET") return html(await attentionView(services));
     if (path === "/app/exceptions" && method === "GET") return html(await exceptionsView(services));
     if (path === "/app/investigations" && method === "GET") {
@@ -913,8 +972,9 @@ async function invoiceDetailView(services: Services, invoiceId: string): Promise
       invoice,
       payments,
       payUrl: `${origin}/pay/${invoice.reference}`,
-      solanaPayUri: paymentRequestUri(services, invoice),
+      solanaPayUri: services.settings.paymentRequestsDisabled ? "" : paymentRequestUri(services, invoice),
       qrPath: `/pay/${invoice.reference}/qr.svg`,
+      paymentRequestsDisabled: services.settings.paymentRequestsDisabled,
     }),
   );
 }

@@ -62,8 +62,23 @@ const PUBLIC_NAV: ReadonlyArray<readonly [string, string]> = [
   ["/demo#investigations", "Investigations"],
 ];
 
+const DEMO_NAV: ReadonlyArray<readonly [string, string]> = [
+  ["/demo", "Overview"],
+  ["/demo/invoices", "Invoices"],
+  ["/demo/payments", "Payments"],
+  ["/demo/exceptions", "Exceptions"],
+  ["/demo/investigations", "Investigations"],
+  ["/demo/journal", "Journal"],
+];
+
 function navHtmlFor(options: LayoutOptions): string {
-  const nav = (options.mode ?? "app") === "app" ? APP_NAV : PUBLIC_NAV;
+  const mode = options.mode ?? "app";
+  const nav =
+    mode === "app"
+      ? APP_NAV
+      : options.active?.startsWith("/demo")
+        ? DEMO_NAV
+        : PUBLIC_NAV;
   return nav
     .map(([href, label]) =>
       options.active === href ? `<a href="${href}" aria-current="page">${label}</a>` : `<a href="${href}">${label}</a>`,
