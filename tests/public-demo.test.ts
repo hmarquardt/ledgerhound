@@ -146,6 +146,7 @@ test("Mainnet public demo exposes all verified records read-only with honest Mai
   assert.ok(timelineHtml.includes("CoinGecko"), "shows CoinGecko historical market evidence");
   assert.ok(timelineHtml.includes("resumed"), "shows interrupted execution recovery");
   assert.ok(timelineHtml.includes("the merchant"), "shows merchant approval anonymized");
+  assert.ok(!timelineHtml.includes("operator:Hank"), "timeline events never leak operator:Hank");
   assert.ok(!timelineHtml.includes('name="decision"'), "no approval form on public investigation");
 
   // Journal page shows all 20 entries with sanitized merchant attribution

@@ -38,6 +38,7 @@ import {
   journalPage,
   paymentDetailPage,
   paymentsPage,
+  sanitizePublicDetail,
 } from "./pages.ts";
 import type { PageContext } from "./pages.ts";
 import { investigationsView, loadInvestigationDetail } from "./investigationViews.ts";
@@ -468,17 +469,29 @@ export async function demoInvestigationView(
 ): Promise<{ found: boolean; html: string }> {
   const input = await loadInvestigationDetail(services, investigationId);
   if (!input) return { found: false, html: "" };
+  const sanitizeOperator = (value: string): string => value.replace(/operator:[A-Za-z0-9_.-]+/g, "the merchant");
+  const sanitizeDecider = (value: string | null): string | null =>
+    value === null ? null : value === "policy:auto" ? "policy:auto" : "the merchant";
+  const publicEvents = input.events.map((event) => ({
+    ...event,
+    summary: sanitizeOperator(event.summary),
+    detailJson: sanitizePublicDetail(event.detailJson),
+  }));
   // Re-identify the operator: a public reader needs to know a human decided, not who.
   const publicInput = input.proposal
     ? {
         ...input,
+        events: publicEvents,
         proposal: {
           ...input.proposal,
-          decidedBy: input.proposal.decidedBy ? "the merchant" : null,
-          decisions: input.proposal.decisions.map((decision) => ({ ...decision, decidedBy: "the merchant" })),
+          decidedBy: sanitizeDecider(input.proposal.decidedBy),
+          decisions: input.proposal.decisions.map((decision) => ({
+            ...decision,
+            decidedBy: sanitizeDecider(decision.decidedBy) ?? "the merchant",
+          })),
         },
         journalEntries: [],
       }
-    : { ...input, journalEntries: [] };
+    : { ...input, events: publicEvents, journalEntries: [] };
   return { found: true, html: investigationDetailPage(demoPageContext(services, options), publicInput) };
 }
