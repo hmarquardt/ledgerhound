@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T01:03:45.957Z",
+  "generatedAt": "2026-12-09T01:38:13.029Z",
   "base": "https://ledgerhound.hmarquardt.workers.dev",
   "version": {
     "app": "ledgerhound",
@@ -47,7 +47,7 @@
         "host": "api.devnet.solana.com",
         "ok": false,
         "httpStatus": 403,
-        "latencyMs": 166,
+        "latencyMs": 128,
         "bodySnippet": " {\"jsonrpc\":\"2.0\",\"error\":{\"code\": 403,\"message\":\"Your IP or provider is blocked from this endpoint\"}, \"id\": 1 } "
       },
       {
@@ -56,7 +56,7 @@
         "host": "devnet.helius-rpc.com",
         "ok": false,
         "httpStatus": 401,
-        "latencyMs": 91,
+        "latencyMs": 96,
         "bodySnippet": "Unauthorized"
       },
       {
@@ -65,7 +65,7 @@
         "host": "rpc.ankr.com",
         "ok": false,
         "httpStatus": 200,
-        "latencyMs": 133,
+        "latencyMs": 104,
         "bodySnippet": "{\"jsonrpc\": \"2.0\", \"error\": {\"code\": -32000, \"message\": \"Unauthorized: You must authenticate your request with an API key. Create an account on https://www.ankr"
       },
       {
@@ -74,7 +74,7 @@
         "host": "solana-devnet.api.onfinality.io",
         "ok": false,
         "httpStatus": 429,
-        "latencyMs": 178,
+        "latencyMs": 86,
         "bodySnippet": "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32029,\"message\":\"Too Many Requests, Please apply an OnFinality API key or contact us to receive a higher rate limit\"},\"id\":1}"
       },
       {
@@ -83,7 +83,7 @@
         "host": "rpc.devnet.soo.network",
         "ok": false,
         "httpStatus": 530,
-        "latencyMs": 63,
+        "latencyMs": 52,
         "bodySnippet": "error code: 1016 "
       },
       {
@@ -92,12 +92,12 @@
         "host": "solana-devnet.nodies.app",
         "ok": false,
         "httpStatus": 530,
-        "latencyMs": 79,
+        "latencyMs": 63,
         "bodySnippet": "error code: 1016 "
       }
     ],
     "anyUsable": false,
-    "ranAt": "2026-12-09T01:03:45.399Z"
+    "ranAt": "2026-12-09T01:38:12.355Z"
   },
   "checks": [
     {
