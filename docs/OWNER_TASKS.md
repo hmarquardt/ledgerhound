@@ -30,7 +30,15 @@ labelled `test-usd` everywhere and never described as USDC.
 
 ---
 
-## O-2 — Cloudflare deployment permissions
+## O-2 — Cloudflare deployment permissions — **RESOLVED 2026-12-09 (no action needed)**
+
+This is no longer a request. The owner's existing Wrangler **OAuth session** carries `workers (write)`
+and `d1 (write)`, which is how Dead Reckoning was deployed; the env-file API token in
+`~/.config/elasticbanana/cloudflare.env` is resource-scoped and was the wrong credential to test.
+Phase 3 provisioned D1 `ledgerhound`, applied migrations, set three Worker secrets and deployed
+<https://ledgerhound.hmarquardt.workers.dev> with it. See `docs/INFRA_REMEDIATION.md` §5b.
+
+
 
 **Why it needs a human.** The API token at `~/.config/elasticbanana/cloudflare.env`
 is active but has no visibility of D1 and no account membership listing
@@ -179,3 +187,36 @@ other.
 **Do not** create a Mainnet key for this Worker: Phase 2 requires no mainnet access.
 
 **Current status:** open; a free Devnet key is sufficient, no purchase required.
+
+---
+
+## O-8 — Custom domain publication (Phase 3, new)
+
+The route is written and commented in `wrangler.jsonc`:
+
+```jsonc
+// "routes": [{ "pattern": "ledgerhound.elasticbanana.com", "custom_domain": true }],
+```
+
+**What the owner must decide:** whether `ledgerhound.elasticbanana.com` goes live. Enabling it is one
+uncommented line plus `npx wrangler deploy`; Cloudflare provisions DNS and TLS for a Workers custom
+domain automatically, and the account's OAuth session already carries `workers_routes (write)`.
+
+**Why it was not done:** the brief reserves publication for explicit owner approval, and a custom
+domain is publication. The preview at `ledgerhound.<subdomain>.workers.dev` is authorised and live.
+
+**Status:** awaiting a one-word decision. No cost.
+
+## O-9 — Decide whether the demonstration shows a completed approval
+
+The five demonstrated cases currently end as `escalated` or `unsupported_asset`; none has an approved
+allocation, because approving requires a human identity and the demonstration is read-only. The
+approval *mechanism* is exercised by tests and by the Phase 1/2 evidence, but a judge looking only at
+the public demo cannot see a completed allocation in the timeline.
+
+**Options:** (a) leave it — the refusal is the product's point; (b) run one deliberate approval in the
+workspace against the demonstration data and let the public timeline show it (it would then display
+"the merchant approved …", with the operator's name withheld). Both are defensible; it is a
+product-truth decision, not a technical one.
+
+**Status:** awaiting owner preference. Cost: none.

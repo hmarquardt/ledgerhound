@@ -218,12 +218,71 @@ timeline UI, 118 tests and five genuine model-led traces — runs and is verifie
 
 ---
 
-## 6. Deployment authorisation: the exact owner actions
+## 5b. Phase 3 update: the deployment blocker was a credential source, not a permission
+
+**Resolved 2026-12-09.** Blocker A was diagnosed in Phase 3 and it was not what this document
+assumed. Measured facts:
+
+| Credential | Observation |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` in `~/.config/elasticbanana/cloudflare.env` | valid and active (`/user/tokens/verify`), but `GET /accounts/<id>/d1/database` returns `Authentication error` and a known Worker `GET` returns `403`. It is **resource-scoped** — the same shape of failure that was read as missing permission. |
+| Wrangler OAuth session (`~/Library/Preferences/.wrangler/config/default.toml`) | `whoami` lists account `b1aa…e557c` with `workers (write)`, `workers_scripts (write)`, `workers_routes (write)`, `d1 (write)`, `zone (read)`, `ssl_certs (write)`; `wrangler d1 list` returns the account's databases. |
+| Dead Reckoning | deployed under the same account with the same OAuth session (`.wrangler/cache/wrangler-account.json` names it) |
+
+So the "established working methodology" of the portfolio is the **OAuth session**, and the env-file
+token was never the deploy credential for Dead Reckoning either. Reusing the OAuth session, Phase 3
+provisioned and deployed without creating any new credential:
+
+```bash
+npx wrangler d1 create ledgerhound                      # ece76d9e-6ab6-476f-b6cd-4fd7a61779a8 (ENAM)
+npx wrangler d1 migrations apply ledgerhound --remote   # 0001, 0002
+npx wrangler secret put ADMIN_TOKEN --name ledgerhound  # + COINGECKO_API_KEY, OPENROUTER_API_KEY
+npx wrangler deploy                                     # https://ledgerhound.hmarquardt.workers.dev
+```
+
+The only remaining infrastructure dependency is Blocker B (§2) — a Devnet RPC endpoint that
+accepts Worker egress — re-measured from inside the deployed Worker with
+`GET /api/diagnostics/solana-egress` on 2026-12-09: `api.devnet.solana.com` 403, `devnet.helius-rpc.com`
+401, `rpc.ankr.com/solana_devnet` key required, `solana-devnet.api.onfinality.io/public` 429,
+`rpc.devnet.soo.network` and `solana-devnet.nodies.app` 530. No public endpoint accepts Cloudflare
+egress, and no Helius key exists on this machine to test the entitlement the brief assumed.
+
+### Shared infrastructure, independent state (owner-approved model)
+
+Elastic Banana is the shared umbrella; application state is not shared. LedgerHound reuses the
+Cloudflare account and OAuth session, the CoinGecko Analyst key, the OpenRouter key, GitHub
+authentication and the domain/DNS authorisation — and holds none of another project's state:
+
+| Resource | LedgerHound | Never |
+|---|---|---|
+| Worker | `ledgerhound` | `dead-reckoning-web`, `dead-reckoning-ingest`, `bananagate-gateway` |
+| D1 | `ledgerhound` (`ece76d9e…`) | any binding to `dead-reckoning-*` or `bananagate-*` |
+| Secrets | own `ADMIN_TOKEN`, own Worker-scoped copies of the shared keys | reading another project's secrets |
+| Cron | own `*/5`, investigations disabled | another project's trigger |
+| Accounting | own `model_usage` / `api_usage` / `rpc_usage` ledgers and budgets | a shared cost pool without metering |
+
+Verified unchanged during Phase 3 (versions identical before and after): `dead-reckoning-web`
+`f3adc896` (2026-12-08T20:59:55Z), `bananagate-gateway` `6c5804e0` (2026-12-05T22:20:39Z),
+`elasticbanana.com` untouched.
+
+### Date correction
+
+Earlier revisions of this document carried 2026-12-09/10 execution dates before those dates had
+occurred. The dates in this section are the recorded timestamps: provisioning and deploys on
+2026-12-08T23:5xZ → 2026-12-09T00:5xZ (UTC), as printed by `wrangler` and by `_started` fields in the
+deployment. Where an earlier date disagreed, this section wins.
+
+## 6. Deployment authorisation: the owner actions (status after Phase 3)
 
 Nothing below has been executed. Each item is a decision or a credential only the owner can
 provide, stated so that a single "go" can be given per item.
 
-### A-1 — Authorise the Cloudflare deploy (blocks everything hosted)
+### A-1 — Authorise the Cloudflare deploy — **RESOLVED 2026-12-09**
+
+No new credential was needed: the owner's existing Wrangler OAuth session carries `workers (write)`
+and `d1 (write)`, which is how Dead Reckoning was deployed too. See §5b. The Worker, database,
+migrations, secrets and deployment all exist; the preview is live at
+<https://ledgerhound.hmarquardt.workers.dev>. This item is kept for the record, not as a request.
 
 **Decision needed:** either a second API token (permissions in §1: Workers Scripts:Edit,
 D1:Edit, Account Settings:Read, User Details:Read — this account only) **or** an instruction to
@@ -241,10 +300,13 @@ npx wrangler deploy
 `ledgerhound.elasticbanana.com`. Observed failure today: `wrangler d1 create` cannot resolve an
 account id, and `wrangler deploy` returns "No access to the specified resource" (§1).
 
-### A-2 — Provide one dedicated Devnet RPC endpoint
+### A-2 — Provide one dedicated Devnet RPC endpoint — **STILL OPEN (the only blocker)**
 
 **Decision needed:** which provider/plan. A free Devnet key (Helius, QuickNode, Triton) or an
 own validator is sufficient; no purchase is authorised.
+
+**Re-measured from inside the deployed Worker on 2026-12-09** (`GET /api/diagnostics/solana-egress`):
+no public endpoint accepts Cloudflare egress, and no Helius key exists on this machine.
 
 **Why it is required, not optional:** `api.devnet.solana.com` returns
 `403 Your IP or provider is blocked from this endpoint` to Cloudflare egress. Verified from
@@ -270,7 +332,7 @@ Already enforced in code; listed here so the owner can rely on it rather than ta
 **Owner action:** none until a Mainnet phase is authorised — and then a separate decision, a
 separate policy and a separate database. A single `NETWORK` flip must never be enough.
 
-### A-4 — Provision production secrets
+### A-4 — Provision production secrets — **RESOLVED 2026-12-09**
 
 After A-1, four secrets, each Worker-scoped so no other script can read them:
 
@@ -284,7 +346,7 @@ After A-1, four secrets, each Worker-scoped so no other script can read them:
 The value in `.dev.vars` is a **development** credential and must not be reused as a production
 secret. Nothing secret is ever placed in `wrangler.jsonc`.
 
-### A-5 — Confirm the resources are independent
+### A-5 — Confirm the resources are independent — **DONE 2026-12-09**
 
 | Resource | Name | Must not share with |
 |---|---|---|
@@ -306,7 +368,7 @@ npx wrangler d1 list                                    # distinct ids
 `AGENTS.md` hard rule 7 forbids touching either project, and no file outside this repository has
 been modified.
 
-### A-6 — Authorise publication when ready (not now)
+### A-6 — Authorise publication — **OWNER DECISION, NOT REQUESTED**
 
 Repository visibility, the hackathon submission, the custom domain and any social post remain
 owner-only decisions (O-3). Phase 2.1 changes none of that.

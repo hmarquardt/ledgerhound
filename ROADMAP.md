@@ -124,3 +124,27 @@ Report: [docs/PHASE_2_1_MODEL_EVALUATION.md](docs/PHASE_2_1_MODEL_EVALUATION.md)
 
 Trading, swaps, custody, yield, fiat off-ramping, multi-chain support, and anything
 that would require the application to hold or move funds.
+
+## Phase 3 — product experience and hosted deployment (done, 2026-12-09)
+
+Report: [docs/PHASE_3_REPORT.md](docs/PHASE_3_REPORT.md).
+
+- [x] Design system, brand mark, favicon, 1200×630 social artwork
+- [x] Public landing page (the promise, the scenario, the roles, honest proof figures)
+- [x] Merchant workspace: overview, invoices, payments, attention, investigations, journal
+- [x] Investigation timeline as the flagship surface, with CoinGecko evidence made explicit
+- [x] Public read-only demonstration over the real persisted rows, sanitised and tested
+- [x] Access control verified by real unauthorised requests (8 refusals)
+- [x] Hosted deployment on the Elastic Banana account (Worker + D1, own secrets and cron)
+- [x] Hosted verification: 19/19 checks, hosted inference, hosted CoinGecko valuation
+- [x] Browser QA at 1280/834/390 with zero remaining problems
+- [x] 126 tests, typecheck clean, accounting invariants intact on hosted data
+- [ ] Hosted chain *discovery* — blocked on one Devnet RPC key that accepts Worker egress (O-5/O-7)
+- [ ] `ledgerhound.elasticbanana.com` — route written, awaiting owner approval (O-8)
+
+## Phase 4 — Mainnet demonstration (planned, not authorised)
+
+Plan: [docs/PHASE_4_MAINNET_PLAN.md](docs/PHASE_4_MAINNET_PLAN.md). Nine scenarios, ≤ $50 of
+reusable working capital, a separate Worker/D1/wallet/policy, and the central scene: an incoming
+payment that cannot be matched, investigated autonomously with CoinGecko evidence, ending in an
+actionable recommendation the merchant approves.

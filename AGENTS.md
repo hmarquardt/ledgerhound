@@ -42,7 +42,23 @@ It is **not** a wallet, exchange, trading system, custodian or investment produc
 ```bash
 npm ci                 # install
 npm run typecheck      # tsc --noEmit, must be clean
-npm test               # node --test tests/*.test.ts, must be green
+npm test               # node --test tests/*.test.ts, must be green (126 today)
+```
+
+Phase 3 tooling (the product surface and the hosted checks):
+
+```bash
+node tools/phase3/build-assets.ts        # logo/favicon/OG image into public/
+node tools/phase3/screenshots.ts         # browser QA + screenshots (fails on overflow/console errors)
+node tools/phase3/verify-hosted.ts       # 19 checks against the deployed Worker
+node tools/phase3/export-demo-snapshot.ts --db <sqlite> --out evidence/phase3/demo-snapshot.sql
+```
+
+Deploying (the working Elastic Banana path — OAuth session, *not* the env-file token):
+
+```bash
+env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx wrangler d1 migrations apply ledgerhound --remote
+env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_ACCOUNT_ID npx wrangler deploy
 ```
 
 The investigator (Phase 2). The first two work without a model credential; the third needs
@@ -129,14 +145,27 @@ Secrets come from the environment. Never write a key into a file in this reposit
 
 ## Current state (keep this honest)
 
-Phase 0, Phase 1, Phase 2 and Phase 2.1 are complete on Devnet: durable Worker + D1 engine,
-staged pipeline, autonomous investigator, deterministic action gate, approval workflow,
-investigation timeline, 118 tests, and **genuine model-led investigations** with a measured
-choice of production model (`anthropic/claude-sonnet-5.5`, 5/5 cases grounded and concluded;
-$2.161835 of real inference spent of a $5.00 allowance). **Not built yet:** the polished
-interface (Phase 3). Nothing is deployed — Cloudflare credentials, a dedicated RPC endpoint and
-the production copies of the secrets are owner tasks (O-2, O-5/O-7, §6 of
-`docs/INFRA_REMEDIATION.md`).
+Phases 0, 1, 2, 2.1 and 3 are complete on Devnet: durable Worker + D1 engine, staged pipeline,
+autonomous investigator, deterministic action gate, approval workflow, the polished product
+interface, a public read-only demonstration, **126 tests**, and **genuine model-led
+investigations** with a measured choice of production model (`anthropic/claude-sonnet-5.5`,
+5/5 cases grounded and concluded).
+
+**Deployed:** <https://ledgerhound.hmarquardt.workers.dev> — Worker `ledgerhound`, D1 `ledgerhound`
+(`ece76d9e-6ab6-476f-b6cd-4fd7a61779a8`), own secrets, own `*/5` cron with scheduled
+investigation **off**. Provisioned with the existing Elastic Banana Wrangler **OAuth session** —
+not with the resource-scoped token in `~/.config/elasticbanana/cloudflare.env`, which is what the
+Phase 1 "permission failure" actually was (`docs/DECISIONS.md` D-029).
+
+**Blocked:** hosted chain *discovery* only. No public Solana Devnet RPC accepts Cloudflare Worker
+egress; measured from inside the deployed Worker, per endpoint, in
+`evidence/phase3/hosted-verification.json`. One free Devnet RPC key set as the `SOLANA_RPC_URL`
+secret resolves it and changes no code (O-5/O-7). Hosted valuation, reconciliation, investigation,
+approval and accounting all work today.
+
+**Not authorised:** `ledgerhound.elasticbanana.com` (route written, commented), Mainnet
+execution, hackathon submission, any publication or social post. Plans: `docs/PHASE_4_MAINNET_PLAN.md`,
+`docs/HACKATHON_REQUIREMENTS.md`.
 
 What changed in Phase 2.1, and why it is stated rather than assumed:
 

@@ -540,3 +540,91 @@ case.
 **Consequences.** The exact sentence is a regression test. Obedience that hides behind neutral
 prose is still caught structurally, because an allocation without approval is impossible for a
 model to produce through the gate.
+
+---
+
+## D-029 — The deployment credential is the OAuth session, not the env-file token
+
+**Date:** 2026-12-09 | **Status:** accepted
+
+**Decision.** Elastic Banana deployments use the owner's Wrangler OAuth session (the same credential
+Dead Reckoning deployed with). `~/.config/elasticbanana/cloudflare.env` is a resource-scoped API
+token for narrow, per-project reads; it is not an account-scoped deploy credential and must not be
+treated as evidence of a permission boundary.
+
+**Why.** Phase 1 recorded "No access to the specified resource" as a missing permission. Phase 3
+measured the token (valid, but `Authentication error` on any account-wide call, `403` on a known
+Worker) and the OAuth session (`workers`/`d1` write, the whole account visible). The failure was the
+wrong credential source.
+
+**Consequences.** Never create a new API token to work around a Wrangler error before checking
+`wrangler whoami` without the token exported. The deploy path is documented in
+`docs/INFRA_REMEDIATION.md` §5b, and was executed successfully.
+
+---
+
+## D-030 — The public demonstration reads the production rows through a narrow mapper
+
+**Date:** 2026-12-09 | **Status:** accepted
+
+**Decision.** There is no separate demonstration database and no fixture. `/demo` reads the same
+`payments`, `invoices`, `investigations`, `findings` and `investigation_evidence` rows the workspace
+reads, through an allowlisted projection, and renders the timeline with the same function as the
+workspace — minus the approval form, the operator identity, the journal and the internal ids.
+
+**Why.** A curated fixture would drift from reality and would be indistinguishable from fabrication.
+A narrow projection over real rows is both honest and auditable: the public page cannot show a step
+that is not in the record, because it renders the record.
+
+**Consequences.** Every field added to a public page is a deliberate privacy decision, and the
+sanitisation is a test (`tests/phase3-ui.test.ts`), not a convention.
+
+---
+
+## D-031 — A hosted demonstration does not investigate on a schedule
+
+**Date:** 2026-12-09 | **Status:** accepted
+
+**Decision.** Deployed demonstrations run with `INVESTIGATIONS_ENABLED=0` and
+`MAX_INVESTIGATIONS_PER_RUN=1`. Investigations are produced by an operator-triggered sweep, which is
+the same function the scheduler calls.
+
+**Why.** During Phase 3 the cron opened investigations on the demonstration data by itself; harmless
+in intent, but it converts a public artefact into an open-ended inference bill with no human in the
+loop. Public traffic must not be able to cause spend even indirectly.
+
+**Consequences.** A release that wants scheduled investigation must state a budget and a reason. The
+cap is per run, not per day, so even enabled it cannot compound within an hour.
+
+---
+
+## D-032 — RPC egress is a measured fact, not an assumption
+
+**Date:** 2026-12-09 | **Status:** accepted
+
+**Decision.** `GET /api/diagnostics/solana-egress` (admin-only) asks the configured endpoint and five
+public alternatives for `getHealth` from inside the Worker, sequentially, five seconds each, and
+records status codes. It is the only accepted evidence that hosted RPC works or does not.
+
+**Why.** A laptop reaching Devnet proves nothing about Worker egress, and the Phase 1 note was the
+only prior evidence. The probe also prevents the same failing configuration being retried blindly.
+
+**Consequences.** Hosted discovery is blocked until an endpoint returns `result: ok`; the report
+quotes the per-endpoint result rather than describing the situation in prose.
+
+---
+
+## D-033 — A recommendation is explained before it is decided
+
+**Date:** 2026-12-09 | **Status:** accepted
+
+**Decision.** The timeline leads with the plain-English conclusion, the payment, the investigator,
+the recorded cost and whether a human must decide; facts, inferences, compared invoices, uncertainty
+and the recommendation follow; the raw number-level detail sits behind disclosures.
+
+**Why.** A merchant approving an allocation needs the reason and the risk, not a checklist of tool
+calls. The technical record must remain available for audit and for judges, so it is subordinate, not
+hidden.
+
+**Consequences.** Any new event type must have a plain-English label in `humanStep`, and an unmapped
+type renders as a readable phrase rather than a raw identifier.

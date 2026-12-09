@@ -1,79 +1,75 @@
-# Hackathon requirements
+# Hackathon submission requirements — verified
 
-What the submission must satisfy, what is verified, and what is still unknown.
-Primary sources and verification dates: [SOURCE_REGISTRY.md](SOURCE_REGISTRY.md) § 1.
+Retrieved 2026-12-09 from the organizer's listing and two independent trackers. The Phase 0 report
+noted that parts of the rubric and form were truncated on the public page; this document separates
+what was **read** from what is **inferred**, and never fills a gap with a guess.
 
-## Event facts (verified 2026-12-08)
+Sources:
 
-| Item | Value |
-|---|---|
-| Event | Long Tail: a CoinGecko API Hackathon on Solana |
-| Hosts | CoinGecko API + Superteam (listed on Superteam Earn) |
-| Track entered | **Long Tail: AI Agents with Coingecko Data** |
-| Build window | 1–15 December 2026 |
-| Winners announced | 22 December 2026 |
-| Track prizes | 1st $3,000 USDC + 1yr Lite · 2nd $2,000 USDC + 1yr Lite · 3rd $1,250 USDC + 1yr Lite · 4th & 5th 1yr Analyst |
-| API access | Complimentary Analyst key until 31 Dec 2026; claim by 12 Dec via the access form |
-| Entry rule | One project per track; a project can win once per track |
+1. Organizer listing — <https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data/>
+2. Organizer hackathon page — <https://superteam.fun/earn/hackathon/long-tail/>
+3. Tracker with the form fields — <https://earnkit.com/programs/long-tail-coingecko-solana-2026>
+4. Tracker with dates and locale notes — <https://hack123.henryht.sh/en/h/coingecko-superteam-long-tail-hackathon-2026>
 
-Note the prize structure: the plan components are subscriptions applied to the
-winner's own CoinGecko account, not cash. 4th and 5th place are plans only.
+## Verified
 
-## What judges are documented to look for
-
-Captured verbatim where possible:
-
-- **Usefulness** — "a real problem for a specific user. Would someone use it next
-  week?"
-- **CoinGecko data at work** — "the data drives the product, …" (the remainder of
-  this criterion was truncated in the retrieved page).
-
-The track description adds: "The best agents are grounded, with every number
-traceable to data rather than invented." And the track is explicitly not limited to
-trading agents: research, monitoring and reporting agents are equally welcome.
-
-## Documented disqualifiers
-
-- Slides, mock-ups or a concept video without a working build.
-- Mentioning CoinGecko without using the API meaningfully.
-- A template, starter or Builder Kit recipe with a new skin.
-- Leaked API keys.
-- Fabricated results.
-- The same project entered in several tracks.
-
-## How LedgerHound maps onto that
-
-| Requirement | LedgerHound response | Status |
+| Item | Value | Source |
 |---|---|---|
-| Working build | Engine, Devnet harness and reconciliation proof run and are tested | Phase 0 done; product surface in Phases 1–3 |
-| Real problem, specific user | Solopreneurs and small studios invoicing in USD and accepting crypto | Positioning fixed |
-| CoinGecko data drives decisions | Historical SOL/USD samples select the price used to settle a dollar invoice; missing/stale data blocks the decision | Implemented and proven for SOL |
-| Every number traceable | Reason codes + signature + slot + block time + price sample per decision | Implemented |
-| Not a reskin | Bespoke reconciliation engine, evidence model and product framing | — |
-| No leaked keys | Key read from env/secrets only; CI fails on committed key material | Enforced |
-| No fabricated results | Raw chain payloads committed; proof regenerated from them | Enforced by construction |
+| Track | "Long Tail: AI Agents with Coingecko Data" (one of four/five tracks) | 1 |
+| Deadline | **2026-12-15, 23:59:59 UTC** | 3 (explicit), 4 ("12月15日 23:59（UTC）") |
+| Build window | 2026-12-01T00:00:00Z → 2026-12-15T23:59:59Z | 3 |
+| Results | 2026-12-22 | 1, 2, 3 |
+| Eligibility | individuals and teams worldwide, subject to Superteam Earn terms and CoinGecko regional rules | 3 |
+| Existing work | may enter **only** with a new, clearly separate feature built from 1 Dec, described in the README | 3 |
+| Track exclusivity | one project, one track; different projects may enter different tracks | 1, 3 |
+| Public repository | required: "The public GitHub repo URL" | 3 |
+| Demo video | required: "up to 3 minutes (YouTube, Loom or X), viewable by anyone with the link" | 3 |
+| Pitch | required: project name + one-line pitch | 3 |
+| CoinGecko field | required: how the CoinGecko API is used | 3 |
+| Solana field | required: how the project uses Solana | 3 |
+| Team handles | required: team members' X handles | 3 |
+| Feedback field | optional | 3 |
+| CoinGecko must be core | "Coingecko API data must be a core part of the product" | 3 |
+| Solana required | "the project must use Solana" | 3 |
+| Complimentary key | Analyst plan until 2026-12-31, claimed through the access form (by 12 Dec) | 1 |
 
-## Actions still required (owner)
+## Verbatim judging text that is visible
 
-These cannot be completed by an agent and are tracked as blockers:
+> "What judges look for — Usefulness: a real problem for a specific user. Would someone use it next
+> week? Coingecko data at work: the data drives the product, …"
 
-1. **Claim the complimentary Analyst key** through the hackathon access form by
-   **12 December** if we want the plan's higher limits beyond the current
-   entitlement. (Current work uses the existing authorized Pro-tier entitlement.)
-2. **Optional but valuable:** one human step at https://faucet.circle.com
-   (Solana **Devnet**, then paste the merchant and customer addresses) to obtain
-   genuine Devnet USDC, which upgrades the SPL evidence from the self-issued test
-   token to real USDC with no code change.
-3. **Submission and publication** require explicit owner approval, including the
-   final form fields, repository visibility and any social post.
+> "Not considered for prizes — Slides, mock-ups or a concept video without a working build. Projects
+> that mention Coingecko but don't use the API in a meaningful way. A template, starter or Builder Kit
+> recipe with a new skin and little else. Leaked API keys, fabricated results, or one project entered
+> in several tracks."
 
-## Not yet verified
+## Not verified (stated, not assumed)
 
-- The complete judging rubric beyond the two captured criteria.
-- The exact submission form fields (repository URL, deployed URL, video, team
-  details, track selection).
-- Whether a public repository is mandatory (assumed, not confirmed; the repository
-  is independent and MIT-licensed in anticipation).
+The organizer's "What judges look for" paragraph is truncated on the public page after "the data
+drives the product, …". The remaining criteria — likely covering grounding, technical execution and
+presentation — could not be read from any of the four sources. **Nothing in this repository should be
+read as claiming knowledge of the hidden criteria.** The project optimises for the three visible
+signals: a real user with a real problem, CoinGecko data doing work that the product depends on, and a
+working build rather than a mock-up.
 
-These must be resolved from the authoritative submission form in Phase 5, before
-anything is submitted.
+## How LedgerHound maps to the verified items
+
+| Requirement | Where it is satisfied |
+|---|---|
+| Real problem, specific user | freelancers/small studios invoicing in crypto; the nine-scenario Mainnet plan is a receivable workflow, not a demo script |
+| CoinGecko drives the product | historical valuation is the only way an invoice denominated in dollars can be settled by a transfer denominated in SOL; the investigator selects the price tool itself, and its captures are persisted with endpoint, timestamps and digest |
+| Solana used | payments are verified from RPC transfer facts (not explorer scrapes); mint identity is an address; Solana Pay references drive matching |
+| Working build | hosted Worker + D1 at <https://ledgerhound.hmarquardt.workers.dev>, 126 tests, genuine investigations |
+| Nothing fabricated | every timeline is a persisted record; scripted traces are labelled `scripted` and none are published |
+| No leaked keys | secrets are Worker secrets; `.dev.vars`, `.env`, `.wallets/` are git-ignored and proven so |
+| Demo video | **not produced** — deliberately deferred until Mainnet evidence exists (owner decision) |
+
+## Submission checklist (draft, not submitted)
+
+- [ ] Repository URL (public, README describes the CoinGecko core use and the Solana integration)
+- [ ] One-line pitch: "LedgerHound — you run your business, we'll follow the money: autonomous accounts receivable for businesses that accept crypto."
+- [ ] Demo video ≤ 3 minutes (needs Mainnet evidence first)
+- [ ] CoinGecko-use paragraph
+- [ ] Solana-use paragraph
+- [ ] Team X handles
+- [ ] Owner approval to publish and submit
