@@ -141,21 +141,24 @@ jobs:
           npx wrangler deploy --var DEPLOY_COMMIT:${GITHUB_SHA} | tee /tmp/deploy.txt
           grep -oE 'Current Version ID: [0-9a-f-]+' /tmp/deploy.txt || true
 
-      - name: Wait for the production origin to answer
+      - name: Wait for the production origin to serve this commit
         run: |
-          # A Workers custom domain receives DNS and a certificate as part of the deploy, so a smoke
-          # test that runs in the same second fails with ENOTFOUND — a provisioning race, not a
-          # product failure. Wait for the origin to answer before asserting anything about it.
+          # Two provisioning races live here. A Workers custom domain receives DNS and a certificate
+          # as part of the deploy (so an immediate request can fail with ENOTFOUND), and a new Worker
+          # version takes a few seconds to be served everywhere (so an immediate request can return
+          # the *previous* version's /version.json, which is what broke the first two release runs).
+          # Wait for the origin to answer with the commit this run is releasing.
           for attempt in $(seq 1 36); do
-            status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 \
-              https://ledgerhound.elasticbanana.com/version.json || true)
-            if [ "$status" = "200" ]; then
-              echo "production origin answered 200 on attempt ${attempt}"
+            body=$(curl -s --max-time 8 https://ledgerhound.elasticbanana.com/version.json || true)
+            served=$(printf '%s' "$body" | sed -n 's/.*"commit": *"\([^"]*\)".*/\1/p')
+            if [ "$served" = "${GITHUB_SHA}" ]; then
+              echo "production origin is serving ${GITHUB_SHA} (attempt ${attempt})"
               exit 0
             fi
+            echo "attempt ${attempt}: served commit '${served:-<no response>}'"
             sleep 5
           done
-          echo '::error::production origin did not answer 200 within 180s'
+          echo "::error::production origin never served ${GITHUB_SHA} within 180s"
           exit 1
 
       - name: Production smoke test (production origin)
