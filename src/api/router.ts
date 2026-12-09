@@ -189,7 +189,7 @@ export async function handleRequest(request: Request, services: Services): Promi
     if (path === "/api/version") {
       return json({
         app: "ledgerhound",
-        version: "0.2.0-phase2",
+        version: "0.3.0-phase3",
         policyId: services.settings.policy.policyId,
         network: services.settings.network,
         ingestEnabled: services.settings.ingestEnabled,
