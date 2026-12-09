@@ -1,16 +1,18 @@
 {
-  "generatedAt": "2026-12-09T01:38:13.029Z",
+  "generatedAt": "2026-12-09T14:40:01.165Z",
   "base": "https://ledgerhound.hmarquardt.workers.dev",
   "version": {
     "app": "ledgerhound",
-    "version": "0.3.0-phase3",
-    "policyId": "ledgerhound-devnet-v1",
+    "version": "0.4.0-phase3.1",
+    "commit": "d5ad134b7ac8487a39ccac2f7191c8a0ab1fa28d",
     "network": "devnet",
-    "ingestEnabled": true,
-    "coingeckoConfigured": true,
-    "investigationsEnabled": false,
+    "policyId": "ledgerhound-devnet-v1",
     "modelProviderConfigured": true,
-    "model": "anthropic/claude-sonnet-5.5"
+    "coingeckoConfigured": true,
+    "ingestEnabled": true,
+    "investigationsEnabled": false,
+    "analytics": "disabled",
+    "servedAt": "2026-12-09T14:39:56.168Z"
   },
   "demoInvestigationLinks": 5,
   "sampledTimeline": "/demo/investigations/inv%3Aexc%3Apay%3Adevnet%3A5gJmvqye3QMpc2pdiFtRycbq8jJTidvmMfGGnRsyAYfjMzC49Un9cBeDNPDN9Z6XvhYTPgzufKeq4Sg1vaLwrNLP%3A0%3Aunidentified_payment%3Ab13124ebe68d",
@@ -47,7 +49,7 @@
         "host": "api.devnet.solana.com",
         "ok": false,
         "httpStatus": 403,
-        "latencyMs": 128,
+        "latencyMs": 115,
         "bodySnippet": " {\"jsonrpc\":\"2.0\",\"error\":{\"code\": 403,\"message\":\"Your IP or provider is blocked from this endpoint\"}, \"id\": 1 } "
       },
       {
@@ -56,7 +58,7 @@
         "host": "devnet.helius-rpc.com",
         "ok": false,
         "httpStatus": 401,
-        "latencyMs": 96,
+        "latencyMs": 285,
         "bodySnippet": "Unauthorized"
       },
       {
@@ -65,7 +67,7 @@
         "host": "rpc.ankr.com",
         "ok": false,
         "httpStatus": 200,
-        "latencyMs": 104,
+        "latencyMs": 89,
         "bodySnippet": "{\"jsonrpc\": \"2.0\", \"error\": {\"code\": -32000, \"message\": \"Unauthorized: You must authenticate your request with an API key. Create an account on https://www.ankr"
       },
       {
@@ -74,7 +76,7 @@
         "host": "solana-devnet.api.onfinality.io",
         "ok": false,
         "httpStatus": 429,
-        "latencyMs": 86,
+        "latencyMs": 438,
         "bodySnippet": "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32029,\"message\":\"Too Many Requests, Please apply an OnFinality API key or contact us to receive a higher rate limit\"},\"id\":1}"
       },
       {
@@ -83,7 +85,7 @@
         "host": "rpc.devnet.soo.network",
         "ok": false,
         "httpStatus": 530,
-        "latencyMs": 52,
+        "latencyMs": 135,
         "bodySnippet": "error code: 1016 "
       },
       {
@@ -92,12 +94,12 @@
         "host": "solana-devnet.nodies.app",
         "ok": false,
         "httpStatus": 530,
-        "latencyMs": 63,
+        "latencyMs": 16,
         "bodySnippet": "error code: 1016 "
       }
     ],
     "anyUsable": false,
-    "ranAt": "2026-12-09T01:38:12.355Z"
+    "ranAt": "2026-12-09T14:40:00.445Z"
   },
   "checks": [
     {
@@ -109,14 +111,14 @@
     {
       "id": "model",
       "claim": "the production investigator is configured from configuration, not code",
-      "ok": true,
-      "detail": "anthropic/claude-sonnet-5.5"
+      "ok": false,
+      "detail": "undefined"
     },
     {
       "id": "credentials",
       "claim": "model + market credentials are present in the deployment",
       "ok": true,
-      "detail": "{\"app\":\"ledgerhound\",\"version\":\"0.3.0-phase3\",\"policyId\":\"ledgerhound-devnet-v1\",\"network\":\"devnet\",\"ingestEnabled\":true,\"coingeckoConfigured\":true,\"investigationsEnabled\":false,\"modelProviderConfigured\":true,\"model\":\"anthropic/claude-sonnet-5.5\"}"
+      "detail": "{\"app\":\"ledgerhound\",\"version\":\"0.4.0-phase3.1\",\"commit\":\"d5ad134b7ac8487a39ccac2f7191c8a0ab1fa28d\",\"network\":\"devnet\",\"policyId\":\"ledgerhound-devnet-v1\",\"modelProviderConfigured\":true,\"coingeckoConfigured\":true,\"ingestEnabled\":true,\"investigationsEnabled\":false,\"analytics\":\"disabled\",\"servedAt\":\"2026-12-09T14:39:56.168Z\"}"
     },
     {
       "id": "unauth/app",
@@ -215,5 +217,12 @@
       "detail": "$0.694076"
     }
   ],
-  "failures": []
+  "failures": [
+    {
+      "id": "model",
+      "claim": "the production investigator is configured from configuration, not code",
+      "ok": false,
+      "detail": "undefined"
+    }
+  ]
 }

@@ -1,0 +1,9 @@
+{
+  "mode": "check-live",
+  "passed": true,
+  "error_count": 0,
+  "warning_count": 0,
+  "findings": [],
+  "invocation": "cd ~/elasticbanana && uv run --with playwright python tools/web_standard_check.py check-live --url https://ledgerhound.hmarquardt.workers.dev --routes '/','/demo' --expected-commit <sha> --no-require-analytics --browser --json",
+  "checkedAt": "2026-12-09T14:39:40.419738Z"
+}

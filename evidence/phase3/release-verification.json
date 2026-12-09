@@ -1,0 +1,500 @@
+{
+  "base": "https://ledgerhound.hmarquardt.workers.dev",
+  "generatedAt": "2026-12-09T14:37:35.796Z",
+  "checked": 82,
+  "failures": [],
+  "checks": [
+    {
+      "id": "version-json",
+      "claim": "/version.json is served",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "version-commit",
+      "claim": "the deployed commit matches the expected commit",
+      "ok": true,
+      "detail": "d5ad134b7ac8487a39ccac2f7191c8a0ab1fa28d vs d5ad134b7ac8487a39ccac2f7191c8a0ab1fa28d"
+    },
+    {
+      "id": "status/",
+      "claim": "/ returns 200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "favicon/",
+      "claim": "/ carries a percent-encoded inline SVG favicon",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "canonical/",
+      "claim": "/ declares an absolute https canonical",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/og:type",
+      "claim": "/ emits og:type",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/og:site_name",
+      "claim": "/ emits og:site_name",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/og:title",
+      "claim": "/ emits og:title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/og:description",
+      "claim": "/ emits og:description",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/og:url",
+      "claim": "/ emits og:url",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/og:image",
+      "claim": "/ emits og:image",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/og:image:width",
+      "claim": "/ emits og:image:width",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/og:image:height",
+      "claim": "/ emits og:image:height",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/og:image:alt",
+      "claim": "/ emits og:image:alt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "x/twitter:card",
+      "claim": "/ emits twitter:card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "x/twitter:title",
+      "claim": "/ emits twitter:title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "x/twitter:description",
+      "claim": "/ emits twitter:description",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "x/twitter:image",
+      "claim": "/ emits twitter:image",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "x/twitter:image:alt",
+      "claim": "/ emits twitter:image:alt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "robots-meta/",
+      "claim": "/ is indexable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "no-xrobots/",
+      "claim": "/ does not send X-Robots-Tag: noindex",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "analytics/",
+      "claim": "/ collector policy matches this origin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "status/demo",
+      "claim": "/demo returns 200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "favicon/demo",
+      "claim": "/demo carries a percent-encoded inline SVG favicon",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "canonical/demo",
+      "claim": "/demo declares an absolute https canonical",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/demoog:type",
+      "claim": "/demo emits og:type",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/demoog:site_name",
+      "claim": "/demo emits og:site_name",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/demoog:title",
+      "claim": "/demo emits og:title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/demoog:description",
+      "claim": "/demo emits og:description",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/demoog:url",
+      "claim": "/demo emits og:url",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/demoog:image",
+      "claim": "/demo emits og:image",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/demoog:image:width",
+      "claim": "/demo emits og:image:width",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/demoog:image:height",
+      "claim": "/demo emits og:image:height",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og/demoog:image:alt",
+      "claim": "/demo emits og:image:alt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "x/demotwitter:card",
+      "claim": "/demo emits twitter:card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "x/demotwitter:title",
+      "claim": "/demo emits twitter:title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "x/demotwitter:description",
+      "claim": "/demo emits twitter:description",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "x/demotwitter:image",
+      "claim": "/demo emits twitter:image",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "x/demotwitter:image:alt",
+      "claim": "/demo emits twitter:image:alt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "robots-meta/demo",
+      "claim": "/demo is indexable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "no-xrobots/demo",
+      "claim": "/demo does not send X-Robots-Tag: noindex",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "analytics/demo",
+      "claim": "/demo collector policy matches this origin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "og-image-absolute",
+      "claim": "og:image is an absolute https URL",
+      "ok": true,
+      "detail": "https://ledgerhound.hmarquardt.workers.dev/og.png?v=2026-12-09"
+    },
+    {
+      "id": "og-image-status",
+      "claim": "the social card returns 200 image/*",
+      "ok": true,
+      "detail": "200 image/png"
+    },
+    {
+      "id": "og-image-size",
+      "claim": "the social card is exactly 1200x630 raster",
+      "ok": true,
+      "detail": "{\"width\":1200,\"height\":630,\"kind\":\"png\"}"
+    },
+    {
+      "id": "og-image-http",
+      "claim": "the card URL is on the same origin as og:url",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "robots-status",
+      "claim": "/robots.txt is served",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": "robots-sitemap",
+      "claim": "robots.txt advertises the sitemap",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "robots-private",
+      "claim": "robots.txt disallows private surfaces",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "sitemap-status",
+      "claim": "/sitemap.xml is valid XML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "sitemap-public-only",
+      "claim": "the sitemap lists no private route",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "404-status",
+      "claim": "an unknown route returns 404",
+      "ok": true,
+      "detail": "HTTP 404"
+    },
+    {
+      "id": "404-noindex",
+      "claim": "the 404 is noindex",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "404-branded",
+      "claim": "the 404 is branded and navigable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "404-no-canonical",
+      "claim": "the 404 omits a canonical link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "404-no-analytics",
+      "claim": "the 404 loads no collector",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-csp/",
+      "claim": "/ sets a CSP without unsafe-eval",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-nosniff/",
+      "claim": "/ sets nosniff",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-frame/",
+      "claim": "/ refuses framing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-referrer/",
+      "claim": "/ sets a referrer policy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-permissions/",
+      "claim": "/ sets a permissions policy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-hsts/",
+      "claim": "/ sets HSTS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-noindex/",
+      "claim": "/ is not noindex",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-csp/app",
+      "claim": "/app sets a CSP without unsafe-eval",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-nosniff/app",
+      "claim": "/app sets nosniff",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-frame/app",
+      "claim": "/app refuses framing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-referrer/app",
+      "claim": "/app sets a referrer policy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-permissions/app",
+      "claim": "/app sets a permissions policy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-hsts/app",
+      "claim": "/app sets HSTS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-noindex/app",
+      "claim": "/app is noindex",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-csp/api/health",
+      "claim": "/api/health sets a CSP without unsafe-eval",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-nosniff/api/health",
+      "claim": "/api/health sets nosniff",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-frame/api/health",
+      "claim": "/api/health refuses framing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-referrer/api/health",
+      "claim": "/api/health sets a referrer policy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-permissions/api/health",
+      "claim": "/api/health sets a permissions policy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-hsts/api/health",
+      "claim": "/api/health sets HSTS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "hdr-noindex/api/health",
+      "claim": "/api/health is noindex",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "unauth-GET-/app",
+      "claim": "GET /app refuses an unauthenticated request",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "unauth-GET-/api/status",
+      "claim": "GET /api/status refuses an unauthenticated request",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "unauth-POST-/api/ingest",
+      "claim": "POST /api/ingest refuses an unauthenticated request",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "unauth-POST-/api/investigations/run",
+      "claim": "POST /api/investigations/run refuses an unauthenticated request",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "unauth-POST-/app/invoices",
+      "claim": "POST /app/invoices refuses an unauthenticated request",
+      "ok": true,
+      "detail": "HTTP 401"
+    }
+  ]
+}
