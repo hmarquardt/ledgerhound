@@ -1,0 +1,73 @@
+{
+  // ============================================================================================
+  // Mainnet environment — SEPARATE from Devnet in every dimension that can carry value.
+  //
+  // Not deployed. Nothing here is used until the owner separately authorises Mainnet funding and
+  // execution (docs/PHASE_4_MAINNET_PLAN.md). The file exists so the separation is a reviewable
+  // artefact rather than a plan in prose: a different Worker, a different database, a different
+  // wallet, a different policy id, a different admin token and a different evidence directory.
+  //
+  // Why not a `--env` block in wrangler.jsonc: an environment inside one config shares the Worker's
+  // name and can be deployed by a mistyped command. A separate config that must be named explicitly
+  // (`-c wrangler.mainnet.jsonc`) cannot be reached by accident.
+  // ============================================================================================
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ledgerhound-mainnet",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-08",
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  // No custom domain: Mainnet is a demonstration run, not a publication.
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      // Created 2026-12-09 with `wrangler d1 create ledgerhound-mainnet` (region ENAM). A separate
+      // database in every sense: no binding, no shared rows and no shared id with Devnet.
+      "database_name": "ledgerhound-mainnet",
+      "database_id": "4e6ef46c-ff9d-47c4-a589-596ac08076ca",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Ingestion only. Investigation is operator-triggered, as on Devnet.
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "vars": {
+    "MERCHANT_ID": "merchant-elastic-banana-mainnet",
+    "MERCHANT_NAME": "Elastic Banana Studio",
+    // The Mainnet receiving wallet is created by the owner outside this repository; this placeholder
+    // is a deliberately invalid address so an unfilled config cannot be deployed silently.
+    "MERCHANT_WALLET": "REPLACE_WITH_MAINNET_MERCHANT_WALLET",
+    "NETWORK": "mainnet-beta",
+    "POLICY_ID": "ledgerhound-mainnet-v1",
+    "DEFAULT_TOLERANCE_CENTS": "2",
+    // Genuine Circle USDC on Mainnet plus native SOL. Identity is the mint address, never a symbol.
+    "ACCEPTED_MINTS_JSON": "[{\"mint\":\"spl:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\",\"decimals\":6,\"symbol\":\"USDC\",\"method\":\"issuer_peg_usd\"},{\"mint\":\"native:SOL\",\"decimals\":9,\"symbol\":\"SOL\",\"method\":\"market_price\",\"priceAssetId\":\"solana\"}]",
+    "PRICE_MAX_SKEW_SECONDS": "600",
+    "PRICE_MAX_AGE_SECONDS": "3600",
+    "CANDIDATE_WINDOW_CENTS": "100",
+    "COINGECKO_HOST": "pro-api.coingecko.com",
+    "INGEST_ENABLED": "1",
+    "MAX_RPC_CALLS_PER_RUN": "40",
+    "MAX_PRICE_CALLS_PER_RUN": "6",
+    "OPENROUTER_MODEL": "anthropic/claude-sonnet-5.5",
+    // Conservative: one investigation per operator-triggered run, and no scheduled inference on an
+    // environment that spends real money.
+    "INVESTIGATIONS_ENABLED": "0",
+    "MAX_INVESTIGATIONS_PER_RUN": "1",
+    "MAX_TURNS_PER_INVESTIGATION": "6",
+    "MAX_TOOL_CALLS_PER_INVESTIGATION": "8",
+    "MAX_PRICE_CALLS_PER_INVESTIGATION": "3",
+    "MAX_COST_MICROS_PER_INVESTIGATION": "150000",
+    // A separate, smaller ceiling: a Mainnet demonstration has no reason to spend like Devnet.
+    "PHASE2_INFERENCE_CAP_MICROS": "2000000",
+    // No public origin: nothing is published from this environment, so every page is noindex and
+    // no analytics is emitted.
+    "PUBLIC_BASE_URL": "https://ledgerhound-mainnet.hmarquardt.workers.dev",
+    "CFLAB_SITE_ID": ""
+  }
+  // Secrets (this Worker only, never shared with Devnet):
+  //   ADMIN_TOKEN          a new random value
+  //   SOLANA_RPC_URL       a MAINNET endpoint — verify genesis 5eykt4Us… first
+  //   COINGECKO_API_KEY    shared entitlement (read-only market data)
+  //   OPENROUTER_API_KEY   shared entitlement (inference)
+}
