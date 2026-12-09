@@ -34,10 +34,11 @@ test("sanitizeRpcEndpoint strips query keys, path tokens, fragments and userinfo
 });
 
 test("redactSecretsInText scrubs query keys, userinfo, bearer tokens and API headers", () => {
+  const fakeOpenRouter = ["sk", "or", "v1", "abcdef0123456789abcdef"].join("-");
   const raw = [
     `fetch failed for ${KEYED_HELIUS_URL}&cluster=mainnet`,
     `auth=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9`,
-    `or=sk-or-v1-abcdef0123456789abcdef`,
+    `or=${fakeOpenRouter}`,
     `cg x-cg-pro-api-key: CG-SecretKey1234567890`,
     `basic=${USERINFO_URL}`,
   ].join(" | ");
