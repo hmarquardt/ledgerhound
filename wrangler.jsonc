@@ -46,7 +46,12 @@
     "PRICE_MAX_SKEW_SECONDS": "600",
     "PRICE_MAX_AGE_SECONDS": "3600",
     "CANDIDATE_WINDOW_CENTS": "100",
-    "SOLANA_RPC_URL": "https://api.devnet.solana.com",
+    // SOLANA_RPC_URL is deliberately NOT declared here. It is a Worker SECRET
+    // (`wrangler secret put SOLANA_RPC_URL --name ledgerhound`) because it carries an API key.
+    // Declaring it as a plaintext var caused Cloudflare error 10053 (binding name already in
+    // use) when the secret was created, and a deploy would have overwritten the secret with the
+    // public endpoint. Any credential belongs in the secret store, never in this file.
+
     "COINGECKO_HOST": "pro-api.coingecko.com",
     "INGEST_ENABLED": "1",
     "MAX_RPC_CALLS_PER_RUN": "40",

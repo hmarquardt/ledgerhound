@@ -281,3 +281,106 @@ cd ~/elasticbanana && uv run python tools/web_standard_check.py check-live \
   --url https://ledgerhound.hmarquardt.workers.dev --routes '/,/demo' \
   --expected-commit <sha> --no-require-analytics               # 2 preview-only WPS-11 findings
 ```
+
+---
+
+# Addendum — RPC unblocked, and the defect it exposed
+
+Written 2026-12-09 after the Helius Devnet credential was provisioned. This supersedes §2–§4 and §9
+above, which recorded the blocked state.
+
+## 15. `SOLANA_RPC_URL` is a secret now, and the conflict is guarded
+
+`wrangler secret put` failed with Cloudflare **error 10053 (binding name already in use)** because
+`wrangler.jsonc` also declared `SOLANA_RPC_URL` under `vars`. A var and a secret share one namespace,
+so the deploy would also have overwritten the secret with the public endpoint.
+
+- The plaintext declaration is **removed** from `wrangler.jsonc`, replaced by a comment saying why it
+  must never come back.
+- `tests/release-standard.test.ts` now parses `wrangler.jsonc` and fails if `SOLANA_RPC_URL`,
+  `ADMIN_TOKEN`, `COINGECKO_API_KEY` or `OPENROUTER_API_KEY` appear as vars.
+- `wrangler secret list --name ledgerhound` reports `SOLANA_RPC_URL` as `secret_text` (names only — the
+  value was never read, printed or logged by this session).
+
+## 16. The endpoint is Devnet, proven by genesis hash
+
+```json
+{ "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG", "network": "devnet",
+  "expected": "devnet", "matchesDeployment": true, "detail": "devnet genesis EtWTRABZ…" }
+```
+
+Configured host: `devnet.helius-rpc.com`. `api.devnet.solana.com` still returns 403 from Worker egress,
+so the credential is doing the work — not a lucky endpoint. Mainnet's hash (`5eykt4UsFv8…`) is in the
+diagnostic's table, so a Mainnet endpoint pointed at this Devnet Worker would report
+`matchesDeployment: false` instead of being used by accident.
+
+## 17. A real defect, found and fixed: discovery walked backwards
+
+With the credential in place, a genuine Devnet transfer was invisible to ingestion. The cause was in
+`src/pipeline/discovery.ts`: `readPage` passed the cursor as `getSignaturesForAddress`'s **`before`**
+parameter, and `before` means *older than*. Once a cursor existed, every run read further into history
+and could never see a newer payment. The first run on a fresh database looked healthy (no cursor → the
+newest page), which is why Phase 1 and Phase 2 never caught it.
+
+The fix reads the newest page first, pages backwards only until the cursor signature is met, and keeps
+the part that is newer than it. If the cursor is not reached within the page cap (`8 × 25`), the run
+reports a gap and **holds** the cursor rather than skipping the signatures in between.
+
+Regression test: `tests/pipeline.test.ts` → "a payment that arrives after the cursor is discovered
+without re-reading history". It was verified to **fail against the previous implementation** and pass
+against the fix (stash → test → restore).
+
+## 18. Fresh hosted end-to-end scenario, executed
+
+| Step | Evidence |
+|---|---|
+| Invoice created through the admin API | `INV-2026-2002`, $7.50, accepts `native:SOL`, tolerance 2¢ (plus `INV-2026-2001`, $25.00, deliberately left as a second open candidate) |
+| Genuine finalized Devnet transfer | `2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv`, 119,412,375 lamports (0.119412375 SOL), **no reference, no memo** — sent by `tools/devnet-sim/pay-invoice.ts`, wallet signing outside the application |
+| Automatic hosted discovery | next `/api/ingest`: `signaturesSeen 13`, `cursorsAdvanced 1`, `verification.attempted 2 → paymentsRecorded 1, ignored 1` (the ignored one is an outbound top-up, correctly not a payment) |
+| Finalized verification + durable persistence | payment `2wVBGzFs…`, state `excepted`, `reference_matched null`, persisted in D1 |
+| CoinGecko valuation | `valuation.attempted 1 → valued 1`, `priceCalls 1`; value **748¢** at the payment instant, `valuation_reason price_ok`, metered in `api_usage` |
+| Deterministic policy | `reconciliation.exceptions 1` — `unidentified_payment`, `reference_missing`; the engine refused to auto-allocate |
+| Autonomous investigation | `anthropic/claude-sonnet-5.5` via OpenRouter, **6 turns, 5 tool calls, 29.9 s, $0.113866** |
+| Model-selected tools | `inspect_exception` → `find_candidate_invoices` (1 candidate within 100¢) → `get_invoice` (INV-2026-2002, 750¢ outstanding) → `evaluate_settlement_policy` (would credit 748¢, settles within tolerance) → `propose_reconciliation` |
+| Evidence-grounded finding | facts cite `payment:…2wVBGzFs…`, `invoice:…INV-2026-2002`, `tx:…`, `evidence:ev:devnet:…2wVBGzFs…`; uncertainty states the payer is unidentified and that the figure is a simulated Devnet valuation |
+| Recommendation | `allocate` **748¢** to `INV-2026-2002`, `approvalRequired: true` — "Policy ledgerhound-devnet-v1 sets autoApplyUnreferenced=false … Only a human can approve the allocation." |
+| Proposal | `awaiting_approval`, kind `allocate`, amount 748 |
+| Public timeline | `/demo/investigations/inv%3Aexc%3Apay%3Adevnet%3A2wVBGzFs…` |
+| Idempotency | a second ingestion recorded **0** duplicates (`verify-rpc-discovery.ts`: 8/8 checks) |
+
+**About CoinGecko in this case, stated precisely:** the market evidence was fetched by the pipeline's
+valuation stage (1 hosted call, 1 credit) because the payment is native SOL; the investigator then used
+that recorded valuation and said so — its own uncertainty section notes "I did not fetch independent
+price evidence". Claiming the model fetched prices here would be false. Where the model *did* choose the
+price tool itself is the Phase 3 case (`price:solana:1796759951`, six samples, still on the demo).
+
+## 19. Merchant approval — prepared, not performed
+
+The recommendation is defensible: a single candidate invoice, a 2-cent delta inside the invoice's own
+2-cent tolerance, and an explicit policy reason for human sign-off. It remains **unapproved**, because
+approval requires the owner's identity.
+
+To complete the public scenario (three steps, in the merchant interface):
+
+1. <https://ledgerhound.hmarquardt.workers.dev/app/attention> → sign in.
+2. Open "Approve $7.48 for INV-2026-2002?".
+3. Enter your name, optionally a note, press **Approve and credit $7.48**.
+
+That writes the allocation, the journal entry and the decision record, and the public timeline then
+shows a completed human-approved reconciliation. The mechanism, and exactly what it writes, is already
+demonstrated in `evidence/phase3/approval-harness.json` (§6 above).
+
+## 20. State after this addendum
+
+| Item | Value |
+|---|---|
+| Tests | **138 passing** |
+| Hosted ledger | 12 payments, `valued 301942 = allocated 125574 + unallocated 176368 + overpayments 0`, `conservationOk true` |
+| Derivation of `allocated 125574` | the newly discovered historical payments carried Solana Pay references, so the engine reconciled them automatically — no human approval was bypassed, and the unreferenced case correctly waited |
+| Inference on the deployment | 39 calls, `$0.807942` (this scenario added `$0.113866`) |
+| Scheduled investigation | **still off**; the sweep above was operator-triggered, and no cron run can spend |
+| CoinGecko | 2 hosted requests total (1 valuation in Phase 3, 1 valuation here), 2 credits |
+| Discovery verifier | 8/8, including genesis-hash identity and idempotency |
+
+Remaining owner actions are now: approve the allocation (optional, for the public scenario), register
+the CFLab Site, approve the custom domain, and add the CI secrets. RPC is resolved.

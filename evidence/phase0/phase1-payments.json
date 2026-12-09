@@ -69,5 +69,16 @@
     "memo": "INV-2026-0005 exact",
     "explorerUrl": "https://explorer.solana.com/tx/2JEXnVQ7ngWe8hUDXFEJ5tsXwTTBcBV7nTqtKjkjg17s3UPw8Q1NSNrpw7pftCVvoanpaprbNNphqaQuMGDtr1c4?cluster=devnet",
     "sentAt": "2026-12-08T20:56:55.603Z"
+  },
+  {
+    "invoiceNumber": "INV-2026-2002",
+    "asset": "native:SOL",
+    "reference": null,
+    "signature": "2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv",
+    "amountMinor": "119412375",
+    "priceUsdMicros": "62807561",
+    "tag": "retainer",
+    "explorerUrl": "https://explorer.solana.com/tx/2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv?cluster=devnet",
+    "sentAt": "2026-12-09T16:02:46.709Z"
   }
 ]

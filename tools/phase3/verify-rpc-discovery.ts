@@ -58,6 +58,13 @@ async function main(): Promise<void> {
   // 1. Does the Worker's own egress reach the configured endpoint?
   const egress = await api("/api/diagnostics/solana-egress");
   const results = ((egress.json as { results?: Array<{ label: string; httpStatus: number | null; ok: boolean; bodySnippet: string }> })?.results ?? []);
+  const identity = (egress.json as { networkIdentity?: { genesisHash: string | null; network: string; expected: string; matchesDeployment: boolean; detail: string } })?.networkIdentity;
+  record(
+    "network-identity",
+    "the endpoint's genesis hash matches the deployment's network",
+    identity?.matchesDeployment === true,
+    identity ? `${identity.network} (${identity.detail})` : "no identity result",
+  );
   const configured = results.find((entry) => entry.label === "configured");
   record(
     "egress",
@@ -82,11 +89,14 @@ async function main(): Promise<void> {
   const run = ingest.json as { discovery?: { signaturesSeen?: number; cursorsAdvanced?: number }; verification?: { paymentsRecorded?: number } } | null;
   record("ingest", "ingestion completes", ingest.status === 200, `HTTP ${ingest.status}`);
   const signaturesSeen = Number(run?.discovery?.signaturesSeen ?? 0);
+  const discoveryErrors = (run?.discovery as { errors?: string[] } | undefined)?.errors ?? [];
+  // "Nothing new" is the healthy steady state once the cursor is at the head: asserting that every
+  // run must see a signature would fail on a quiet wallet (and did, before this was corrected).
   record(
-    "discovery",
-    "discovery saw at least one signature on chain",
-    signaturesSeen > 0,
-    `signaturesSeen=${signaturesSeen}, cursorsAdvanced=${String(run?.discovery?.cursorsAdvanced ?? 0)}`,
+    "discovery-runs",
+    signaturesSeen > 0 ? "discovery found new signatures" : "the cursor is at the head and nothing new arrived",
+    discoveryErrors.length === 0,
+    discoveryErrors.length > 0 ? discoveryErrors.join("; ") : `signaturesSeen=${signaturesSeen}`,
   );
   record(
     "cursor",

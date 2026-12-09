@@ -42,7 +42,7 @@ It is **not** a wallet, exchange, trading system, custodian or investment produc
 ```bash
 npm ci                 # install
 npm run typecheck      # tsc --noEmit, must be clean
-npm test               # node --test tests/*.test.ts, must be green (136 today)
+npm test               # node --test tests/*.test.ts, must be green (138 today)
 ```
 
 Phase 3 tooling (the product surface and the hosted checks):
@@ -174,11 +174,17 @@ investigation **off**. Provisioned with the existing Elastic Banana Wrangler **O
 not with the resource-scoped token in `~/.config/elasticbanana/cloudflare.env`, which is what the
 Phase 1 "permission failure" actually was (`docs/DECISIONS.md` D-029).
 
-**Blocked:** hosted chain *discovery* only. No public Solana Devnet RPC accepts Cloudflare Worker
-egress; measured from inside the deployed Worker, per endpoint, in
-`evidence/phase3/hosted-verification.json`. One free Devnet RPC key set as the `SOLANA_RPC_URL`
-secret resolves it and changes no code (O-5/O-7). Hosted valuation, reconciliation, investigation,
-approval and accounting all work today.
+**Unblocked (Phase 3.2):** hosted chain discovery now works against an authenticated Helius Devnet
+endpoint, proven by genesis hash (`EtWTRABZ…`, `matchesDeployment: true`) and by a genuine transfer
+discovered, verified, valued and investigated on the deployment. `SOLANA_RPC_URL` is a Worker
+**secret** and must never be declared under `vars` in `wrangler.jsonc` — that conflict (Cloudflare
+error 10053) is now a regression test. That work also uncovered and fixed a real defect: discovery
+used the cursor as `getSignaturesForAddress`'s `before` parameter and so walked backwards into
+history, never seeing a new payment. See `docs/PHASE_3_2_OPERATIONAL_CLOSEOUT.md` §15–§20.
+
+**Still owner-gated:** the CFLab Analytics Site registration, the `ledgerhound.elasticbanana.com`
+release, the CI deployment secrets, and the approval of the pending $7.48 allocation that completes
+the public demonstration scenario.
 
 **Not authorised:** `ledgerhound.elasticbanana.com` (route written, commented), Mainnet
 execution, hackathon submission, any publication or social post. Plans: `docs/PHASE_4_MAINNET_PLAN.md`,

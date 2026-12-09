@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-12-09T16:02:10.688Z",
+  "note": "Devnet-only SOL moved between local harness wallets because the RPC faucet is closed. No monetary value.",
+  "from": "merchant",
+  "to": "customer_a",
+  "sol": "0.12",
+  "lamports": "120000000",
+  "signature": "2CdgWfRPKT7RTs1kYU6dvXurJ2REkRs4hCR1ZzKxCpxHEFiL59cTtif152gh1GtaAhGtfYm9Ff9uaUuPtX98oAzw",
+  "explorer": "https://explorer.solana.com/tx/undefined",
+  "balancesAfterLamports": {
+    "payer": 66541340,
+    "recipient": 134985000
+  }
+}

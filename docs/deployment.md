@@ -11,13 +11,26 @@ Everything below is either a release gate or a recovery step; nothing here is ro
 | D1 database | `ledgerhound` — `ece76d9e-6ab6-476f-b6cd-4fd7a61779a8` (region ENAM) |
 | Cron | `*/5 * * * *` — ingestion only; scheduled investigation **off** |
 | Static assets | `./public` via the `ASSETS` binding (brand files, `og.png`) |
-| Secrets | `ADMIN_TOKEN`, `COINGECKO_API_KEY`, `OPENROUTER_API_KEY` (+ `SOLANA_RPC_URL` when an authenticated Devnet endpoint exists) |
+| Secrets | `ADMIN_TOKEN`, `COINGECKO_API_KEY`, `OPENROUTER_API_KEY`, `SOLANA_RPC_URL` |
 | Vars | `PUBLIC_BASE_URL`, `CFLAB_SITE_ID`, `DEPLOY_COMMIT`, plus the investigation budgets in `wrangler.jsonc` |
 | Preview origin | <https://ledgerhound.hmarquardt.workers.dev> |
 | Production origin | `https://ledgerhound.elasticbanana.com` (route written and commented; **not enabled**) |
 
 No binding to any other project's Worker, database or bucket. `dead-reckoning-*`, `bananagate-*`
 and the parent site are never touched by a LedgerHound release.
+
+### Credentials are secrets, never vars
+
+`wrangler.jsonc` must not declare a credential under `vars`. A var and a secret share one namespace:
+`wrangler secret put SOLANA_RPC_URL` then fails with **error 10053 (binding name already in use)**, and
+a deploy would overwrite the secret with whatever is committed. `SOLANA_RPC_URL` used to be declared
+that way and is now secret-only; `tests/release-standard.test.ts` fails if it — or any other credential
+name — reappears in `vars`.
+
+```bash
+printf '%s' "<devnet-rpc-url>" | npx wrangler secret put SOLANA_RPC_URL --name ledgerhound
+npx wrangler secret list --name ledgerhound     # names only; never print a value
+```
 
 ## 2. The release path (gated)
 

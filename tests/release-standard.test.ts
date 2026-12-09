@@ -8,6 +8,7 @@
  */
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { handleRequest } from "../src/api/router.ts";
 import { buildServices } from "../src/worker/services.ts";
@@ -254,4 +255,24 @@ test("a preview host keeps the production canonical but is never indexed (WPS-09
   const productionHtml = await body(await handleRequest(productionRequest, services));
   assert.ok(/<meta name="robots" content="index/.test(productionHtml), "production must be indexable");
   assert.ok(productionHtml.includes("data-lh-analytics"), "production must load the collector");
+});
+
+test("no credential is declared as a plaintext Worker var (guards the 10053 conflict)", async () => {
+  // Cloudflare error 10053 ("binding name already in use") is what a plaintext var named like a
+  // secret produces: the var and the secret occupy one namespace, so `wrangler deploy` would also
+  // silently overwrite the secret with the value committed here. This is the regression guard.
+  const raw = readFileSync("wrangler.jsonc", "utf8");
+  const stripped = raw
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("//"))
+    .join("\n")
+    .replace(/,(\s*[}\]])/g, "$1");
+  const config = JSON.parse(stripped) as { vars?: Record<string, unknown> };
+  const forbidden = ["SOLANA_RPC_URL", "ADMIN_TOKEN", "COINGECKO_API_KEY", "OPENROUTER_API_KEY", "CFLAB_SITE_ID_SECRET"];
+  for (const name of forbidden) {
+    assert.ok(!(config.vars ?? {})[name], `${name} must be a Worker secret, not a var in wrangler.jsonc`);
+  }
+  // Sanity: the file still parses and still carries the non-secret configuration.
+  assert.equal(config.vars?.NETWORK, "devnet");
+  assert.ok(typeof config.vars?.PUBLIC_BASE_URL === "string");
 });
