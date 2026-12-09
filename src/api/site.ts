@@ -162,6 +162,9 @@ export function versionPayload(settings: Settings, now: string): Record<string, 
     commit: settings.deployCommit ?? "unknown",
     network: settings.network,
     policyId: settings.policy.policyId,
+    // The investigator model is a deployment decision and is shown publicly on the landing page,
+    // so it belongs here; credentials remain presence-only.
+    model: settings.openRouterModel,
     // Never the token, never a key: presence only.
     modelProviderConfigured: Boolean(settings.openRouterKey),
     coingeckoConfigured: Boolean(settings.coingeckoKey),
