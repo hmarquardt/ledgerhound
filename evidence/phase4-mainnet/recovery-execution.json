@@ -1,0 +1,128 @@
+{
+  "status": "COMPLETED_AWAITING_OWNER_COINBASE_CONFIRMATION",
+  "preflight": {
+    "checkedAt": "2026-12-09T23:41:35.312Z",
+    "mode": "EXECUTE",
+    "rpcEndpoint": "https://api.mainnet-beta.solana.com",
+    "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+    "workerVersion": {
+      "app": "ledgerhound",
+      "version": "0.4.0-phase3.1",
+      "commit": "3bc40fcc88ae9db14e335a5a21de6191bb50b82a",
+      "network": "mainnet-beta",
+      "policyId": "ledgerhound-mainnet-v1",
+      "model": "anthropic/claude-sonnet-5.5",
+      "modelProviderConfigured": true,
+      "coingeckoConfigured": true,
+      "ingestEnabled": false,
+      "investigationsEnabled": false,
+      "paymentRequestsDisabled": true,
+      "demoStatus": "completed_awaiting_recovery",
+      "analytics": "disabled",
+      "servedAt": "2026-12-09T23:41:34.554Z"
+    },
+    "retiredQrHttpStatus": 410,
+    "snapshotSha256": "6a62f9d72a38802a63deebe9c834a975c5c1ee6ecb79c5de9662593c4a987ac9",
+    "destinations": {
+      "solAddress": "HNY6MVQkP3cqTeMq3Yyi6Lm4BJE6dTLve8fCh9a4sz8P",
+      "usdcOwnerAddress": "A2X5pNVAfaT2HhEZUoARyYmaQdSPDrrFb51ErBM8mHvp",
+      "usdcDerivedAta": "GMybT1WJEjadfcdhECGuQwGRY3YpSEJtZ2B13cXU5vFA",
+      "usdcAtaExistedBefore": false,
+      "usdcAtaCreationRentLamports": "754475"
+    },
+    "startingBalances": {
+      "merchantSolLamports": "80000000",
+      "merchantUsdcMinor": "22500000",
+      "merchantAtaPubkey": "B7wxHwfzsNmav1RCeVZWRJZpLfYTJ8JpzDgEXbp6MUyb",
+      "merchantAtaRentLamports": "1488440",
+      "payerSolLamports": "8486560",
+      "payerUsdcMinor": "0",
+      "payerAtaPubkey": "7o5NmCUbDYjEtBXCd3v3gLg3rd4HXPNqmgLqR5qMT3bS",
+      "payerAtaRentLamports": "1488440",
+      "grossSolLamports": "91463440"
+    }
+  },
+  "steps": [
+    {
+      "step": 1,
+      "name": "usdc_recovery_and_merchant_ata_close",
+      "signer": "Ek5fPTgzhuHwYRYqkcxGBDa7HhYsBMVBwzqozbZVQPDC",
+      "status": "finalized",
+      "signature": "3dE5attE3p45qSymRCU3yxBR5NpZ8WDpaWANKo7hknB4QuWevhJ73imZuJuidxLZiBs3jgZE2pdh5BR7ezxPY2Lx",
+      "explorerUrl": "https://explorer.solana.com/tx/3dE5attE3p45qSymRCU3yxBR5NpZ8WDpaWANKo7hknB4QuWevhJ73imZuJuidxLZiBs3jgZE2pdh5BR7ezxPY2Lx",
+      "slot": 479585041,
+      "feeLamports": "5000",
+      "details": {
+        "usdcTransferredMinor": "22500000",
+        "usdcTransferredUi": "22.500000",
+        "destUsdcOwner": "A2X5pNVAfaT2HhEZUoARyYmaQdSPDrrFb51ErBM8mHvp",
+        "destUsdcAta": "GMybT1WJEjadfcdhECGuQwGRY3YpSEJtZ2B13cXU5vFA",
+        "destUsdcAtaCreationRentLamports": "754475",
+        "closedAta": "B7wxHwfzsNmav1RCeVZWRJZpLfYTJ8JpzDgEXbp6MUyb",
+        "recoveredRentLamports": "1488440",
+        "rentDestination": "Ek5fPTgzhuHwYRYqkcxGBDa7HhYsBMVBwzqozbZVQPDC"
+      }
+    },
+    {
+      "step": 2,
+      "name": "payer_ata_close_and_sol_consolidation",
+      "signer": "2SVntN2jSzvxewZC1zMgBWYx3275mBHe1FziWJPxyHj3",
+      "status": "finalized",
+      "signature": "5XcpTazf6fz1otAhmmDhfkoGmHGFWoU4y8Cbhf7utFRVyB2sUcjCo1JR4o5roUYTVV6XcZCs11tZ3Nvx9Zr26gJv",
+      "explorerUrl": "https://explorer.solana.com/tx/5XcpTazf6fz1otAhmmDhfkoGmHGFWoU4y8Cbhf7utFRVyB2sUcjCo1JR4o5roUYTVV6XcZCs11tZ3Nvx9Zr26gJv",
+      "slot": 479585058,
+      "feeLamports": "5000",
+      "details": {
+        "closedAta": "7o5NmCUbDYjEtBXCd3v3gLg3rd4HXPNqmgLqR5qMT3bS",
+        "recoveredRentLamports": "1488440",
+        "consolidatedSolLamports": "8481560",
+        "totalToMerchantLamports": "9970000",
+        "consolidationWallet": "Ek5fPTgzhuHwYRYqkcxGBDa7HhYsBMVBwzqozbZVQPDC"
+      }
+    },
+    {
+      "step": 3,
+      "name": "native_sol_recovery_to_coinbase",
+      "signer": "Ek5fPTgzhuHwYRYqkcxGBDa7HhYsBMVBwzqozbZVQPDC",
+      "status": "finalized",
+      "signature": "5gBD1cnSF3GJf7JrWhrAnG6CApojHzvfN28TEUsKiJTzEQ3Ejfa8jjnN9JV6VbUSZtdAE9WPALNDYjb7u4Jxa7FJ",
+      "explorerUrl": "https://explorer.solana.com/tx/5gBD1cnSF3GJf7JrWhrAnG6CApojHzvfN28TEUsKiJTzEQ3Ejfa8jjnN9JV6VbUSZtdAE9WPALNDYjb7u4Jxa7FJ",
+      "slot": 479585076,
+      "feeLamports": "5000",
+      "details": {
+        "transferKind": "SystemProgram.transfer",
+        "destinationSolAddress": "HNY6MVQkP3cqTeMq3Yyi6Lm4BJE6dTLve8fCh9a4sz8P",
+        "solTransferredLamports": "90693965",
+        "solTransferredUi": "0.090693965"
+      }
+    }
+  ],
+  "verification": {
+    "verifiedAt": "2026-12-09T23:41:46.731Z",
+    "onChainFinalizedOnlyNote": "On-chain finalization confirms Solana Mainnet delivery only; Coinbase account credit must be confirmed separately by the owner in Coinbase.",
+    "keypairsRetained": true,
+    "merchantRemainingLamports": "0",
+    "merchantRemainingTokenAccounts": 0,
+    "payerRemainingLamports": "0",
+    "payerRemainingTokenAccounts": 0,
+    "destinationUsdcAta": "GMybT1WJEjadfcdhECGuQwGRY3YpSEJtZ2B13cXU5vFA",
+    "destinationUsdcMinor": "22500000",
+    "destinationUsdcUi": "22.5",
+    "destinationUsdcAtaRentLamports": "754475",
+    "destinationSolAddress": "HNY6MVQkP3cqTeMq3Yyi6Lm4BJE6dTLve8fCh9a4sz8P",
+    "destinationSolLamports": "90693965",
+    "destinationSolUi": "0.090693965",
+    "recoveredAtaRentLamports": "2976880",
+    "recoveredAtaRentSolUi": "0.002976880",
+    "totalNetworkFeesLamports": "15000",
+    "totalNetworkFeesSolUi": "0.000015000",
+    "conservationCheck": {
+      "grossSolLamports": "91463440",
+      "deliveredSolLamports": "90693965",
+      "destUsdcAtaRentLamports": "754475",
+      "totalFeesLamports": "15000",
+      "remainingDemoLamports": "0",
+      "balanced": true
+    }
+  }
+}
