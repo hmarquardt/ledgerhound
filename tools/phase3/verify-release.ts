@@ -21,6 +21,10 @@ function arg(name: string, fallback: string | null = null): string | null {
 const BASE = (arg("base", "https://ledgerhound.hmarquardt.workers.dev") as string).replace(/\/$/, "");
 const EXPECTED_COMMIT = arg("expected-commit");
 const EXPECT_ANALYTICS = process.argv.includes("--expect-analytics");
+// A workers.dev host is a preview: it must keep the production canonical but must never be
+// indexed (WPS-09). The verifier has to know which kind of origin it is looking at, otherwise the
+// correct behaviour reads as a failure.
+const IS_PREVIEW = process.argv.includes("--preview");
 const OUT = arg("out");
 
 interface Check {
@@ -94,8 +98,16 @@ async function main(): Promise<void> {
     for (const tag of ["twitter:card", "twitter:title", "twitter:description", "twitter:image", "twitter:image:alt"]) {
       record(`x${path}${tag}`, `${path} emits ${tag}`, doc.body.includes(`name="${tag}"`));
     }
-    record(`robots-meta${path}`, `${path} is indexable`, /<meta name="robots" content="index/.test(doc.body));
-    record(`no-xrobots${path}`, `${path} does not send X-Robots-Tag: noindex`, !(doc.headers.get("x-robots-tag") ?? "").includes("noindex"));
+    record(
+      `robots-meta${path}`,
+      `${path} declares ${IS_PREVIEW ? "noindex (preview host)" : "an index directive"}`,
+      IS_PREVIEW ? /<meta name="robots" content="noindex/.test(doc.body) : /<meta name="robots" content="index/.test(doc.body),
+    );
+    record(
+      `xrobots${path}`,
+      `${path} ${IS_PREVIEW ? "sends" : "does not send"} X-Robots-Tag: noindex`,
+      (doc.headers.get("x-robots-tag") ?? "").includes("noindex") === IS_PREVIEW,
+    );
     record(`analytics${path}`, `${path} collector policy matches this origin`, doc.body.includes("data-lh-analytics") === EXPECT_ANALYTICS);
   }
 
@@ -139,7 +151,8 @@ async function main(): Promise<void> {
     record(`hdr-referrer${path}`, `${path} sets a referrer policy`, header("referrer-policy").length > 0);
     record(`hdr-permissions${path}`, `${path} sets a permissions policy`, header("permissions-policy").includes("camera=()"));
     record(`hdr-hsts${path}`, `${path} sets HSTS`, header("strict-transport-security").includes("max-age="));
-    record(`hdr-noindex${path}`, `${path} ${expectNoindex ? "is" : "is not"} noindex`, header("x-robots-tag").includes("noindex") === expectNoindex);
+    const shouldNoindex = path === "/" ? IS_PREVIEW : expectNoindex;
+    record(`hdr-noindex${path}`, `${path} ${shouldNoindex ? "is" : "is not"} noindex`, header("x-robots-tag").includes("noindex") === shouldNoindex);
   }
 
   // --- access control ---------------------------------------------------------

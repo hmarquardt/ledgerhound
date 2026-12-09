@@ -42,7 +42,7 @@ It is **not** a wallet, exchange, trading system, custodian or investment produc
 ```bash
 npm ci                 # install
 npm run typecheck      # tsc --noEmit, must be clean
-npm test               # node --test tests/*.test.ts, must be green (135 today)
+npm test               # node --test tests/*.test.ts, must be green (136 today)
 ```
 
 Phase 3 tooling (the product surface and the hosted checks):
@@ -184,7 +184,7 @@ approval and accounting all work today.
 execution, hackathon submission, any publication or social post. Plans: `docs/PHASE_4_MAINNET_PLAN.md`,
 `docs/HACKATHON_REQUIREMENTS.md`.
 
-**Phase 3.1 (release readiness):** 135 tests, the canonical Elastic Banana validator passes with 0
+**Phase 3.1 (release readiness):** 136 tests, the canonical Elastic Banana validator passes with 0
 errors and 0 warnings against the live Worker (`check-live --browser`), 82/82 machine release checks,
 security headers, CSRF, durable rate limits, `/robots.txt`, `/sitemap.xml`, `/version.json` with the
 exact commit, and a gated CI deploy path. Still blocked: hosted chain discovery (one Devnet RPC

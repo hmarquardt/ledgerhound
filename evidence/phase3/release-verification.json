@@ -1,6 +1,6 @@
 {
   "base": "https://ledgerhound.hmarquardt.workers.dev",
-  "generatedAt": "2026-12-09T14:37:35.796Z",
+  "generatedAt": "2026-12-09T15:26:17.199Z",
   "checked": 82,
   "failures": [],
   "checks": [
@@ -14,7 +14,7 @@
       "id": "version-commit",
       "claim": "the deployed commit matches the expected commit",
       "ok": true,
-      "detail": "d5ad134b7ac8487a39ccac2f7191c8a0ab1fa28d vs d5ad134b7ac8487a39ccac2f7191c8a0ab1fa28d"
+      "detail": "08641d3779c3a002fa33e6c7a143ec47ef19392a vs 08641d3779c3a002fa33e6c7a143ec47ef19392a"
     },
     {
       "id": "status/",
@@ -120,13 +120,13 @@
     },
     {
       "id": "robots-meta/",
-      "claim": "/ is indexable",
+      "claim": "/ declares noindex (preview host)",
       "ok": true,
       "detail": ""
     },
     {
-      "id": "no-xrobots/",
-      "claim": "/ does not send X-Robots-Tag: noindex",
+      "id": "xrobots/",
+      "claim": "/ sends X-Robots-Tag: noindex",
       "ok": true,
       "detail": ""
     },
@@ -240,13 +240,13 @@
     },
     {
       "id": "robots-meta/demo",
-      "claim": "/demo is indexable",
+      "claim": "/demo declares noindex (preview host)",
       "ok": true,
       "detail": ""
     },
     {
-      "id": "no-xrobots/demo",
-      "claim": "/demo does not send X-Robots-Tag: noindex",
+      "id": "xrobots/demo",
+      "claim": "/demo sends X-Robots-Tag: noindex",
       "ok": true,
       "detail": ""
     },
@@ -378,7 +378,7 @@
     },
     {
       "id": "hdr-noindex/",
-      "claim": "/ is not noindex",
+      "claim": "/ is noindex",
       "ok": true,
       "detail": ""
     },

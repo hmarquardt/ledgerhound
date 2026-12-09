@@ -1,0 +1,283 @@
+# Phase 3.2 — operational closeout
+
+Written 2026-12-09. Feature freeze observed: no product functionality was added. Everything below is
+either a command that ran or a row that was read, and the four items that could not be executed say
+so with the exact boundary.
+
+---
+
+## 1. Repository and commit
+
+| | |
+|---|---|
+| Repository | <https://github.com/hmarquardt/ledgerhound> |
+| Branch | `main` |
+| Phase 3.1 baseline | `08a8b31` |
+| This phase | the commit carrying this file (`git log -- docs/PHASE_3_2_OPERATIONAL_CLOSEOUT.md`) |
+| Live preview | <https://ledgerhound.hmarquardt.workers.dev> — `/version.json` reports the deployed SHA |
+| Production origin | `https://ledgerhound.elasticbanana.com` — **prepared, not enabled** |
+| Standard | `hmarquardt/elasticbanana@670bc28` (WPS-01…WPS-28) |
+| Tests | **136 passing** (135 + the preview-host test added this phase) |
+
+## 2. RPC endpoint and network identity
+
+**No usable credential is accessible, so no endpoint was configured.** Stated plainly rather than
+worked around:
+
+- Dead Reckoning consumes a `SOLANA_RPC_URL` secret, but Dead Reckoning settles on **Mainnet** —
+  copying that URL into a Devnet application is exactly the mistake to avoid, and the brief says so.
+- No Helius/QuickNode/Ankr key exists in `~/.config`, `~/.config/secrets`, `~/cloudflare_fruitingforecast_token`,
+  or any project `.env` on this machine (checked once, not re-searched).
+- Deployed Worker secrets cannot be read, and were not attempted.
+
+**Network identity is now measured, not assumed.** The diagnostic calls `getGenesisHash` and names the
+cluster, using hashes measured today from the public endpoints themselves:
+
+| Cluster | Genesis hash (measured 2026-12-09) |
+|---|---|
+| Devnet | `EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG` |
+| Mainnet | `5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d` |
+| Testnet | `4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY` |
+
+Live probe of the current deployment:
+
+```json
+{ "genesisHash": null, "network": "unknown", "expected": "devnet",
+  "matchesDeployment": false,
+  "detail": "HTTP 403: Your IP or provider is blocked from this endpoint" }
+```
+
+That is the honest answer: the deployment cannot identify its endpoint because it cannot reach it.
+The check does its job — a reachable but wrong cluster would return `matchesDeployment: false` with a
+named network, which is the failure mode this exists to catch.
+
+**Shortest owner procedure** (one command, reuses nothing, costs nothing):
+
+1. Sign in at <https://dashboard.helius.dev> (free tier) → *New Project* → **Devnet** → copy the
+   Devnet RPC URL.
+2. `printf '%s' "<devnet-url>" | npx wrangler secret put SOLANA_RPC_URL --name ledgerhound`
+3. `node tools/phase3/verify-rpc-discovery.ts --base https://ledgerhound.hmarquardt.workers.dev`
+
+The tool verifies, in order: Worker-egress success, network identity, baseline ledger, discovery of
+signatures, cursor advancement, verification persisting the payment, and a second ingestion that
+records no duplicate. It currently stops at step one and prints step 2's command.
+
+## 3. Fresh hosted discovery evidence
+
+**Not produced — blocked on §2.** No new payment was discovered on the hosted deployment this phase,
+so nothing is claimed. What exists is unchanged and genuine:
+
+| Evidence | File |
+|---|---|
+| Hosted model-led investigation, 6 turns / 5 tool calls / $0.119246 | `evidence/phase3/hosted-investigation-trace.json` |
+| Hosted CoinGecko valuation (1 credit, 6 samples, `2026-12-09T00:30:48.846Z`) | `api_usage`, screenshot `evidence/phase3/screenshots/10-*` |
+| Hosted ledger: 5 payments, `conservationOk: true` | `evidence/phase3/hosted-verification.json` |
+
+## 4. Actual model-led investigation evidence
+
+The most recent genuine run on the deployed Worker remains the Phase 3 one: `anthropic/claude-sonnet-5.5`
+via OpenRouter, 6 turns, 5 tool calls, 28.19 s, `$0.119246`, ending `escalated` with
+`no ledger effect, auto-concluded`. It is not relabelled, and this phase did not run an additional
+paid investigation because the scenario it belongs to (§3) could not start.
+
+## 5. CoinGecko contribution
+
+Unchanged and load-bearing: the agent chose `get_historical_price` on turn 2 of the valuation case and
+cited `price:solana:1796759951` in its finding; the hosted pipeline then valued a blocked SOL payment
+at `$4.99`, which reconciled against INV-2026-1002's `$5.00` inside its `$0.02` tolerance
+(`tolerance_applied_cents = 1`). One request, one credit, metered in `api_usage`.
+
+## 6. Merchant approval status
+
+**The mechanism was exercised this phase on a labelled harness, not on the public demonstration.**
+`tools/phase3/approval-harness.ts` runs the real runner and the real approval path against a
+**throwaway local database**, with a provider recorded as `scripted` and a decision signed by
+`operator:local-harness`. Committed as `evidence/phase3/approval-harness.json`:
+
+| Artifact | Value |
+|---|---|
+| Policy gate | `{ permitted: true, requiresHumanApproval: true, reasons: ["ok_requires_human_approval"] }` |
+| Proposal | `awaiting_approval` → `approved` |
+| Decision record | `approved` by `operator:local-harness`, note recorded, timestamped |
+| Allocation | `30000` cents, reason `human_approved` |
+| Invoice | `INV-HARNESS-0001` due 30000, paid 30000, status `paid` |
+| Journal | `payment.human_approved_allocation`, `payment.valued`, `payment.observed`, `invoice.created` |
+| Conservation | `allocated 30000 + unallocated 0 + overpayment 0 = valued 30000` ✔ |
+
+**What the owner still has to do for the public demonstration** (they selected a completed
+human-approved reconciliation as a required scenario; an agent must not impersonate them):
+
+1. Open <https://ledgerhound.hmarquardt.workers.dev/app/attention> and sign in.
+2. Open the investigation whose recommendation is `allocate` — the 300.00 payment `5gJmvqye…`
+   against `INV-2026-1003`, which matches the outstanding balance exactly.
+3. Enter your name, optionally a note, and press **Approve and credit $300.00**.
+
+That writes the allocation, the journal entry and the decision record, and the public timeline at
+`/demo/investigations/<id>` immediately shows "the merchant approved …" with the operator's name
+withheld. I verified the case is defensible (exact amount match to the single open invoice with that
+balance) but did not approve it.
+
+## 7. Accounting conservation
+
+| Scope | Result |
+|---|---|
+| Hosted deployment | `valued 70499 = allocated 499 + unallocated 70000 + overpayments 0`, `overAllocatedInvoices 0`, `conservationOk true` |
+| Local invariants (`node tools/phase1/check-invariants.ts`) | `valued 226194 = allocated 30000 + excess 196194` — **ALL INVARIANTS HOLD** (includes the harness allocation) |
+| Harness case | `30000 = 30000 + 0 + 0` after approval |
+
+## 8. CFLab registration and reception status
+
+**Not registered — owner boundary.** The registry was checked again this phase: `aismallbizguru-cflab`'s
+`docs/ANALYTICS.md` lists every Site (Fruiting Forecast, Worth Looking Up, AI Small Business Guru,
+Turkey Vulture Software, Road Naturalist, Hank Marquardt, plus legacy keys) and none is LedgerHound or
+claims `ledgerhound.elasticbanana.com`. `GET /api/sites` is 401 without an admin session, which is why
+the check cannot go further from here.
+
+Registration requires a global CFLab admin session or an authorised scoped D1 write to shared
+infrastructure. Prepared, not executed:
+
+- **Dashboard:** CFLab → Sites → New site → name `LedgerHound`, slug `ledgerhound`, primary domain
+  `ledgerhound.elasticbanana.com`.
+- **API:** `POST /api/sites` then `POST /api/sites/<id>/domains`.
+- **Then:** `npx wrangler deploy --var CFLAB_SITE_ID:as_…` (a var, not a secret).
+
+Analytics behaviour is unchanged and verified at the client level this phase: **14/14 checks**
+(`tools/phase3/verify-analytics.ts`) — tag only on indexable public pages of the canonical origin, all
+five UTM parameters forwarded, query-free path, no cookies, no `localStorage`, DNT and GPC each
+suppress the beacon, nothing on `/app`, `/login`, 404 or any workers.dev host. **Production reception
+is not verified** and cannot be until a Site exists and the domain is live; browser interception is
+not evidence of reception and is not presented as such.
+
+## 9. Gated CI release readiness and execution
+
+| Item | Status |
+|---|---|
+| `Validate` job | **executed, green, six consecutive runs on `main`** (`gh run list`: success, 27–34 s each) |
+| `Deploy` job logic | committed; requires `vars.CLOUDFLARE_DEPLOY_ENABLED == 'true'` or a manual dispatch with `deploy_production=true` |
+| Repository secrets | **none set** (`gh secret list` empty); `gh variable list` empty → `Deploy` is inert, so a push cannot publish |
+| Release verifier | `verify-release.ts` **82/82** against the live Worker with the expected commit |
+| Bookmark discipline | recorded before the `0003` migration this phase: `0000001a-00000016-0000513c-c65c59acd7c87eca09d945f7479cc9ed` |
+
+**Why the first production release cannot run through CI yet:** the only Cloudflare credential that
+can deploy here is the owner's **OAuth session**, which is not exportable to GitHub; the env-file API
+token is resource-scoped and cannot create or update scripts. So the gate needs one owner action —
+an account-scoped `CLOUDFLARE_API_TOKEN` (Workers Scripts:Edit, D1:Edit, Account Settings:Read) plus
+`CLOUDFLARE_ACCOUNT_ID` and `LEDGERHOUND_ADMIN_TOKEN` as repository secrets. No new infrastructure is
+created by that, and `CLOUDFLARE_DEPLOY_ENABLED` stays unset so the first release is the explicit
+manual gate:
+
+```bash
+gh workflow run CI --ref main -f deploy_production=true
+```
+
+## 10. Production URL and verification status
+
+**Not deployed to `https://ledgerhound.elasticbanana.com`** — the custom-domain release is owner-gated
+(O-8) and the DNS record does not exist. What is prepared and verified:
+
+| Requirement | State |
+|---|---|
+| Route | written and commented in `wrangler.jsonc` (`custom_domain: true`) |
+| Production canonical | set by `PUBLIC_BASE_URL`; a single value flips it together with the route |
+| Preview noindex | **enforced this phase** — a workers.dev host keeps the production canonical but is `noindex` and uninstrumented; asserted in `tests/release-standard.test.ts` |
+| Open Graph / X Card | complete, including `og:image:alt` and `twitter:image:alt` |
+| Social image | `/og.png` 1200×630 PNG, HTTP 200 `image/png`, byte-verified by the verifier |
+| Favicon | percent-encoded inline SVG on every document, including 404 and login |
+| Security headers | CSP/nosniff/DENY/referrer/permissions/HSTS/COOP/CORP on every response |
+| Rollback | `docs/deployment.md` §3 (`wrangler rollback` or redeploy the last good commit), D1 Time Travel bookmark policy |
+
+### Canonical validator, stated exactly
+
+On the **preview** host the validator now reports **2 errors, 0 warnings**, both of them
+`WPS-11: Production route must not send X-Robots-Tag: noindex` on `/` and `/demo`. Those two are the
+*correct* preview behaviour the brief requires (§4), and the validator is written to judge a
+production origin. Evidence: `evidence/phase3/web-standard-check-preview.txt`.
+
+The production-origin run — with no preview caveat, and with analytics required — is the acceptance
+gate and **cannot be executed until the domain is live**. The indexable production behaviour is
+therefore proven by test rather than by URL: `tests/release-standard.test.ts` asserts that the same
+route on `https://ledgerhound.elasticbanana.com` emits `<meta name="robots" content="index…">`, the
+production canonical and the collector tag, while the preview host does not.
+
+## 11. Actual expenditure
+
+| Resource | This phase | Cumulative on the deployment |
+|---|---|---|
+| Inference | **$0.000000** (no paid run) | 37 calls, `$0.694076` (17 hosted = `$0.311100`; 20 imported Phase 2.1 = `$0.382976`) |
+| CoinGecko | **0 requests** | 1 hosted request, 1 credit |
+| RPC | **0 calls** | 0 (blocked) |
+| Cloudflare | no new resources | 1 Worker, 1 D1, 1 assets binding, 1 cron |
+
+The Phase 2.1 account meter remains `$2.161835` of a `$5.00` allowance. No credential, subscription or
+infrastructure was purchased in this phase.
+
+## 12. Remaining owner actions
+
+| # | Action | Effect | Cost |
+|---|---|---|---|
+| 1 | Create a free Helius Devnet endpoint and `wrangler secret put SOLANA_RPC_URL --name ledgerhound` | unblocks hosted discovery, the fresh end-to-end scenario and `verify-rpc-discovery.ts` | free |
+| 2 | Register the CFLab Site (`LedgerHound` / `ledgerhound` / `ledgerhound.elasticbanana.com`) and set `CFLAB_SITE_ID` | enables production analytics reception | free |
+| 3 | Approve the pending allocation in `/app/attention` (their identity, their decision) | produces the public human-approved reconciliation scenario | none |
+| 4 | Approve the custom-domain release (O-8); uncomment the route, set `PUBLIC_BASE_URL`, deploy through the gate | publishes `ledgerhound.elasticbanana.com` | free |
+| 5 | Add `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `LEDGERHOUND_ADMIN_TOKEN` as repository secrets | makes the CI gate the normal release path | free |
+| 6 | Approve Mainnet funding (≤ $44) after item 1 proves the endpoint | enables Phase 4 | ≤ $44, mostly recoverable |
+
+## 13. Mainnet funding plan
+
+Revised to four scenarios inside the original $50 ceiling (`docs/PHASE_4_MAINNET_PLAN.md` §11):
+
+| # | Scenario | Amount |
+|---|---|---|
+| 1 | USDC exact payment | $10.00 |
+| 2 | USDC partial, then completion | $7.50 + $5.00 |
+| 3 | SOL payment valued historically | 0.05 SOL |
+| 4 | Unreferenced SOL payment → investigation → owner approval | 0.03 SOL |
+
+| Funding | Amount | Reusable |
+|---|---|---|
+| USDC | 25.00 | yes |
+| SOL | 0.08 | yes |
+| SOL for fees + 2 token accounts | 0.015 | no |
+| **Total** | **~$44** | ~$41 |
+
+Unsupported assets, injection attempts, duplicates, ambiguous matches and overpayments stay on Devnet —
+already evidenced, and repeating them with real money adds cost without adding proof. **No Mainnet
+token is created.** Before any funding, the Mainnet endpoint must report genesis
+`5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d` and `matchesDeployment: true` from the Worker's own
+diagnostic. No wallet was funded and no Mainnet transaction was sent in this phase.
+
+## 14. Phase 4 go/no-go
+
+**No-go until item 1 (one Devnet RPC secret) lands; then go, in this order.**
+
+| Gate | Verdict |
+|---|---|
+| Standards, security, tests | **go** — 136/136 tests, 82/82 release checks, 19/19 hosted checks, 14/14 analytics checks |
+| Preview deployment | **go** — live, noindex-correct, no credential exposure |
+| Hosted chain discovery | **blocked** — one free secret |
+| Human-approved public scenario | **ready, waiting on the owner's click** |
+| Analytics reception | **blocked** — one Site registration |
+| Production domain | **gated** — O-8 |
+| Phase 4 Mainnet | **no-go until discovery works** — a Mainnet run on top of an unverified discovery path would test the wrong thing first |
+
+The product is complete and demonstrable as an artefact. What remains is three owner actions and one
+approval, none of which an agent may perform on the owner's behalf.
+
+---
+
+## Appendix: commands run this phase
+
+```bash
+npm run typecheck && npm test                                  # 136/136
+node tools/phase3/verify-release.ts --base https://ledgerhound.hmarquardt.workers.dev \
+  --expected-commit <sha> --preview                            # 82/82
+node tools/phase3/verify-hosted.ts                             # 19/19
+node tools/phase3/verify-analytics.ts --base http://127.0.0.1:8789 --expect-tag   # 14/14
+node tools/phase3/verify-rpc-discovery.ts                      # stops: 403, prints owner step
+node tools/phase3/approval-harness.ts                          # labelled local approval evidence
+node tools/phase1/check-invariants.ts                          # ALL INVARIANTS HOLD
+gh run list                                                    # Validate green ×6
+cd ~/elasticbanana && uv run python tools/web_standard_check.py check-live \
+  --url https://ledgerhound.hmarquardt.workers.dev --routes '/,/demo' \
+  --expected-commit <sha> --no-require-analytics               # 2 preview-only WPS-11 findings
+```

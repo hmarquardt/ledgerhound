@@ -24,6 +24,7 @@
     "phase2:seed-ui": "node tools/phase2/seed-ui-demo.ts",
     "phase2:simulate": "node tools/phase2/simulate-lifecycle.ts",
     "phase2:verify-provider": "node tools/phase2/verify-provider.ts",
+    "phase3:approval-harness": "node tools/phase3/approval-harness.ts",
     "phase3:assets": "node tools/phase3/build-assets.ts",
     "phase3:refresh-assets": "node tools/phase3/build-assets.ts && node tools/phase3/screenshots.ts",
     "phase3:screenshots": "node tools/phase3/screenshots.ts",
