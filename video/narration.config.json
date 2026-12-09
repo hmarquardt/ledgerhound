@@ -1,19 +1,22 @@
 {
   "project": "LedgerHound",
-  "status": "AUTHORIZED_PRODUCTION_REVIEW_PENDING_MIX_SELECTION",
+  "status": "FINAL_LOCKED_APPROVED",
   "paid_generation_authorized": true,
   "script_approved": true,
   "approved_date": "2026-12-09",
   "active_provider": "openai_realtime",
   "fallback_provider": "openai",
-  "target_duration_window_s": [165, 175],
+  "target_duration_window_s": [
+    165,
+    175
+  ],
   "max_duration_s": 180,
-  "budget_cap_usd": 3.0,
+  "budget_cap_usd": 3,
   "soundtrack": {
-    "active_preset": "moderate",
-    "target_integrated_lufs": -14.0,
+    "active_preset": "cinematic",
+    "target_integrated_lufs": -14,
     "target_true_peak_dbtp": -1.5,
-    "target_lra_lu": 7.0,
+    "target_lra_lu": 7,
     "presets": {
       "restrained": {
         "label": "Restrained — Minimalist warm studio bed (-18.5 dB base, subtle 3.2:1 ducking)",
@@ -28,9 +31,9 @@
       },
       "moderate": {
         "label": "Moderate — Balanced warm acoustic-ledger pulse (-14.0 dB base, gentle 2.4:1 ducking)",
-        "base_gain_db": -14.0,
+        "base_gain_db": -14,
         "speech_pocket_eq_hz": 2400,
-        "speech_pocket_eq_db": -3.0,
+        "speech_pocket_eq_db": -3,
         "duck_threshold": 0.028,
         "duck_ratio": 2.4,
         "duck_attack_ms": 115,
@@ -71,17 +74,29 @@
     "openai_realtime": {
       "model": "gpt-realtime-2.1",
       "voice": "marin",
-      "speed": 1.0,
+      "speed": 1,
       "env_key": "OPENAI_API_KEY",
       "role": "Owner-authorized primary narrator (proven Dead Reckoning configuration)"
     },
     "openai": {
       "model": "gpt-4o-mini-tts-2025-12-15",
       "voice": "cedar",
-      "speed": 1.0,
+      "speed": 1,
       "response_format": "wav",
       "env_key": "OPENAI_API_KEY",
       "role": "Deterministic fallback narrator if manual-review cap is ever hit"
     }
+  },
+  "owner_approved_final": {
+    "approved": true,
+    "approved_date": "2026-12-09",
+    "selected_mix": "cinematic",
+    "final_file": "out/ledgerhound-demo-final.mp4",
+    "final_sha256": "b93fedcaff154032891b0b6e8b1b6bb8da091e055194fd4b3e64773b6927ff7b",
+    "final_bytes": 14709134,
+    "duration_s": 173.503,
+    "measured_lufs": -14,
+    "measured_true_peak_dbtp": -1.48,
+    "no_additional_paid_synthesis": true
   }
 }

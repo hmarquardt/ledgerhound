@@ -1,0 +1,52 @@
+{
+  "lockedAt": "2026-12-09T22:17:13.055Z",
+  "project": "LedgerHound",
+  "status": "FINAL_DELIVERABLE_LOCKED",
+  "selectedMix": "cinematic",
+  "finalVideo": {
+    "path": "video/out/ledgerhound-demo-final.mp4",
+    "copiedFrom": "video/out/ledgerhound-preview-cinematic.mp4",
+    "bytes": 14709134,
+    "sha256": "b93fedcaff154032891b0b6e8b1b6bb8da091e055194fd4b3e64773b6927ff7b",
+    "resolution": "1920x1080",
+    "fps": 30,
+    "codec": "h264 High@L4.1 yuv420p bt709 / aac 48000Hz stereo 192kbps / mov_text",
+    "durationSeconds": 173.503,
+    "loudness": {
+      "integrated_lufs": -14,
+      "true_peak_dbtp": -1.48,
+      "lra_lu": 3
+    }
+  },
+  "preservedArtifacts": {
+    "narrationMaster": {
+      "path": "video/out/narration.wav",
+      "sha256": "20221cbcb06494d28774cbbf0229ff8fd5fbdaad069d52f0e9521d3f36df4bf2"
+    },
+    "captionsSrt": {
+      "path": "video/captions.srt",
+      "sha256": "d161d7a42d9ff7bd12745a895b92b11c90b915a84893105657c8f3bde97ff581"
+    },
+    "thumbnailPng": {
+      "path": "video/out/thumbnail.png",
+      "sha256": "8c4eb9f3ed9af50e6be105d1f2d67eed35f72f4e3fb1f5ec828bf3b62838a868"
+    },
+    "evidenceLock": {
+      "path": "video/evidence-lock-manifest.json",
+      "checkpointCommit": "2c555d4"
+    },
+    "sceneManifest": {
+      "path": "video/scene-manifest.json",
+      "totalScenes": 7
+    },
+    "qaReport": {
+      "path": "video/qa-report.json",
+      "passed": true,
+      "checks": "21/21"
+    },
+    "costReport": {
+      "path": "video/cost-report.json",
+      "totalUsd": 0.426081
+    }
+  }
+}
