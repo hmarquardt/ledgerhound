@@ -560,7 +560,13 @@ export async function executeInvestigation(
       return finish("budget_exhausted", null, "aggregate_inference_cap");
     }
 
-    const response = await config.provider.complete({
+    // A provider that throws (a reset connection, a provider outage, a runtime that kills the wait)
+    // must still leave a *state*: without this, the row stays `investigating` with a live lease until
+    // the lease expires, and nothing reaps it when scheduled investigations are off. Phase 4 hit
+    // exactly that - five turns, a proposed action, then silence.
+    let response: Awaited<ReturnType<typeof config.provider.complete>>;
+    try {
+      response = await config.provider.complete({
       messages,
       tools: toolSchemas,
       responseSchema: { name: "ledgerhound_finding", schema: FINDING_SCHEMA },
@@ -568,8 +574,22 @@ export async function executeInvestigation(
       // 3000, not 1200: a real model spends part of this budget on reasoning and on a
       // twelve-fact finding. Measured live, 1200 truncated a capability model's JSON
       // mid-object (`finish_reason: "length"`), which the validator then correctly rejected.
-      maxOutputTokens: 3000,
-    });
+        maxOutputTokens: 3000,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      events.push({
+        id: `ev:${investigation.id}:provider-error:${turns}:${toolCalls}`,
+        at: nowIso(),
+        type: "model.failure",
+        summary: `The model call failed: ${message.slice(0, 160)}`,
+        detail: { turns, toolCalls, priceCalls, costMicros, error: message.slice(0, 400) },
+      });
+      await persist();
+      // Deferred, not failed: the work already done (turns, tool results, evidence) is intact and a
+      // later attempt resumes from the persisted context. Attempts remain capped by maxAttempts.
+      return finish("deferred", null, "provider_error", nowSeconds() + limits.leaseSeconds);
+    }
     turns += 1;
     costMicros += response.usage.costMicros;
     lastTurnCostMicros = response.usage.costMicros;

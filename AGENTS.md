@@ -42,7 +42,7 @@ It is **not** a wallet, exchange, trading system, custodian or investment produc
 ```bash
 npm ci                 # install
 npm run typecheck      # tsc --noEmit, must be clean
-npm test               # node --test tests/*.test.ts, must be green (138 today)
+npm test               # node --test tests/*.test.ts, must be green (142 today)
 ```
 
 Phase 3 tooling (the product surface and the hosted checks):

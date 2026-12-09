@@ -409,7 +409,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   },
   {
     name: "propose_reconciliation",
-    description: "Record a proposed reconciliation for human review. This never writes accounting state: it returns an auditable proposal.",
+    description: "Compute a proposed reconciliation for human review. Nothing is persisted here and no accounting state is written: the proposal is returned to you, and the runner records it only after your final structured finding passes validation and the deterministic policy gate.",
     spendsApiCredits: false,
     inputSchema: {
       type: "object",
@@ -444,7 +444,10 @@ export const TOOLS: readonly ToolDefinition[] = [
       return {
         ok: true,
         tool: "propose_reconciliation",
-        summary: `proposal recorded for review: ${proposal.kind} ${usd(credit)}`,
+        // Not "recorded": nothing is written here. The runner persists the proposal only after the
+        // finding is validated and the policy gate passes. Saying "recorded" made a stalled run look
+        // like a failed database commit when it was an interrupted model turn.
+        summary: `draft proposal computed, not yet recorded: ${proposal.kind} ${usd(credit)}`,
         data: { proposal },
         evidenceRefs: proposal.evidenceRefs,
         proposal,

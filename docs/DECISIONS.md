@@ -628,3 +628,28 @@ hidden.
 
 **Consequences.** Any new event type must have a plain-English label in `humanStep`, and an unmapped
 type renders as a readable phrase rather than a raw identifier.
+
+## D-034 — An interrupted investigation ends in a state, not in silence
+
+**Date:** 2026-12-09 | **Status:** accepted
+
+**Decision.** Two corrections, both found by a real stall on Mainnet.
+
+1. `propose_reconciliation` says what it does: it computes a draft proposal and records nothing. The
+   runner persists the proposal only after the final finding validates and the deterministic gate
+   passes.
+2. A throw from `provider.complete` is caught inside the turn loop: progress is persisted, a
+   `model.failure` event is written, and the case defers with `provider_error`, releasing the lease.
+   The existing `ok: false` path already behaved this way; only exceptions escaped.
+
+**Why.** Scenario 4 stopped after turn 5 with no terminal event, and the timeline's own wording
+("proposal recorded for review") made that look like a failed database commit. It was an interrupted
+model turn. A run that dies without a state is indistinguishable from a run that succeeded far enough to
+persist, which is exactly the ambiguity this product must not have.
+
+**Consequences.** A deferred case is immediately claimable, so a resume costs only the remaining turn
+budget rather than a full re-run; attempts stay capped by `maxAttempts`. Deferral does not weaken the
+financial gate, which is evaluated fresh on resume, and it never invents a finding.
+`tests/investigation-runner.test.ts` pins both halves: the tool leaves the `proposals` table empty, and an
+interruption after the proposed action defers, keeps its counters, and completes on the next attempt.
+

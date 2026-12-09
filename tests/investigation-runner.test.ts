@@ -15,6 +15,7 @@ import type { ScriptedTurn } from "./helpers/scripted-provider.ts";
 import { runInvestigationSweep, executeInvestigation, enqueueForOpenExceptions } from "../src/agent/investigation/runner.ts";
 import type { RunnerConfig } from "../src/agent/investigation/runner.ts";
 import { claimInvestigation, listEvents, getInvestigation, listInvestigations } from "../src/db/investigations.ts";
+import { invokeTool } from "../src/agent/tools.ts";
 import { getMerchant, getInvoice, listAllocationForPayment } from "../src/db/queries.ts";
 import { decideProposal } from "../src/agent/investigation/approval.ts";
 import { policy as fixturePolicy } from "./helpers/investigation-fixture.ts";
@@ -562,4 +563,110 @@ test("simulated inference spend never counts against the real budget", async () 
   // so real spend stays at zero and the aggregate cap was never touched.
   assert.equal(rollup.scripted, 2);
   assert.equal(rollup.real, 0, "scripted calls record no chargeable spend");
+});
+
+test("propose_reconciliation computes a proposal but persists nothing", async () => {
+  // The tool only returns the proposed action. Persistence belongs to the runner, after the final
+  // finding validates and the policy gate passes. The wording used to say "proposal recorded", which
+  // made an interrupted turn look like a failed database write.
+  const seed = await seedCase();
+  const merchant = await getMerchant(seed.db);
+  assert.ok(merchant);
+  const result = await invokeTool(
+    { db: seed.db, merchant, policy: fixturePolicy, coingecko: null, rpc: null, nowIso: () => NOW, budget: { priceCalls: 0, maxPriceCalls: 3 }, runId: "investigation:test", audit: () => {} } as never,
+    "propose_reconciliation",
+    { paymentId: seed.paymentId, invoiceId: seed.invoiceId, rationale: "Exact amount match against the single open invoice." },
+  );
+  assert.equal(result?.result.ok, true);
+  assert.match(result?.result.summary ?? "", /draft proposal computed, not yet recorded/);
+  const proposals = seed.db.db.prepare(`SELECT COUNT(*) AS c FROM proposals`).get() as { c: number };
+  assert.ok(result?.proposal, "the tool still returns the proposed action to the model");
+  assert.equal(proposals.c, 0, "the tool must not write a proposal row");
+});
+
+test("an interruption after the proposed action leaves a resumable state, not a stuck one", async () => {
+  // The Phase 4 Mainnet stall, reproduced: five turns, a proposed action recorded as an event, then
+  // the next model call failed. Before this test the row stayed `investigating` with a live lease and
+  // nothing reaped it. Now the run defers with its work intact, and a second attempt finishes the case.
+  const seed = await seedCase();
+  const turns: ScriptedTurn[] = [
+    { toolCalls: [{ name: "find_candidate_invoices", args: { paymentId: seed.paymentId } }] },
+    { toolCalls: [{ name: "get_invoice", args: { invoiceId: seed.invoiceId } }] },
+    { toolCalls: [{ name: "evaluate_settlement_policy", args: { paymentId: seed.paymentId, invoiceId: seed.invoiceId } }] },
+    { toolCalls: [{ name: "propose_reconciliation", args: { paymentId: seed.paymentId, invoiceId: seed.invoiceId, rationale: "Exact amount match." } }] },
+  ];
+  const config = await buildConfig(seed.db, turns);
+  // Four turns succeed; the fifth *throws* rather than returning ok:false. A thrown transport error is
+  // the case that used to escape as an unhandled rejection and leave the row stuck in `investigating`.
+  const scripted = config.provider;
+  let calls = 0;
+  config.provider = {
+    ...scripted,
+    configured: true,
+    complete: async (request) => {
+      calls += 1;
+      if (calls > turns.length) throw new Error("socket hang up while awaiting the model");
+      return scripted.complete(request);
+    },
+  } as typeof scripted;
+  await enqueueForOpenExceptions(config);
+  const queued = (await listInvestigations(seed.db, MERCHANT_ID))[0]!;
+  const claim = await claimInvestigation(seed.db, {
+    investigationId: queued.id,
+    holder: "worker:a",
+    nowSeconds: Math.floor(new Date(NOW).getTime() / 1000),
+    leaseSeconds: 180,
+    maxAttempts: 3,
+    now: NOW,
+  });
+  assert.equal(claim.claimed, true);
+  const first = await executeInvestigation(config, claim.row!, "worker:a");
+
+  assert.equal(first.state, "deferred");
+  assert.equal(first.reason, "provider_error");
+  assert.equal(first.turns, 4, "turns already spent are preserved, not reset");
+  assert.equal(first.toolCalls, 4);
+  const afterFirst = await getInvestigation(seed.db, queued.id);
+  assert.equal(afterFirst?.state, "deferred");
+  assert.equal(afterFirst?.lease_holder, null, "the lease is released so the case is immediately claimable");
+  assert.equal(afterFirst?.defer_reason, "provider_error");
+  assert.ok(afterFirst?.context_json, "the conversation survives for a resume");
+  const proposalsAfterFirst = seed.db.db.prepare(`SELECT COUNT(*) AS c FROM proposals`).get() as { c: number };
+  assert.equal(proposalsAfterFirst.c, 0, "a stalled run persists no proposal");
+
+  // Second attempt: the remaining turn returns the final structured finding.
+  const resumeTurns: ScriptedTurn[] = [
+    {
+      content: findingFixture({
+        paymentId: seed.paymentId,
+        signature: seed.signature,
+        policyId: fixturePolicy.policyId,
+        evidenceRef: `payment:${seed.paymentId}`,
+        disposition: "awaiting_approval",
+        recommended: { kind: "allocate", invoiceId: seed.invoiceId, amountCents: "30000" },
+      }),
+    },
+  ];
+  const resumeConfig = await buildConfig(seed.db, resumeTurns);
+  // The deferral sets a retry time one lease ahead, so the retry is honest about backoff: the test
+  // advances the clock past it rather than pretending the wait did not happen.
+  const laterSeconds = Math.floor(new Date(NOW).getTime() / 1000) + 200;
+  const reclaim = await claimInvestigation(seed.db, {
+    investigationId: queued.id,
+    holder: "worker:b",
+    nowSeconds: laterSeconds,
+    leaseSeconds: 180,
+    maxAttempts: 3,
+    now: new Date(laterSeconds * 1000).toISOString(),
+  });
+  assert.equal(reclaim.claimed, true, "a deferred case is claimable again");
+  const second = await executeInvestigation(resumeConfig, reclaim.row!, "worker:b");
+
+  assert.equal(second.state, "awaiting_approval", "the resumed run reaches the human decision point");
+  assert.equal(second.disposition, "awaiting_approval");
+  assert.ok(second.proposalId, "the resumed run persists the proposal");
+  assert.ok(second.turns > first.turns, "the resumed attempt continues the count rather than restarting it");
+  const finalRow = await getInvestigation(seed.db, queued.id);
+  assert.equal(finalRow?.state, "awaiting_approval");
+  assert.equal(finalRow?.disposition, "awaiting_approval");
 });
