@@ -384,3 +384,107 @@ demonstrated in `evidence/phase3/approval-harness.json` (§6 above).
 
 Remaining owner actions are now: approve the allocation (optional, for the public scenario), register
 the CFLab Site, approve the custom domain, and add the CI secrets. RPC is resolved.
+
+---
+
+# Addendum 2 — CFLab registration, collector reception, and the owner's approval
+
+Executed 2026-12-09 with the existing Wrangler OAuth session and its Cloudflare administrative
+permissions, as authorised. No new API token, no dashboard login, no schema change.
+
+## 21. CFLab Analytics Site: registered and verified
+
+**Schema inspected first** (`aismallbizguru-cflab` → `migrations-analytics/0002_sites.sql` and
+`src/analytics/{api,sanitize}.ts`), so the rows match what `POST /api/sites` writes:
+
+| Column | Value |
+|---|---|
+| `analytics_sites.id` | `13` |
+| `public_id` | `as_Rt4EQBAYVaDaFaTnGjxtWk` — generated with the project's own algorithm (22 random bytes, each `% 62` into `A-Za-z0-9`, prefixed `as_`), not invented |
+| `slug` / `name` | `ledgerhound` / `LedgerHound` |
+| `timezone` / `raw_retention_days` | `UTC` / `90` (the portfolio default) |
+| `active` / `respect_dnt` / `respect_gpc` | `1` / `1` / `1` |
+| `created_by_user_id` | `b8298e8d-9798-4622-ae4c-2f68d05e7fc7` — the same **active global admin** that owns sites 9–12 (`cflab.users`: `is_admin 1`, `active 1`) |
+| `analytics_domains` | id `24`, `ledgerhound.elasticbanana.com`, kind `primary`, `active 1`, `verified_at_ms` NULL |
+
+**Existing registration check, before writing:** `analytics_sites` held 12 rows and none was
+LedgerHound or used the slug; `analytics_domains` held no `ledgerhound` host and no other claim on it
+(`deadreckoning.elasticbanana.com` is a *primary* domain of Dead Reckoning, which is the convention
+this follows).
+
+**Write discipline:** one `INSERT` into each of two tables, explicit column lists, no `UPDATE`, no
+`DELETE`, no migration. Other rows are untouched — `analytics_sites` is now 13 and
+`analytics_domains` 24, i.e. exactly the two rows added.
+
+**Time Travel bookmarks (cflab-analytics):**
+
+| When | Bookmark |
+|---|---|
+| before the write | `00000ea3-00000000-0000513c-6771313c5a9e46dd88e3feae581f0ea6` |
+| after the write | `00000ea3-00000006-0000513c-7dcde41adecc39adf901a0d62991b77d` |
+
+**Configured and deployed:** `CFLAB_SITE_ID: as_Rt4EQBAYVaDaFaTnGjxtWk` in `wrangler.jsonc`;
+`/version.json` now reports `analytics: configured`.
+
+### Collector reception — verified, not inferred
+
+A labelled integration beacon was posted to the canonical endpoint with the production origin:
+
+```
+POST https://analytics.aismallbizguru.com/collect   → HTTP 204
+Origin: https://ledgerhound.elasticbanana.com
+{ site: as_Rt4EQBAY…, kind: pageview, path: /__analytics-integration-check,
+  session: s_integrationcheck01, event_uid: e_integrationcheck01,
+  utm: { source: integration, medium: test, campaign: phase3.2, content: registration, term: ledgerhound } }
+```
+
+…and the row was read back from the live database:
+
+| Field | Recorded value |
+|---|---|
+| `site_id` / `domain_id` | `13` / `24` (the Origin resolved to the registered primary domain) |
+| `pathname` | `/__analytics-integration-check` |
+| `utm_source` / `utm_medium` / `utm_campaign` / `utm_content` / `utm_term` | `integration` / `test` / `phase3.2` / `registration` / `ledgerhound` |
+| `browser` / `device` | `Chrome` / `desktop` |
+
+That proves the Site, the domain, the origin allow-list, the payload contract and all five UTM fields
+work end to end. The test row is left in place deliberately — deleting it would be tidying away the
+evidence — and is identifiable by its `/__analytics-integration-check` path and `e_integrationcheck01`
+id.
+
+**What is still not verified, and why:** a *real* page-view from the production domain. Until
+`ledgerhound.elasticbanana.com` is released (O-8) the only live host is the workers.dev preview, and
+the preview must stay inert (WPS-03) — confirmed: the tag appears **0 times** on
+`https://ledgerhound.hmarquardt.workers.dev/`. Production-origin emission is asserted by
+`tests/release-standard.test.ts` and will be confirmed by the first real visit after release.
+
+## 22. The owner's approval: INV-2026-2002, completed
+
+Captured from the deployment as `evidence/phase3/hosted-approval-3-2.json`, with the public timeline
+screenshot `evidence/phase3/screenshots/11-demo-approved-reconciliation-desktop.jpg`.
+
+| Record | Value |
+|---|---|
+| Investigation | `resolved` / `approved_by_operator` |
+| Proposal | `approved`, kind `allocate`, **748¢** to `INV-2026-2002` |
+| Decision | `approved` by `operator:Hank` at `2026-12-09T16:25:01.892Z`, note: "Reviewed the transaction evidence, historical SOL valuation and invoice match. Accept the $0.02 shortfall under the configured settlement tolerance." |
+| Allocation | `alloc:pay:devnet:2wVBGzFs…:0`, 748¢, reason `human_approved` |
+| Invoice | `INV-2026-2002`: due 750, **paid 748**, `tolerance_applied_cents 2`, status **`paid`** |
+| Journal | `payment.observed` (16:08:25) → `payment.valued` (16:08:26, `source: coingecko`, price as of 1796832300) → `payment.unidentified_payment` (16:08:27) → **`payment.human_approved_allocation`** (16:25:01) |
+| Conservation | `valued 301942 = allocated 126322 + unallocated 175620 + overpayments 0`, `conservationOk true` |
+| Public page | shows "approved" and attributes it to **"the merchant"** — the operator's name is withheld publicly, as designed |
+
+That closes the acceptance scenario you selected: a genuine unreferenced Devnet SOL payment, discovered
+by the hosted Worker, valued from a hosted CoinGecko call, refused for auto-allocation by the policy,
+investigated by the model, and settled by a human decision — with the accounting to prove it.
+
+## 23. State after addendum 2
+
+| Item | Value |
+|---|---|
+| Tests | 138 passing |
+| CFLab | Site 13 `as_Rt4EQBAYVaDaFaTnGjxtWk`, primary domain `ledgerhound.elasticbanana.com`, reception proven |
+| Hosted ledger | 12 payments, `301942 = 126322 + 175620 + 0`, conservation OK |
+| Feature freeze | intact — this addendum added two data rows and one configuration value |
+| Production gate | unchanged: `CLOUDFLARE_DEPLOY_ENABLED` unset, no repository secrets, custom domain still commented out |
+| Remaining owner actions | the `ledgerhound.elasticbanana.com` release (O-8) and the CI secrets; nothing else |

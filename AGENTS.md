@@ -182,9 +182,11 @@ error 10053) is now a regression test. That work also uncovered and fixed a real
 used the cursor as `getSignaturesForAddress`'s `before` parameter and so walked backwards into
 history, never seeing a new payment. See `docs/PHASE_3_2_OPERATIONAL_CLOSEOUT.md` §15–§20.
 
-**Still owner-gated:** the CFLab Analytics Site registration, the `ledgerhound.elasticbanana.com`
-release, the CI deployment secrets, and the approval of the pending $7.48 allocation that completes
-the public demonstration scenario.
+**Registered (Phase 3.2, addendum 2):** CFLab Analytics Site 13 `as_Rt4EQBAYVaDaFaTnGjxtWk` (slug
+`ledgerhound`, primary domain `ledgerhound.elasticbanana.com`) with collector reception proven, and the
+owner-approved reconciliation of INV-2026-2002 (748¢ against a 750¢ invoice, 2¢ of declared
+tolerance) is on the public timeline. **Still owner-gated:** the `ledgerhound.elasticbanana.com`
+release and the CI deployment secrets.
 
 **Not authorised:** `ledgerhound.elasticbanana.com` (route written, commented), Mainnet
 execution, hackathon submission, any publication or social post. Plans: `docs/PHASE_4_MAINNET_PLAN.md`,

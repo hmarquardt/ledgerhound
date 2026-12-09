@@ -60,6 +60,11 @@
     // This is the authorised preview origin until the custom domain is approved; the production
     // release changes this single value to https://ledgerhound.elasticbanana.com (O-8).
     "PUBLIC_BASE_URL": "https://ledgerhound.hmarquardt.workers.dev",
+    // CFLab Analytics public Site ID (analytics_sites 13, slug `ledgerhound`, primary domain
+    // ledgerhound.elasticbanana.com). Registered 2026-12-09 through the authorised procedure;
+    // see docs/PHASE_3_2_OPERATIONAL_CLOSEOUT.md §21. With an ID set the collector tag is emitted
+    // only on indexable pages of the canonical (non-preview) origin.
+    "CFLAB_SITE_ID": "as_Rt4EQBAYVaDaFaTnGjxtWk",
     // Phase 2. OPENROUTER_API_KEY is a secret (wrangler secret put), never a var.
     // Without it, investigations defer instead of spending anything.
     // Measured in the Phase 2.1 evaluation (docs/PHASE_2_1_MODEL_EVALUATION.md): 5/5 cases

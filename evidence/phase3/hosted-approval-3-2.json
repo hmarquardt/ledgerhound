@@ -1,0 +1,187 @@
+{
+  "capturedAt": "2026-12-09T16:35:29.351Z",
+  "note": "Owner-completed approval of the Phase 3.2 hosted scenario, captured from the deployment. The operator's name is recorded in the workspace and withheld on the public page.",
+  "investigation": {
+    "id": "inv:exc:pay:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv:0:unidentified_payment:1a3472494372",
+    "state": "resolved",
+    "disposition": "approved_by_operator",
+    "model": "anthropic/claude-sonnet-5.5",
+    "provider": "openrouter",
+    "turns": 6,
+    "toolCalls": 5,
+    "priceCalls": 0,
+    "costMicros": 113866,
+    "createdAt": "2026-12-09T16:09:43.124Z",
+    "finishedAt": "2026-12-09T16:25:01.892Z"
+  },
+  "payment": {},
+  "proposal": {
+    "id": "prop:inv:exc:pay:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv:0:unidentified_payment:1a3472494372",
+    "investigation_id": "inv:exc:pay:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv:0:unidentified_payment:1a3472494372",
+    "merchant_id": "merchant-elastic-banana-demo",
+    "payment_id": "pay:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv:0",
+    "invoice_id": "inv:merchant-elastic-banana-demo:INV-2026-2002",
+    "kind": "allocate",
+    "amount_cents": 748,
+    "tolerance_cents": 2,
+    "policy_id": "ledgerhound-devnet-v1",
+    "state": "approved",
+    "gate_json": "{\"permitted\":true,\"requiresHumanApproval\":true,\"reasons\":[\"ok_requires_human_approval\"],\"detail\":[\"engine credit 748 cents to INV-2026-2002\",\"2 cents of declared tolerance would be applied to settle\"],\"engineCreditCents\":\"748\"}",
+    "basis_json": "{\"paymentValueCents\":748,\"invoicePaidCents\":0,\"policyId\":\"ledgerhound-devnet-v1\"}",
+    "rationale": "Allocate 748 cents to INV-2026-2002, as the engine would credit. A human must approve because policy never auto-allocates unreferenced payments.",
+    "evidence_refs_json": "[\"payment:pay:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv:0\",\"invoice:inv:merchant-elastic-banana-demo:INV-2026-2002\",\"tx:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv\",\"evidence:ev:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv\"]",
+    "created_at": "2026-12-09T16:10:16.109Z",
+    "decided_at": "2026-12-09T16:25:01.892Z",
+    "decided_by": "operator:Hank",
+    "decision_note": "Reviewed the transaction evidence, historical SOL valuation and invoice match. Accept the $0.02 shortfall under the configured settlement tolerance.",
+    "applied_allocation_id": "alloc:pay:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv:0"
+  },
+  "decisions": [
+    {
+      "decision": "approved",
+      "decided_by": "operator:Hank",
+      "note": "Reviewed the transaction evidence, historical SOL valuation and invoice match. Accept the $0.02 shortfall under the configured settlement tolerance.",
+      "policy_id": "ledgerhound-devnet-v1",
+      "gate_json": "{\"permitted\":true,\"requiresHumanApproval\":true,\"reasons\":[\"ok_requires_human_approval\"],\"detail\":[\"engine credit 748 cents to INV-2026-2002\",\"2 cents of declared tolerance would be applied to settle\"],\"engineCreditCents\":\"748\"}",
+      "allocation_id": "alloc:pay:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv:0",
+      "journal_id": "jr:pay:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv:0:approved",
+      "at": "2026-12-09T16:25:01.892Z"
+    }
+  ],
+  "journal": [
+    {
+      "id": "jr:pay:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv:0:observed",
+      "action": "payment.observed",
+      "detail_json": "{\"ingestKey\":\"devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv:transfer:0\",\"signature\":\"2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv\",\"transferIndex\":0,\"mint\":\"native:SOL\",\"amountMinor\":\"119412375\",\"blockTime\":1796832165,\"evidenceId\":\"ev:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv\"}",
+      "created_at": "2026-12-09T16:08:25.732Z"
+    },
+    {
+      "id": "jr:val:pay:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv:0:1",
+      "action": "payment.valued",
+      "detail_json": "{\"valueCents\":\"748\",\"source\":\"coingecko\",\"priceAsOfUnix\":1796832300,\"skewSeconds\":135,\"attempt\":1}",
+      "created_at": "2026-12-09T16:08:26.686Z"
+    },
+    {
+      "id": "jr:pay:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv:0:reconciled:unidentified_payment",
+      "action": "payment.unidentified_payment",
+      "detail_json": "{\"outcome\":\"unidentified_payment\",\"reasonCodes\":[\"reference_missing\"],\"signature\":\"2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv\",\"transferIndex\":0,\"amountMinor\":\"119412375\",\"mint\":\"native:SOL\",\"valueCents\":\"748\",\"allocatedCents\":null,\"toleranceAppliedCents\":\"0\",\"remainingCents\":null,\"excessCents\":\"748\",\"invoiceNumber\":null,\"candidateInvoices\":[\"INV-2026-2002\"],\"humanApprovalRequired\":true,\"policyId\":\"ledgerhound-devnet-v1\"}",
+      "created_at": "2026-12-09T16:08:27.268Z"
+    },
+    {
+      "id": "jr:pay:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv:0:approved",
+      "action": "payment.human_approved_allocation",
+      "detail_json": "{\"investigationId\":\"inv:exc:pay:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv:0:unidentified_payment:1a3472494372\",\"proposalId\":\"prop:inv:exc:pay:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv:0:unidentified_payment:1a3472494372\",\"invoiceId\":\"inv:merchant-elastic-banana-demo:INV-2026-2002\",\"creditCents\":\"748\",\"toleranceAppliedCents\":\"2\",\"decidedBy\":\"operator:Hank\",\"policyId\":\"ledgerhound-devnet-v1\",\"note\":\"Reviewed the transaction evidence, historical SOL valuation and invoice match. Accept the $0.02 shortfall under the configured settlement tolerance.\",\"evidenceRefs\":[\"payment:pay:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv:0\",\"invoice:inv:merchant-elastic-banana-demo:INV-2026-2002\",\"tx:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv\",\"evidence:ev:devnet:2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv\"]}",
+      "created_at": "2026-12-09T16:25:01.892Z"
+    }
+  ],
+  "events": [
+    {
+      "seq": 131,
+      "type": "investigation.enqueued",
+      "summary": "Exception discovered: investigation queued.",
+      "at": "2026-12-09T16:09:43.124Z"
+    },
+    {
+      "seq": 141,
+      "type": "investigation.claimed",
+      "summary": "Investigator claimed the case (attempt 1).",
+      "at": "2026-12-09T16:09:46.607Z"
+    },
+    {
+      "seq": 142,
+      "type": "investigation.context",
+      "summary": "unidentified_payment on 2wVBGzFsfs… · SOL · 7.48",
+      "at": "2026-12-09T16:09:46.743Z"
+    },
+    {
+      "seq": 143,
+      "type": "model.turn",
+      "summary": "Turn 1: the model requested inspect_exception",
+      "at": "2026-12-09T16:09:49.379Z"
+    },
+    {
+      "seq": 144,
+      "type": "tool.called",
+      "summary": "inspect_exception → unidentified_payment on 2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv",
+      "at": "2026-12-09T16:09:49.544Z"
+    },
+    {
+      "seq": 145,
+      "type": "model.turn",
+      "summary": "Turn 2: the model requested find_candidate_invoices",
+      "at": "2026-12-09T16:09:51.683Z"
+    },
+    {
+      "seq": 146,
+      "type": "tool.called",
+      "summary": "find_candidate_invoices → 1 candidate(s) within 100 cents",
+      "at": "2026-12-09T16:09:51.861Z"
+    },
+    {
+      "seq": 147,
+      "type": "model.turn",
+      "summary": "Turn 3: the model requested get_invoice",
+      "at": "2026-12-09T16:09:53.178Z"
+    },
+    {
+      "seq": 148,
+      "type": "tool.called",
+      "summary": "get_invoice → INV-2026-2002 · 7.50 open",
+      "at": "2026-12-09T16:09:53.253Z"
+    },
+    {
+      "seq": 149,
+      "type": "model.turn",
+      "summary": "Turn 4: the model requested evaluate_settlement_policy",
+      "at": "2026-12-09T16:09:55.642Z"
+    },
+    {
+      "seq": 150,
+      "type": "tool.called",
+      "summary": "evaluate_settlement_policy → would credit 7.48 · settles",
+      "at": "2026-12-09T16:09:55.841Z"
+    },
+    {
+      "seq": 151,
+      "type": "model.turn",
+      "summary": "Turn 5: the model requested propose_reconciliation",
+      "at": "2026-12-09T16:10:01.355Z"
+    },
+    {
+      "seq": 152,
+      "type": "tool.called",
+      "summary": "propose_reconciliation → proposal recorded for review: allocate 7.48",
+      "at": "2026-12-09T16:10:01.526Z"
+    },
+    {
+      "seq": 153,
+      "type": "model.turn",
+      "summary": "Turn 6: the model returned a finding",
+      "at": "2026-12-09T16:10:15.771Z"
+    },
+    {
+      "seq": 154,
+      "type": "finding.validated",
+      "summary": "Validated finding after 6 turn(s): awaiting_approval",
+      "at": "2026-12-09T16:10:15.771Z"
+    },
+    {
+      "seq": 155,
+      "type": "policy.gate_passed",
+      "summary": "Policy gate passed: human approval required",
+      "at": "2026-12-09T16:10:16.045Z"
+    },
+    {
+      "seq": 156,
+      "type": "proposal.awaiting_approval",
+      "summary": "Proposal recorded: credit 748 cents to INV-2026-2002. Awaiting a human decision.",
+      "at": "2026-12-09T16:10:16.166Z"
+    },
+    {
+      "seq": 157,
+      "type": "proposal.approved",
+      "summary": "Approved by operator:Hank: 748 cents credited to the invoice and journaled.",
+      "at": "2026-12-09T16:25:01.892Z"
+    }
+  ]
+}
