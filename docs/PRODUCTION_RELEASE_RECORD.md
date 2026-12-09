@@ -218,3 +218,20 @@ screenshots `12-production-landing-desktop.jpg`, `13-production-demo-desktop.jpg
 Only Mainnet remains, and it is fully owner-gated: a Mainnet RPC endpoint and funding authorisation.
 The environment is prepared (`wrangler.mainnet.jsonc`, empty D1 `4e6ef46c-…`), nothing is funded and no
 Mainnet transaction has been sent.
+
+### Follow-up release — production brought to parity with `main`
+
+`src/worker/settings.ts` changed after the initial release (the Mainnet fail-closed guard, a no-op for
+Devnet). Leaving production one commit behind `main` would make every later smoke test fail its commit
+assertion, so the same gate was dispatched once more:
+
+| | |
+|---|---|
+| Run | [`48377138531`](https://github.com/hmarquardt/ledgerhound/actions/runs/48377138531) — **Validate ✓, Deploy ✓** |
+| Commit | `5e4119d` (Worker version `a422db1e-c8d8-41f2-85c1-b51b1531d6d8`) |
+| Bookmark | `000000ed-00000002-0000513c-7d2aa4c0b473811a56089da7adc204e7` |
+| Smoke tests | production **82/82**, preview **82/82** |
+| Independent re-check | `verify-release --expect-analytics` → **82/82**; `/version.json` reports `5e4119d`, analytics configured, network devnet |
+
+The Devnet ledger was untouched by the redeploy: 12 payments, `301942 = 126322 + 175620 + 0`,
+`conservationOk true`, and the owner-approved `INV-2026-2002` reconciliation is still on the timeline.
