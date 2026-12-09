@@ -15,8 +15,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A release run must never be cancelled by a later push: cancelling mid-deploy could interrupt a
+  # migration or leave the Worker on a commit nobody verified. Builds keep the cheap behaviour.
+  group: ci-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && 'release' || 'build' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   verify:
