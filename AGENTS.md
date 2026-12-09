@@ -42,7 +42,7 @@ It is **not** a wallet, exchange, trading system, custodian or investment produc
 ```bash
 npm ci                 # install
 npm run typecheck      # tsc --noEmit, must be clean
-npm test               # node --test tests/*.test.ts, must be green (126 today)
+npm test               # node --test tests/*.test.ts, must be green (135 today)
 ```
 
 Phase 3 tooling (the product surface and the hosted checks):
@@ -164,7 +164,7 @@ The rules that are easiest to break by accident:
 
 Phases 0, 1, 2, 2.1 and 3 are complete on Devnet: durable Worker + D1 engine, staged pipeline,
 autonomous investigator, deterministic action gate, approval workflow, the polished product
-interface, a public read-only demonstration, **126 tests**, and **genuine model-led
+interface, a public read-only demonstration, **135 tests**, and **genuine model-led
 investigations** with a measured choice of production model (`anthropic/claude-sonnet-5.5`,
 5/5 cases grounded and concluded).
 

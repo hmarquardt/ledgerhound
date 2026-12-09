@@ -273,7 +273,7 @@ modified.
 
 ```
 npm run typecheck   clean
-npm test            126 tests, 126 pass, 0 fail
+npm test            126 tests, 126 pass, 0 fail   # Phase 3.1 raised this to 135
 ```
 
 Eight of those are new in Phase 3 (`tests/phase3-ui.test.ts`): public timeline sanitisation (no

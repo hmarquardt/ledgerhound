@@ -59,7 +59,7 @@ working build rather than a mock-up.
 | Real problem, specific user | freelancers/small studios invoicing in crypto; the nine-scenario Mainnet plan is a receivable workflow, not a demo script |
 | CoinGecko drives the product | historical valuation is the only way an invoice denominated in dollars can be settled by a transfer denominated in SOL; the investigator selects the price tool itself, and its captures are persisted with endpoint, timestamps and digest |
 | Solana used | payments are verified from RPC transfer facts (not explorer scrapes); mint identity is an address; Solana Pay references drive matching |
-| Working build | hosted Worker + D1 at <https://ledgerhound.hmarquardt.workers.dev>, 126 tests, genuine investigations |
+| Working build | hosted Worker + D1 at <https://ledgerhound.hmarquardt.workers.dev>, 135 tests, genuine investigations |
 | Nothing fabricated | every timeline is a persisted record; scripted traces are labelled `scripted` and none are published |
 | No leaked keys | secrets are Worker secrets; `.dev.vars`, `.env`, `.wallets/` are git-ignored and proven so |
 | Demo video | **not produced** — deliberately deferred until Mainnet evidence exists (owner decision) |
