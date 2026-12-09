@@ -161,6 +161,13 @@ test("every response carries the strict header set (WPS-20)", async () => {
     assert.equal(headers.get("x-frame-options"), "DENY", `${path} DENY`);
     assert.equal(headers.get("referrer-policy"), "strict-origin-when-cross-origin", `${path} referrer`);
     assert.ok((headers.get("permissions-policy") ?? "").includes("camera=()"), `${path} permissions`);
+    // Third-party origins are an allowlist, not a habit: the Cloudflare edge-injected RUM beacon is
+    // the only external script, and the collector plus that beacon the only external connections.
+    const externalOrigins = [...csp.matchAll(/https:\/\/([a-z0-9.-]+)/g)].map((match) => match[1]);
+    const unexpected = externalOrigins.filter(
+      (host) => !["static.cloudflareinsights.com", "analytics.aismallbizguru.com", "cloudflareinsights.com"].includes(host as string),
+    );
+    assert.deepEqual(unexpected, [], `${path} allows no unexpected third-party origin`);
     assert.ok((headers.get("strict-transport-security") ?? "").includes("max-age=31536000"), `${path} hsts`);
   }
 });

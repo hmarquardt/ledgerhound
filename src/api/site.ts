@@ -58,13 +58,19 @@ export function isIndexablePath(pathname: string): boolean {
 const CSP = [
   "default-src 'none'",
   // No 'unsafe-inline' and no third-party origin: the only script is our own /assets/analytics.js.
-  "script-src 'self'",
+  // static.cloudflareinsights.com is the Cloudflare RUM beacon, which the *edge* injects into HTML
+  // for this zone. It is not in our output and cannot be disabled per-Worker — the zone setting is
+  // not even readable with this session's scope (HTTP 9109). Blocking it produced a CSP violation in
+  // the browser console on every page, which is a real defect, and the portfolio's own production app
+  // (deadreckoning.elasticbanana.com) permits exactly these two origins. Nothing else is allowed: no
+  // wildcard, no http origin, no other third party, and our own analytics stays first-party.
+  "script-src 'self' https://static.cloudflareinsights.com",
   // Inline styles are required: the design system ships as one inlined <style> block and the
   // templates use style attributes. Style injection cannot execute script.
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self' https://analytics.aismallbizguru.com",
+  "connect-src 'self' https://analytics.aismallbizguru.com https://cloudflareinsights.com",
   "form-action 'self'",
   "frame-ancestors 'none'",
   "base-uri 'none'",
