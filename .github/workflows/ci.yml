@@ -176,5 +176,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: release-verification
-          path: evidence/phase3/release-verification.json
+          # The two smoke tests write one file each; uploading a single legacy path silently attached
+          # nothing. Both origins are kept, so a failed release still leaves what was actually tested.
+          path: |
+            evidence/phase3/release-verification-production.json
+            evidence/phase3/release-verification-preview.json
           if-no-files-found: warn
