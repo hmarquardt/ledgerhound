@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-09T16:15:21.892Z",
+  "generatedAt": "2026-12-09T16:46:00.747Z",
   "base": "https://ledgerhound.hmarquardt.workers.dev",
   "version": {
     "app": "ledgerhound",
     "version": "0.4.0-phase3.1",
-    "commit": "261d694b970ff65a855d8954338349d8fdae4bae",
+    "commit": "29f9382326710ffb50cffd64698ee9dc3a4c4d3b",
     "network": "devnet",
     "policyId": "ledgerhound-devnet-v1",
     "model": "anthropic/claude-sonnet-5.5",
@@ -12,20 +12,20 @@
     "coingeckoConfigured": true,
     "ingestEnabled": true,
     "investigationsEnabled": false,
-    "analytics": "disabled",
-    "servedAt": "2026-12-09T16:15:15.426Z"
+    "analytics": "configured",
+    "servedAt": "2026-12-09T16:45:54.326Z"
   },
   "demoInvestigationLinks": 15,
   "sampledTimeline": "/demo/investigations/inv%3Aexc%3Apay%3Adevnet%3A2wVBGzFsfsERK49oojk9C3qcNUsZWzVVicTpiW2QWGkfjrb14u6ExAAaCQwPiMcjFmRF395epBGJcpJaMrMmEZuv%3A0%3Aunidentified_payment%3A1a3472494372",
   "status": {
     "payments": 12,
     "valuedCents": 301942,
-    "allocatedCents": 125574,
-    "excessCents": 176368,
-    "unallocatedCents": 176368,
+    "allocatedCents": 126322,
+    "excessCents": 175620,
+    "unallocatedCents": 175620,
     "overpaymentCents": 0,
     "invoicedCents": 228775,
-    "paidCents": 125574,
+    "paidCents": 126322,
     "overAllocatedInvoices": 0,
     "conservationOk": true
   },
@@ -50,7 +50,7 @@
         "host": "devnet.helius-rpc.com",
         "ok": true,
         "httpStatus": 200,
-        "latencyMs": 119,
+        "latencyMs": 139,
         "bodySnippet": "{\"jsonrpc\":\"2.0\",\"result\":\"ok\",\"id\":1}"
       },
       {
@@ -59,7 +59,7 @@
         "host": "api.devnet.solana.com",
         "ok": false,
         "httpStatus": 403,
-        "latencyMs": 114,
+        "latencyMs": 116,
         "bodySnippet": " {\"jsonrpc\":\"2.0\",\"error\":{\"code\": 403,\"message\":\"Your IP or provider is blocked from this endpoint\"}, \"id\": 1 } "
       },
       {
@@ -68,7 +68,7 @@
         "host": "devnet.helius-rpc.com",
         "ok": false,
         "httpStatus": 401,
-        "latencyMs": 341,
+        "latencyMs": 129,
         "bodySnippet": "Unauthorized"
       },
       {
@@ -77,7 +77,7 @@
         "host": "rpc.ankr.com",
         "ok": false,
         "httpStatus": 200,
-        "latencyMs": 307,
+        "latencyMs": 159,
         "bodySnippet": "{\"jsonrpc\": \"2.0\", \"error\": {\"code\": -32000, \"message\": \"Unauthorized: You must authenticate your request with an API key. Create an account on https://www.ankr"
       },
       {
@@ -86,7 +86,7 @@
         "host": "solana-devnet.api.onfinality.io",
         "ok": false,
         "httpStatus": 429,
-        "latencyMs": 253,
+        "latencyMs": 328,
         "bodySnippet": "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32029,\"message\":\"Too Many Requests, Please apply an OnFinality API key or contact us to receive a higher rate limit\"},\"id\":1}"
       },
       {
@@ -95,7 +95,7 @@
         "host": "rpc.devnet.soo.network",
         "ok": false,
         "httpStatus": 530,
-        "latencyMs": 123,
+        "latencyMs": 112,
         "bodySnippet": "error code: 1016 "
       },
       {
@@ -104,7 +104,7 @@
         "host": "solana-devnet.nodies.app",
         "ok": false,
         "httpStatus": 530,
-        "latencyMs": 15,
+        "latencyMs": 25,
         "bodySnippet": "error code: 1016 "
       }
     ],
@@ -116,7 +116,7 @@
       "matchesDeployment": true,
       "detail": "devnet genesis EtWTRABZaYq6…"
     },
-    "ranAt": "2026-12-09T16:15:20.697Z"
+    "ranAt": "2026-12-09T16:45:59.320Z"
   },
   "checks": [
     {
@@ -135,7 +135,7 @@
       "id": "credentials",
       "claim": "model + market credentials are present in the deployment",
       "ok": true,
-      "detail": "{\"app\":\"ledgerhound\",\"version\":\"0.4.0-phase3.1\",\"commit\":\"261d694b970ff65a855d8954338349d8fdae4bae\",\"network\":\"devnet\",\"policyId\":\"ledgerhound-devnet-v1\",\"model\":\"anthropic/claude-sonnet-5.5\",\"modelProviderConfigured\":true,\"coingeckoConfigured\":true,\"ingestEnabled\":true,\"investigationsEnabled\":false,\"analytics\":\"disabled\",\"servedAt\":\"2026-12-09T16:15:15.426Z\"}"
+      "detail": "{\"app\":\"ledgerhound\",\"version\":\"0.4.0-phase3.1\",\"commit\":\"29f9382326710ffb50cffd64698ee9dc3a4c4d3b\",\"network\":\"devnet\",\"policyId\":\"ledgerhound-devnet-v1\",\"model\":\"anthropic/claude-sonnet-5.5\",\"modelProviderConfigured\":true,\"coingeckoConfigured\":true,\"ingestEnabled\":true,\"investigationsEnabled\":false,\"analytics\":\"configured\",\"servedAt\":\"2026-12-09T16:45:54.326Z\"}"
     },
     {
       "id": "unauth/app",
@@ -225,7 +225,7 @@
       "id": "investigations",
       "claim": "investigations are persisted on the hosted database",
       "ok": true,
-      "detail": "15 row(s), 5 resolved"
+      "detail": "15 row(s), 6 resolved"
     },
     {
       "id": "spend-visible",

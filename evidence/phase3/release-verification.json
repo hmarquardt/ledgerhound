@@ -1,6 +1,6 @@
 {
   "base": "https://ledgerhound.hmarquardt.workers.dev",
-  "generatedAt": "2026-12-09T16:15:15.017Z",
+  "generatedAt": "2026-12-09T16:45:34.573Z",
   "checked": 82,
   "failures": [],
   "checks": [
@@ -14,7 +14,7 @@
       "id": "version-commit",
       "claim": "the deployed commit matches the expected commit",
       "ok": true,
-      "detail": "6cc7d51c87139dfddabd86aea554fd14db703a22 vs 6cc7d51c87139dfddabd86aea554fd14db703a22"
+      "detail": "29f9382326710ffb50cffd64698ee9dc3a4c4d3b vs 29f9382326710ffb50cffd64698ee9dc3a4c4d3b"
     },
     {
       "id": "status/",
