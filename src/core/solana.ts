@@ -588,6 +588,22 @@ export interface SignatureInfo {
   readonly err: unknown;
 }
 
+/**
+ * Cluster identity by genesis hash. Measured 2026-12-09 from the public endpoints themselves — a URL
+ * that says "devnet" proves nothing, and a Mainnet deployment pointed at a Devnet endpoint would
+ * reconcile Devnet traffic against real invoices.
+ */
+export const KNOWN_GENESIS_HASHES: Readonly<Record<string, string>> = {
+  EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG: "devnet",
+  "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d": "mainnet-beta",
+  "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY": "testnet",
+};
+
+/** Asks the endpoint which cluster it is. */
+export async function getGenesisHash(rpc: RpcClient): Promise<string> {
+  return rpc.call<string>("getGenesisHash", []);
+}
+
 /** Newest-first signature page for an address. `before` paginates backwards. */
 export async function getSignaturesForAddress(
   client: RpcClient,

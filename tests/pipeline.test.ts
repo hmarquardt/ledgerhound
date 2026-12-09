@@ -42,6 +42,7 @@ function scriptedRpc(script: Script): RpcClient & { calls: string[] } {
     calls,
     async call<T>(method: string, params: unknown[]): Promise<T> {
       calls.push(method);
+      if (method === "getGenesisHash") return "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG" as T;
       if (method === "getSignaturesForAddress") {
         return (script.signatures[String(params[0])] ?? []) as T;
       }
@@ -413,6 +414,7 @@ function forwardRpc(order: Array<{ signature: string; slot: number; blockTime: n
   const newestFirst = [...order].sort((a, b) => b.slot - a.slot);
   return {
     async call<T>(method: string, params: unknown[]): Promise<T> {
+      if (method === "getGenesisHash") return "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG" as T;
       if (method === "getSignaturesForAddress") {
         // Only the merchant wallet has history in this scenario; invoice references are empty.
         if (String(params[0]) !== WALLET) return [] as unknown as T;
@@ -459,4 +461,37 @@ test("a payment that arrives after the cursor is discovered without re-reading h
   const discovery = (two.stats as { discovery?: { signaturesSeen?: number; errors?: string[] } }).discovery;
   assert.equal(discovery?.signaturesSeen, 1, "the new signature is seen exactly once");
   assert.deepEqual(discovery?.errors, [], "no gap is reported for a one-signature step");
+});
+
+test("discovery refuses a wrong-cluster endpoint before recording anything", async () => {
+  // The Phase 4 preparation mistake, pinned: a Mainnet merchant pointed at a Devnet endpoint looked
+  // healthy in every other respect. One genesis-hash comparison stops it before a signature is read.
+  const { assertNetworkIdentity } = await import("../src/pipeline/discovery.ts");
+  const db = freshDatabase();
+  await seed(db, "INV-CLUSTER", 25000n);
+  const merchant = (await (await import("../src/db/queries.ts")).getMerchant(db))!;
+  const devnetRpc = scriptedRpc({ signatures: {}, statuses: {}, transactions: {} });
+
+  const base = (network: string) => ({
+    db,
+    rpc: devnetRpc,
+    rpcEndpoint: "scripted",
+    coingecko: null,
+    merchant: { ...merchant, network },
+    policy,
+    runId: "run:test",
+    nowIso: () => NOW.toISOString(),
+    nowSeconds: () => Math.floor(NOW.getTime() / 1000),
+    budget: { rpcCalls: 0, priceCalls: 0, maxRpcCalls: 40, maxPriceCalls: 6 },
+    rpcLog: [],
+    notes: [],
+  });
+  const mismatched = base("mainnet-beta");
+  await assert.rejects(
+    () => assertNetworkIdentity(mismatched as never),
+    /rpc network mismatch: the endpoint reports devnet .* but this merchant is mainnet-beta/,
+  );
+
+  // The same endpoint is fine for the Devnet merchant it actually belongs to.
+  await assertNetworkIdentity(base("devnet") as never);
 });

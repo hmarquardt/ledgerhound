@@ -22,17 +22,9 @@ export interface EndpointProbe {
   readonly bodySnippet: string;
 }
 
-/**
- * Network identity by genesis hash, measured 2026-12-09 from the public endpoints themselves rather
- * than recalled: a cluster is identified by its genesis hash, and a URL that says "devnet" proves
- * nothing. Getting this wrong means a Mainnet endpoint behind a Devnet label — which is exactly the
- * mistake the operator brief warns about.
- */
-export const KNOWN_GENESIS_HASHES: Readonly<Record<string, string>> = {
-  EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG: "devnet",
-  "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d": "mainnet-beta",
-  "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY": "testnet",
-};
+/** Re-exported for callers that only import the API layer. */
+import { KNOWN_GENESIS_HASHES } from "../core/solana.ts";
+export { KNOWN_GENESIS_HASHES };
 
 /** Public Devnet endpoints that might accept serverless egress. No keys are invented here. */
 export const CANDIDATE_DEVNET_ENDPOINTS: ReadonlyArray<{ label: string; url: string }> = [

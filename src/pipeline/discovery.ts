@@ -12,7 +12,7 @@
  *      so a failure later cannot lose the fact that a payment exists.
  */
 
-import { getSignaturesForAddress } from "../core/solana.ts";
+import { KNOWN_GENESIS_HASHES, getGenesisHash, getSignaturesForAddress } from "../core/solana.ts";
 import type { SignatureInfo } from "../core/solana.ts";
 import { getCursor, listOpenInvoices } from "../db/queries.ts";
 import { recordDiscovery } from "../db/store.ts";
@@ -99,6 +99,26 @@ async function readPage(
   if (cursorSignature === null) return { page: collected, before: null, gap: false };
   // A cursor exists but was never reached: report the gap instead of pretending the page is whole.
   return { page: [], before: cursorSignature, gap: collected.length > 0 };
+}
+
+/**
+ * Refuses to discover against the wrong cluster.
+ *
+ * WHY THIS IS IN THE MONEY PATH: a Mainnet deployment whose RPC secret pointed at Devnet would
+ * reconcile test traffic against real invoices. That exact mistake was made once during Phase 4
+ * preparation — the diagnostic caught it, but discovery should never depend on someone remembering to
+ * look. One `getGenesisHash` per run settles it, and a mismatch fails the run before a single
+ * signature is recorded.
+ */
+export async function assertNetworkIdentity(deps: PipelineDeps): Promise<void> {
+  const hash = await getGenesisHash(budgetedRpc(deps));
+  const actual = KNOWN_GENESIS_HASHES[hash] ?? "unknown";
+  const expected = deps.merchant.network;
+  if (actual !== expected) {
+    throw new Error(
+      `rpc network mismatch: the endpoint reports ${actual} (genesis ${hash.slice(0, 8)}…) but this merchant is ${expected}`,
+    );
+  }
 }
 
 export async function runDiscovery(deps: PipelineDeps): Promise<DiscoveryStats> {

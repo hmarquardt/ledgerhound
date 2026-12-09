@@ -21,7 +21,7 @@ import type { MerchantRow } from "../db/rows.ts";
 import { acquireIngestLock, assertLease, finishRun, LeaseLost, logRpcUsage, releaseIngestLock, startRun } from "../db/store.ts";
 import { BudgetExceeded } from "./context.ts";
 import type { Budget, PipelineDeps, RpcCallRecord } from "./context.ts";
-import { advanceSafeCursors, runDiscovery } from "./discovery.ts";
+import { advanceSafeCursors, assertNetworkIdentity, runDiscovery } from "./discovery.ts";
 import { runReconciliation } from "./reconcileStage.ts";
 import { runValuation } from "./valuate.ts";
 import { runVerification } from "./verify.ts";
@@ -121,6 +121,8 @@ export async function runPipeline(config: PipelineConfig, trigger: string): Prom
   let state: RunSummary["state"] = "completed";
 
   try {
+    // Fail closed on a wrong-cluster endpoint before recording anything.
+    await assertNetworkIdentity(deps);
     const discovery = await runDiscovery(deps);
     // Re-check ownership between stages: a worker whose lease was taken over stops
     // before it writes anything further, instead of racing the new holder.
