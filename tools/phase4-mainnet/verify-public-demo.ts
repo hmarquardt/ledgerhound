@@ -124,9 +124,29 @@ async function main(): Promise<void> {
   }
 
   // Primary routes at both desktop and mobile
+  const landingHtml = await inspectRoute("landing", "/", 1280);
+  await inspectRoute("landing", "/", 390);
+  const expectedOtherDemo =
+    NETWORK === "mainnet-beta"
+      ? "https://ledgerhound.elasticbanana.com/demo"
+      : "https://ledgerhound-mainnet.hmarquardt.workers.dev/demo";
+  record(
+    "homepage-links-both-demos",
+    landingHtml.includes('href="/demo"') && landingHtml.includes(`href="${expectedOtherDemo}"`),
+    `homepage links to both /demo and ${expectedOtherDemo}`,
+  );
+
+  const demoHtml = await inspectRoute("demo", "/demo", 1280);
+  await inspectRoute("demo", "/demo", 390);
+  if (NETWORK === "mainnet-beta") {
+    record(
+      "mainnet-recovered-notice",
+      version.demoStatus === "completed_funds_recovered" && demoHtml.includes("demonstration funds have been recovered"),
+      `demoStatus=${String(version.demoStatus)} and recovered notice visible`,
+    );
+  }
+
   for (const [label, path] of [
-    ["landing", "/"],
-    ["demo", "/demo"],
     ["demo-invoices", "/demo/invoices"],
     ["demo-payments", "/demo/payments"],
     ["demo-exceptions", "/demo/exceptions"],

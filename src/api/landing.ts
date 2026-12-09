@@ -13,6 +13,9 @@ import { architectureDiagram, brandMark } from "./brand.ts";
 import { esc } from "./html.ts";
 import { layout } from "./layout.ts";
 
+export const DEVNET_DEMO_URL = "https://ledgerhound.elasticbanana.com/demo";
+export const MAINNET_DEMO_URL = "https://ledgerhound-mainnet.hmarquardt.workers.dev/demo";
+
 export interface LandingProof {
   readonly payments: number;
   readonly investigations: number;
@@ -75,7 +78,11 @@ export function landingPage(input: {
   readonly banner?: string;
 }): string {
   const proof = input.proof;
+  const isMainnet = input.network === "mainnet-beta";
   const demoHref = input.demoEnabled ? "/demo" : "/login";
+  const otherDemoHref = isMainnet ? DEVNET_DEMO_URL : MAINNET_DEMO_URL;
+  const primaryDemoLabel = isMainnet ? "Explore Mainnet demonstration" : "Explore Devnet demonstration";
+  const secondaryDemoLabel = isMainnet ? "Explore Devnet demonstration" : "Explore Mainnet demonstration";
   const proofStrip = `<div class="proof-strip">
     <div class="proof"><div class="v">${proof.payments}</div><div class="k">verified payments</div></div>
     <div class="proof"><div class="v">${proof.investigations}</div><div class="k">model-led investigations</div></div>
@@ -121,13 +128,30 @@ export function landingPage(input: {
     <h1>You run your business.<br>We'll follow the money.</h1>
     <p class="lede">Accept cryptocurrency without becoming a cryptocurrency expert. LedgerHound verifies payments, reconciles invoices and investigates anything that doesn't add up.</p>
     <div class="actions">
-      <a class="btn" href="${demoHref}">Explore the demonstration</a>
-      <a class="btn secondary" href="${input.demoEnabled ? "/demo#investigations" : "/#how"}">See how LedgerHound investigates</a>
+      <a class="btn" href="${demoHref}">${primaryDemoLabel}</a>
+      <a class="btn secondary" href="${otherDemoHref}">${secondaryDemoLabel}</a>
     </div>
-    <p class="fineprint">Runs on Solana. Market data from CoinGecko. No custody, no signing keys, no trading.</p>
+    <p class="fineprint">Runs on Solana. Market data from CoinGecko. No custody, no signing keys, no trading. Both Devnet and Mainnet demonstrations are public and read-only — no sign-in required.</p>
   </div>
   ${heroArt}
 </div></section>
+
+<section id="demonstrations" aria-labelledby="demos-title" style="margin-top:8px">
+  <h2 id="demos-title">Explore both public demonstrations</h2>
+  <p class="lede" style="margin-bottom:20px">Inspect the real persisted accounting records, CoinGecko valuations, autonomous investigation timelines, deterministic policy gates, merchant approvals and auditable journals — with no sign-in required.</p>
+  <div class="grid two">
+    <div class="card">
+      <div class="spread" style="margin-bottom:8px"><h3 style="margin:0">Solana Mainnet demonstration</h3><span class="pill ok">Completed archive</span></div>
+      <p class="note" style="margin-bottom:12px">Four invoices and five finalized Solana Mainnet transactions using genuine Circle USDC and native SOL, historical CoinGecko SOL valuation, an autonomous investigation with model-selected pricing and interrupted recovery, and an actual merchant approval ($27.40 received = $27.39 allocated + $0.01 excess + $0.00 unallocated). Payment requests are disabled and all demonstration funds have been recovered.</p>
+      <div class="actions"><a class="btn small" href="${isMainnet ? "/demo" : MAINNET_DEMO_URL}">Open Mainnet demonstration →</a><a class="btn secondary small" href="${isMainnet ? "/demo/journal" : `${MAINNET_DEMO_URL}/journal`}">Mainnet journal</a></div>
+    </div>
+    <div class="card">
+      <div class="spread" style="margin-bottom:8px"><h3 style="margin:0">Solana Devnet demonstration</h3><span class="pill info">Devnet test assets</span></div>
+      <p class="note" style="margin-bottom:12px">Seven invoices, twelve verified Devnet payments (test tokens with no monetary value), and six model-led investigations covering ambiguous unreferenced receipts, unsupported mints, historical SOL pricing, and settlement tolerances ($3,019.42 reference valued = $1,263.22 allocated + $1,756.20 unallocated). Read-only with zero visitor-triggered API calls.</p>
+      <div class="actions"><a class="btn small" href="${isMainnet ? DEVNET_DEMO_URL : "/demo"}">Open Devnet demonstration →</a><a class="btn secondary small" href="${isMainnet ? `${DEVNET_DEMO_URL}/investigations` : "/demo/investigations"}">Devnet investigations</a></div>
+    </div>
+  </div>
+</section>
 
 <section aria-labelledby="principles">
   <h2 id="principles" style="margin-top:10px">Three things that never change</h2>
@@ -183,7 +207,7 @@ export function landingPage(input: {
     <div class="card"><h3 style="margin-top:0">What LedgerHound will not do</h3><p class="note" style="margin:0">It will not hold or move funds, guess which invoice an anonymous payment belongs to, settle an asset your policy does not accept, or apply an allocation without a human approval.</p></div>
     <div class="card"><h3 style="margin-top:0">What it is running on</h3><p class="note" style="margin:0">Solana ${esc(input.network)} for payment evidence, CoinGecko for historical valuation, and ${esc(proof.model)} as the investigator — chosen by measured evaluation rather than reputation.</p></div>
   </div>
-  <p class="note" style="margin-top:18px">Built for the CoinGecko × Superteam Solana “Long Tail” hackathon, AI Agents track. ${input.network === "mainnet-beta" ? "This is a completed historical Solana Mainnet demonstration using genuine Circle USDC and native SOL (payment requests disabled; read-only)." : "Demonstration figures are Devnet reference valuations of assets with no monetary value."}</p>
+  <p class="note" style="margin-top:18px">Built for the CoinGecko × Superteam Solana “Long Tail” hackathon, AI Agents track. ${input.network === "mainnet-beta" ? "This is a completed historical Solana Mainnet demonstration using genuine Circle USDC and native SOL (payment requests disabled; demonstration funds have been recovered; read-only)." : "Demonstration figures on this host are Devnet reference valuations of assets with no monetary value; see the completed Mainnet archive for finalized Circle USDC and native SOL evidence."}</p>
 </section>`,
   });
 }

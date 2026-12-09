@@ -198,9 +198,14 @@ test("Devnet public demo preserves Devnet distinction, indexability and full exp
   assert.equal(demoRes.status, 200);
   const demoHtml = await demoRes.text();
   assert.ok(demoHtml.includes("Devnet only (no monetary value)"), "Devnet distinction preserved");
+  assert.ok(demoHtml.includes("https://ledgerhound-mainnet.hmarquardt.workers.dev/demo"), "Devnet demo cross-links to Mainnet demo");
   assert.ok(demoHtml.includes("$3019.42"), "Devnet valued total present");
   assert.ok(demoHtml.includes("$1263.22"), "Devnet allocated total present");
   assert.ok(demoHtml.includes("data-lh-analytics"), "production custom domain keeps analytics");
+
+  const homeHtml = await (await handleRequest(new Request(`${origin}/`), services)).text();
+  assert.ok(homeHtml.includes('href="/demo"'), "homepage links prominently to Devnet demonstration");
+  assert.ok(homeHtml.includes('href="https://ledgerhound-mainnet.hmarquardt.workers.dev/demo"'), "homepage links prominently to Mainnet demonstration");
 
   for (const path of ["/demo/invoices", "/demo/payments", "/demo/exceptions", "/demo/investigations", "/demo/journal"]) {
     const res = await handleRequest(new Request(`${origin}${path}`), services);

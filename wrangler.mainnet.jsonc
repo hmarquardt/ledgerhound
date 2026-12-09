@@ -49,11 +49,10 @@
     "PRICE_MAX_AGE_SECONDS": "3600",
     "CANDIDATE_WINDOW_CENTS": "100",
     "COINGECKO_HOST": "pro-api.coingecko.com",
-    // Ledger frozen prior to owner-authorized fund recovery (no chain ingestion or mutations).
+    // Ledger frozen; owner confirmed Coinbase receipt of all recovered USDC and SOL (2026-12-09).
     "INGEST_ENABLED": "0",
     "PAYMENT_REQUESTS_DISABLED": "1",
-    // Flip to "completed_funds_recovered" once owner-authorized fund recovery is confirmed on chain.
-    "DEMO_STATUS": "completed_awaiting_recovery",
+    "DEMO_STATUS": "completed_funds_recovered",
     "MAX_RPC_CALLS_PER_RUN": "40",
     "MAX_PRICE_CALLS_PER_RUN": "6",
     "OPENROUTER_MODEL": "anthropic/claude-sonnet-5.5",

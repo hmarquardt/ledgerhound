@@ -1,5 +1,14 @@
 {
-  "status": "COMPLETED_AWAITING_OWNER_COINBASE_CONFIRMATION",
+  "status": "COMPLETED_AND_FINANCIALLY_CLOSED",
+  "ownerConfirmation": {
+    "confirmedAt": "2026-12-09",
+    "exchange": "Coinbase",
+    "status": "Completed",
+    "usdcReceivedUi": "22.50",
+    "solReceivedUi": "0.090693965",
+    "exchangeDisplayedSolUi": "0.09069396",
+    "financiallyClosed": true
+  },
   "preflight": {
     "checkedAt": "2026-12-09T23:41:35.312Z",
     "mode": "EXECUTE",

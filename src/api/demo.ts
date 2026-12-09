@@ -29,7 +29,7 @@ import type { ExceptionRow, InvoiceRow, JournalRow, PaymentView } from "../db/ro
 import { explorerUrl, solscanUrl } from "../core/solana.ts";
 import { esc, shortKey, statusPill, usd } from "./html.ts";
 import { layout } from "./layout.ts";
-import { dispositionTone, prettyDisposition } from "./landing.ts";
+import { DEVNET_DEMO_URL, MAINNET_DEMO_URL, dispositionTone, prettyDisposition } from "./landing.ts";
 import {
   exceptionsPage,
   invoiceDetailPage,
@@ -264,8 +264,8 @@ export function demoIndexPage(services: Services, ctx: PageContext, index: DemoI
     : `Everything here happened on Solana Devnet. These are verified Devnet payments that were valued from recorded CoinGecko market data, reconciled by the deterministic engine, and investigated by ${esc(index.model)} — with the evidence it used.`;
 
   const statusCallout = isMainnet
-    ? `<div class="banner info" style="margin-top:20px"><strong>Completed historical Mainnet demonstration.</strong> ${esc(demoNoticeText(services.settings))}</div>`
-    : `<div class="banner info" style="margin-top:20px"><strong>Solana Devnet demonstration.</strong> ${esc(demoNoticeText(services.settings))}</div>`;
+    ? `<div class="banner info" style="margin-top:20px"><strong>Completed historical Mainnet demonstration.</strong> ${esc(demoNoticeText(services.settings))} <a href="${DEVNET_DEMO_URL}">Switch to the Devnet demonstration →</a></div>`
+    : `<div class="banner info" style="margin-top:20px"><strong>Solana Devnet demonstration.</strong> ${esc(demoNoticeText(services.settings))} <a href="${MAINNET_DEMO_URL}">View the completed Mainnet demonstration (genuine Circle USDC &amp; SOL) →</a></div>`;
 
   const assetFootnote = isMainnet
     ? `Amounts above are real Solana Mainnet valuations in USD cents (genuine Circle USDC and historical CoinGecko SOL prices). Every signature links directly to an independent Solana Explorer record.`
