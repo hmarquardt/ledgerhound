@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-09T00:58:57.084Z",
+  "generatedAt": "2026-12-09T01:03:45.957Z",
   "base": "https://ledgerhound.hmarquardt.workers.dev",
   "version": {
     "app": "ledgerhound",
-    "version": "0.2.0-phase2",
+    "version": "0.3.0-phase3",
     "policyId": "ledgerhound-devnet-v1",
     "network": "devnet",
     "ingestEnabled": true,
@@ -12,7 +12,7 @@
     "modelProviderConfigured": true,
     "model": "anthropic/claude-sonnet-5.5"
   },
-  "demoInvestigationLinks": 4,
+  "demoInvestigationLinks": 5,
   "sampledTimeline": "/demo/investigations/inv%3Aexc%3Apay%3Adevnet%3A5gJmvqye3QMpc2pdiFtRycbq8jJTidvmMfGGnRsyAYfjMzC49Un9cBeDNPDN9Z6XvhYTPgzufKeq4Sg1vaLwrNLP%3A0%3Aunidentified_payment%3Ab13124ebe68d",
   "status": {
     "payments": 5,
@@ -47,7 +47,7 @@
         "host": "api.devnet.solana.com",
         "ok": false,
         "httpStatus": 403,
-        "latencyMs": 110,
+        "latencyMs": 166,
         "bodySnippet": " {\"jsonrpc\":\"2.0\",\"error\":{\"code\": 403,\"message\":\"Your IP or provider is blocked from this endpoint\"}, \"id\": 1 } "
       },
       {
@@ -56,7 +56,7 @@
         "host": "devnet.helius-rpc.com",
         "ok": false,
         "httpStatus": 401,
-        "latencyMs": 75,
+        "latencyMs": 91,
         "bodySnippet": "Unauthorized"
       },
       {
@@ -74,7 +74,7 @@
         "host": "solana-devnet.api.onfinality.io",
         "ok": false,
         "httpStatus": 429,
-        "latencyMs": 95,
+        "latencyMs": 178,
         "bodySnippet": "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32029,\"message\":\"Too Many Requests, Please apply an OnFinality API key or contact us to receive a higher rate limit\"},\"id\":1}"
       },
       {
@@ -83,7 +83,7 @@
         "host": "rpc.devnet.soo.network",
         "ok": false,
         "httpStatus": 530,
-        "latencyMs": 32,
+        "latencyMs": 63,
         "bodySnippet": "error code: 1016 "
       },
       {
@@ -92,12 +92,12 @@
         "host": "solana-devnet.nodies.app",
         "ok": false,
         "httpStatus": 530,
-        "latencyMs": 32,
+        "latencyMs": 79,
         "bodySnippet": "error code: 1016 "
       }
     ],
     "anyUsable": false,
-    "ranAt": "2026-12-09T00:58:56.415Z"
+    "ranAt": "2026-12-09T01:03:45.399Z"
   },
   "checks": [
     {
@@ -116,7 +116,7 @@
       "id": "credentials",
       "claim": "model + market credentials are present in the deployment",
       "ok": true,
-      "detail": "{\"app\":\"ledgerhound\",\"version\":\"0.2.0-phase2\",\"policyId\":\"ledgerhound-devnet-v1\",\"network\":\"devnet\",\"ingestEnabled\":true,\"coingeckoConfigured\":true,\"investigationsEnabled\":false,\"modelProviderConfigured\":true,\"model\":\"anthropic/claude-sonnet-5.5\"}"
+      "detail": "{\"app\":\"ledgerhound\",\"version\":\"0.3.0-phase3\",\"policyId\":\"ledgerhound-devnet-v1\",\"network\":\"devnet\",\"ingestEnabled\":true,\"coingeckoConfigured\":true,\"investigationsEnabled\":false,\"modelProviderConfigured\":true,\"model\":\"anthropic/claude-sonnet-5.5\"}"
     },
     {
       "id": "unauth/app",
@@ -176,7 +176,7 @@
       "id": "demo-timelines",
       "claim": "the demonstration exposes persisted investigation timelines",
       "ok": true,
-      "detail": "4 link(s)"
+      "detail": "5 link(s)"
     },
     {
       "id": "demo-timeline",
@@ -206,7 +206,7 @@
       "id": "investigations",
       "claim": "investigations are persisted on the hosted database",
       "ok": true,
-      "detail": "4 row(s), 4 resolved"
+      "detail": "5 row(s), 5 resolved"
     },
     {
       "id": "spend-visible",
