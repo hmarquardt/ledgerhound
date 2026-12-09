@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-09T15:24:32.944Z",
+  "generatedAt": "2026-12-09T15:28:55.517Z",
   "base": "https://ledgerhound.hmarquardt.workers.dev",
   "version": {
     "app": "ledgerhound",
     "version": "0.4.0-phase3.1",
-    "commit": "08641d3779c3a002fa33e6c7a143ec47ef19392a",
+    "commit": "ca0644754d9c653a01b6722f97e5504126e729f5",
     "network": "devnet",
     "policyId": "ledgerhound-devnet-v1",
     "model": "anthropic/claude-sonnet-5.5",
@@ -13,7 +13,7 @@
     "ingestEnabled": true,
     "investigationsEnabled": false,
     "analytics": "disabled",
-    "servedAt": "2026-12-09T15:24:28.808Z"
+    "servedAt": "2026-12-09T15:28:48.726Z"
   },
   "demoInvestigationLinks": 5,
   "sampledTimeline": "/demo/investigations/inv%3Aexc%3Apay%3Adevnet%3A5gJmvqye3QMpc2pdiFtRycbq8jJTidvmMfGGnRsyAYfjMzC49Un9cBeDNPDN9Z6XvhYTPgzufKeq4Sg1vaLwrNLP%3A0%3Aunidentified_payment%3Ab13124ebe68d",
@@ -50,7 +50,7 @@
         "host": "api.devnet.solana.com",
         "ok": false,
         "httpStatus": 403,
-        "latencyMs": 67,
+        "latencyMs": 189,
         "bodySnippet": " {\"jsonrpc\":\"2.0\",\"error\":{\"code\": 403,\"message\":\"Your IP or provider is blocked from this endpoint\"}, \"id\": 1 } "
       },
       {
@@ -59,7 +59,7 @@
         "host": "devnet.helius-rpc.com",
         "ok": false,
         "httpStatus": 401,
-        "latencyMs": 59,
+        "latencyMs": 81,
         "bodySnippet": "Unauthorized"
       },
       {
@@ -68,7 +68,7 @@
         "host": "rpc.ankr.com",
         "ok": false,
         "httpStatus": 200,
-        "latencyMs": 98,
+        "latencyMs": 271,
         "bodySnippet": "{\"jsonrpc\": \"2.0\", \"error\": {\"code\": -32000, \"message\": \"Unauthorized: You must authenticate your request with an API key. Create an account on https://www.ankr"
       },
       {
@@ -77,7 +77,7 @@
         "host": "solana-devnet.api.onfinality.io",
         "ok": false,
         "httpStatus": 429,
-        "latencyMs": 59,
+        "latencyMs": 135,
         "bodySnippet": "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32029,\"message\":\"Too Many Requests, Please apply an OnFinality API key or contact us to receive a higher rate limit\"},\"id\":1}"
       },
       {
@@ -86,7 +86,7 @@
         "host": "rpc.devnet.soo.network",
         "ok": false,
         "httpStatus": 530,
-        "latencyMs": 1,
+        "latencyMs": 24,
         "bodySnippet": "error code: 1016 "
       },
       {
@@ -95,7 +95,7 @@
         "host": "solana-devnet.nodies.app",
         "ok": false,
         "httpStatus": 530,
-        "latencyMs": 1,
+        "latencyMs": 28,
         "bodySnippet": "error code: 1016 "
       }
     ],
@@ -107,7 +107,7 @@
       "matchesDeployment": false,
       "detail": "HTTP 403: Your IP or provider is blocked from this endpoint"
     },
-    "ranAt": "2026-12-09T15:24:32.105Z"
+    "ranAt": "2026-12-09T15:28:54.539Z"
   },
   "checks": [
     {
@@ -126,7 +126,7 @@
       "id": "credentials",
       "claim": "model + market credentials are present in the deployment",
       "ok": true,
-      "detail": "{\"app\":\"ledgerhound\",\"version\":\"0.4.0-phase3.1\",\"commit\":\"08641d3779c3a002fa33e6c7a143ec47ef19392a\",\"network\":\"devnet\",\"policyId\":\"ledgerhound-devnet-v1\",\"model\":\"anthropic/claude-sonnet-5.5\",\"modelProviderConfigured\":true,\"coingeckoConfigured\":true,\"ingestEnabled\":true,\"investigationsEnabled\":false,\"analytics\":\"disabled\",\"servedAt\":\"2026-12-09T15:24:28.808Z\"}"
+      "detail": "{\"app\":\"ledgerhound\",\"version\":\"0.4.0-phase3.1\",\"commit\":\"ca0644754d9c653a01b6722f97e5504126e729f5\",\"network\":\"devnet\",\"policyId\":\"ledgerhound-devnet-v1\",\"model\":\"anthropic/claude-sonnet-5.5\",\"modelProviderConfigured\":true,\"coingeckoConfigured\":true,\"ingestEnabled\":true,\"investigationsEnabled\":false,\"analytics\":\"disabled\",\"servedAt\":\"2026-12-09T15:28:48.726Z\"}"
     },
     {
       "id": "unauth/app",
