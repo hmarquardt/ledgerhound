@@ -1,0 +1,191 @@
+{
+  "generated_at": "2026-12-09T21:57:33.590045+00:00",
+  "passed": true,
+  "checks_passed": 21,
+  "checks_total": 21,
+  "total_duration_s": 173.503,
+  "checks": [
+    {
+      "check": "narration-stt-verified",
+      "ok": true,
+      "detail": "7/7 scenes sim=1.0000"
+    },
+    {
+      "check": "runtime-target-window",
+      "ok": true,
+      "detail": "173.50s (target 165-175s, max 180s)"
+    },
+    {
+      "check": "runtime-absolute-max",
+      "ok": true,
+      "detail": "173.50s <= 180.0s"
+    },
+    {
+      "check": "budget-cap",
+      "ok": true,
+      "detail": "$0.4261 / $3.00 ceiling"
+    },
+    {
+      "check": "captions-srt",
+      "ok": true,
+      "detail": "46 synchronized cues"
+    },
+    {
+      "check": "preview-restrained-video",
+      "ok": true,
+      "detail": "h264 1920x1080 yuv420p 30/1"
+    },
+    {
+      "check": "preview-restrained-audio",
+      "ok": true,
+      "detail": "aac 48000Hz 2ch"
+    },
+    {
+      "check": "preview-restrained-subtitles",
+      "ok": true,
+      "detail": "mov_text"
+    },
+    {
+      "check": "preview-restrained-loudness",
+      "ok": true,
+      "detail": "-14.00 LUFS \u00b7 -1.45 dBTP \u00b7 LRA 3.10 LU"
+    },
+    {
+      "check": "preview-restrained-duration",
+      "ok": true,
+      "detail": "173.50s"
+    },
+    {
+      "check": "preview-moderate-video",
+      "ok": true,
+      "detail": "h264 1920x1080 yuv420p 30/1"
+    },
+    {
+      "check": "preview-moderate-audio",
+      "ok": true,
+      "detail": "aac 48000Hz 2ch"
+    },
+    {
+      "check": "preview-moderate-subtitles",
+      "ok": true,
+      "detail": "mov_text"
+    },
+    {
+      "check": "preview-moderate-loudness",
+      "ok": true,
+      "detail": "-14.00 LUFS \u00b7 -1.48 dBTP \u00b7 LRA 3.10 LU"
+    },
+    {
+      "check": "preview-moderate-duration",
+      "ok": true,
+      "detail": "173.50s"
+    },
+    {
+      "check": "preview-cinematic-video",
+      "ok": true,
+      "detail": "h264 1920x1080 yuv420p 30/1"
+    },
+    {
+      "check": "preview-cinematic-audio",
+      "ok": true,
+      "detail": "aac 48000Hz 2ch"
+    },
+    {
+      "check": "preview-cinematic-subtitles",
+      "ok": true,
+      "detail": "mov_text"
+    },
+    {
+      "check": "preview-cinematic-loudness",
+      "ok": true,
+      "detail": "-14.00 LUFS \u00b7 -1.48 dBTP \u00b7 LRA 3.00 LU"
+    },
+    {
+      "check": "preview-cinematic-duration",
+      "ok": true,
+      "detail": "173.50s"
+    },
+    {
+      "check": "preview-duration-parity",
+      "ok": true,
+      "detail": "spread=0.000s across 3 mixes"
+    }
+  ],
+  "previews": [
+    {
+      "mix": "restrained",
+      "file": "out/ledgerhound-preview-restrained.mp4",
+      "bytes": 14710969,
+      "sha256": "c5e273988352102561f3c4a68cba15f9134f3110dabbd8b8029c05205793d8c5",
+      "duration_s": 173.503,
+      "video": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p",
+        "fps": "30/1"
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate": 48000,
+        "channels": 2
+      },
+      "subtitle_codec": "mov_text",
+      "loudness": {
+        "integrated_lufs": -14.0,
+        "true_peak_dbtp": -1.45,
+        "lra_lu": 3.1
+      }
+    },
+    {
+      "mix": "moderate",
+      "file": "out/ledgerhound-preview-moderate.mp4",
+      "bytes": 14711749,
+      "sha256": "dfa3c53b0e22df30add7d048db994850c9a2da5b6d951125ae02618ca6d53c3d",
+      "duration_s": 173.503,
+      "video": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p",
+        "fps": "30/1"
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate": 48000,
+        "channels": 2
+      },
+      "subtitle_codec": "mov_text",
+      "loudness": {
+        "integrated_lufs": -14.0,
+        "true_peak_dbtp": -1.48,
+        "lra_lu": 3.1
+      }
+    },
+    {
+      "mix": "cinematic",
+      "file": "out/ledgerhound-preview-cinematic.mp4",
+      "bytes": 14709134,
+      "sha256": "b93fedcaff154032891b0b6e8b1b6bb8da091e055194fd4b3e64773b6927ff7b",
+      "duration_s": 173.503,
+      "video": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p",
+        "fps": "30/1"
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate": 48000,
+        "channels": 2
+      },
+      "subtitle_codec": "mov_text",
+      "loudness": {
+        "integrated_lufs": -14.0,
+        "true_peak_dbtp": -1.48,
+        "lra_lu": 3.0
+      }
+    }
+  ]
+}

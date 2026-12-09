@@ -1,0 +1,184 @@
+1
+00:00:01,316 --> 00:00:03,400
+Getting paid in crypto is easy.
+
+2
+00:00:03,400 --> 00:00:07,770
+Reconciling those payments against dollar invoices is where small
+
+3
+00:00:07,770 --> 00:00:10,863
+businesses lose hours or make costly mistakes.
+
+4
+00:00:10,863 --> 00:00:15,703
+LedgerHound watches payments land in your own Solana wallet, values them
+
+5
+00:00:15,703 --> 00:00:20,678
+in dollars, matches invoices, and explains every decision without touching
+
+6
+00:00:20,678 --> 00:00:21,418
+your funds.
+
+7
+00:00:22,351 --> 00:00:27,461
+Everything here is live from an isolated Solana Mainnet demonstration with
+
+8
+00:00:27,461 --> 00:00:28,772
+finalized payments.
+
+9
+00:00:28,772 --> 00:00:33,675
+Invoice one thousand one settles automatically from an exact ten-dollar
+
+10
+00:00:33,675 --> 00:00:38,577
+Circle USDC transfer, verified by token mint address rather than ticker
+
+11
+00:00:38,577 --> 00:00:39,061
+symbol.
+
+12
+00:00:39,061 --> 00:00:43,825
+Invoice one thousand two arrives in two USDC payments — seven dollars
+
+13
+00:00:43,825 --> 00:00:48,175
+fifty, then five dollars — moving cleanly from partial to paid.
+
+14
+00:00:49,108 --> 00:00:53,827
+When a customer pays a dollar invoice in native SOL, you need its exact
+
+15
+00:00:53,827 --> 00:00:55,688
+dollar value when it landed.
+
+16
+00:00:55,688 --> 00:01:00,340
+For invoice one thousand three, LedgerHound pulls historical CoinGecko
+
+17
+00:01:00,340 --> 00:01:04,992
+pricing at block time — sixty-one dollars and eighteen cents per SOL —
+
+18
+00:01:04,992 --> 00:01:09,379
+settling three dollars and six cents with price evidence attached.
+
+19
+00:01:10,312 --> 00:01:14,979
+Then comes the payment every business dreads: zero point zero three SOL
+
+20
+00:01:14,979 --> 00:01:17,476
+arrives with no reference and no memo.
+
+21
+00:01:17,476 --> 00:01:21,749
+LedgerHound refuses to guess and opens a read-only investigation.
+
+22
+00:01:21,749 --> 00:01:26,350
+Claude Sonnet five point five reviews open invoices, checks settlement
+
+23
+00:01:26,350 --> 00:01:30,556
+rules, and calls CoinGecko's historical pricing tool on its own.
+
+24
+00:01:30,556 --> 00:01:35,157
+When attempt one was interrupted after five turns, LedgerHound resumed
+
+25
+00:01:35,157 --> 00:01:39,758
+from saved progress on attempt two — finishing in six turns for eleven
+
+26
+00:01:39,758 --> 00:01:41,204
+cents in AI inference.
+
+27
+00:01:42,137 --> 00:01:44,529
+The AI agent can never edit your books.
+
+28
+00:01:44,529 --> 00:01:48,638
+Its recommendation passes through a deterministic policy check that
+
+29
+00:01:48,638 --> 00:01:52,993
+recomputes the credit — one dollar eighty-three to invoice one thousand
+
+30
+00:01:52,993 --> 00:01:55,140
+four — and requires human approval.
+
+31
+00:01:55,140 --> 00:01:59,679
+The business owner reviews the evidence and approves inside the workspace,
+
+32
+00:01:59,679 --> 00:02:03,849
+settling invoice one thousand four while tracking the extra one cent
+
+33
+00:02:03,849 --> 00:02:05,444
+separately as overpayment.
+
+34
+00:02:06,377 --> 00:02:11,263
+Every step lands in an auditable accounting journal linking chain records,
+
+35
+00:02:11,263 --> 00:02:15,423
+CoinGecko prices, policy checks, and the owner's approval note.
+
+36
+00:02:15,423 --> 00:02:20,309
+Your books balance to the cent: twenty-seven dollars forty received equals
+
+37
+00:02:20,309 --> 00:02:25,195
+twenty-seven dollars thirty-nine allocated, one cent overpayment, and zero
+
+38
+00:02:25,195 --> 00:02:25,987
+unallocated.
+
+39
+00:02:25,987 --> 00:02:30,807
+Re-checking the wallet creates zero duplicates, and all five transactions
+
+40
+00:02:30,807 --> 00:02:35,297
+are finalized on Solana Explorer for twenty-five thousand lamports —
+
+41
+00:02:35,297 --> 00:02:38,796
+fractions of a cent — in blockchain transaction fees.
+
+42
+00:02:39,729 --> 00:02:44,285
+Built on Cloudflare Workers with a public Devnet demo and verified Mainnet
+
+43
+00:02:44,285 --> 00:02:48,349
+proof, LedgerHound turns crypto payments into clean small-business
+
+44
+00:02:48,349 --> 00:02:49,087
+bookkeeping.
+
+45
+00:02:49,087 --> 00:02:50,442
+You run your business.
+
+46
+00:02:50,442 --> 00:02:51,858
+We'll follow the money.
+

@@ -1,25 +1,56 @@
 {
   "project": "LedgerHound",
-  "status": "PROPOSED_AWAITING_SCRIPT_APPROVAL",
-  "paid_generation_authorized": false,
-  "script_approved": false,
+  "status": "AUTHORIZED_PRODUCTION_REVIEW_PENDING_MIX_SELECTION",
+  "paid_generation_authorized": true,
+  "script_approved": true,
+  "approved_date": "2026-12-09",
   "active_provider": "openai_realtime",
   "fallback_provider": "openai",
   "target_duration_window_s": [165, 175],
+  "max_duration_s": 180,
   "budget_cap_usd": 3.0,
   "soundtrack": {
-    "active_preset": "ledger_warm_minimal",
+    "active_preset": "moderate",
     "target_integrated_lufs": -14.0,
     "target_true_peak_dbtp": -1.5,
     "target_lra_lu": 7.0,
-    "speech_pocket_eq_hz": 2400,
-    "speech_pocket_eq_db": -3.0,
-    "duck_ratio": 2.2,
-    "duck_attack_ms": 110,
-    "duck_release_ms": 520,
-    "aesthetic_note": "Restrained, warm acoustic/electronic ledger bed distinct from Dead Reckoning's D-Dorian observatory underscore — calm small-business accounting confidence, zero trading-hype percussion."
+    "presets": {
+      "restrained": {
+        "label": "Restrained — Minimalist warm studio bed (-18.5 dB base, subtle 3.2:1 ducking)",
+        "base_gain_db": -18.5,
+        "speech_pocket_eq_hz": 2400,
+        "speech_pocket_eq_db": -3.5,
+        "duck_threshold": 0.02,
+        "duck_ratio": 3.2,
+        "duck_attack_ms": 130,
+        "duck_release_ms": 620,
+        "music_variant": "restrained"
+      },
+      "moderate": {
+        "label": "Moderate — Balanced warm acoustic-ledger pulse (-14.0 dB base, gentle 2.4:1 ducking)",
+        "base_gain_db": -14.0,
+        "speech_pocket_eq_hz": 2400,
+        "speech_pocket_eq_db": -3.0,
+        "duck_threshold": 0.028,
+        "duck_ratio": 2.4,
+        "duck_attack_ms": 115,
+        "duck_release_ms": 540,
+        "music_variant": "moderate"
+      },
+      "cinematic": {
+        "label": "Cinematic — Richer harmonic arc & resolution bloom (-10.8 dB base, smooth 2.1:1 ducking)",
+        "base_gain_db": -10.8,
+        "speech_pocket_eq_hz": 2400,
+        "speech_pocket_eq_db": -3.2,
+        "duck_threshold": 0.032,
+        "duck_ratio": 2.1,
+        "duck_attack_ms": 105,
+        "duck_release_ms": 500,
+        "music_variant": "cinematic"
+      }
+    }
   },
-  "voice_direction": "Speak as a clear, grounded technical founder and former finance operator — calm, articulate, matter-of-fact, and unhurried. Emphasize clarity on dollar figures, SOL amounts, and safety boundaries without hype or salesmanship. Pronounce LedgerHound (LED-jer-hound), Solana (soh-LAH-nah), CoinGecko (coin-GEK-oh), Circle USDC (SIR-kul U-S-D-C), Mainnet (MAIN-net), Devnet (DEV-net), lamports (LAM-ports), D1 (D-one), and Claude Sonnet five point five crisply and verbatim.",
+  "voice_direction": "Speak as a calm, confident, conversational technical founder talking to a smart small-business owner — warm, mature, clear, and unhurried. Keep natural breathing and brief pauses at em-dashes and sentence breaks. Zero sales hype, zero theatrical lecturing. Read every single word verbatim with crisp articulation, especially LedgerHound (LED-jer-hound), Solana (soh-LAH-nah), Mainnet (MAIN-net), Devnet (DEV-net), Circle USDC (SIR-kul U-S-D-C), CoinGecko (coin-GEK-oh), Claude Sonnet five point five, AI (A-I), lamports (LAM-ports), auditable (AW-dit-uh-bul), and the closing tagline: 'You run your business. We'll follow the money.'",
   "verification": {
     "enabled": true,
     "stt_model": "whisper-1",
@@ -33,7 +64,7 @@
     "validate_closing_tagline": true,
     "required_tagline_sentences": [
       "You run your business.",
-      "LedgerHound follows the money."
+      "We'll follow the money."
     ]
   },
   "providers": {
@@ -42,7 +73,7 @@
       "voice": "marin",
       "speed": 1.0,
       "env_key": "OPENAI_API_KEY",
-      "role": "Proposed primary narrator (same closed-loop Whisper-verified methodology; pending script approval)"
+      "role": "Owner-authorized primary narrator (proven Dead Reckoning configuration)"
     },
     "openai": {
       "model": "gpt-4o-mini-tts-2025-12-15",
@@ -50,11 +81,7 @@
       "speed": 1.0,
       "response_format": "wav",
       "env_key": "OPENAI_API_KEY",
-      "role": "Deterministic fallback narrator"
-    },
-    "human": {
-      "directory": "human-voice/",
-      "role": "Optional owner-recorded voice drop-in (scene-01.wav .. scene-07.wav)"
+      "role": "Deterministic fallback narrator if manual-review cap is ever hit"
     }
   }
 }

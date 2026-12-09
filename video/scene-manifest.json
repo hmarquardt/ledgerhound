@@ -1,0 +1,481 @@
+{
+  "generated_at": "2026-12-09T21:52:17.110582+00:00",
+  "project": "LedgerHound",
+  "tagline": "You run your business. We'll follow the money.",
+  "total_duration_s": 173.503,
+  "speech_total_s": 164.944,
+  "within_target_window": true,
+  "within_absolute_max": true,
+  "narrator": {
+    "provider": "openai_realtime",
+    "model": "gpt-realtime-2.1",
+    "voice": "marin",
+    "stt_model": "whisper-1"
+  },
+  "total_tts_stt_cost_usd": 0.426081,
+  "audio_metrics": {
+    "generated_at": "2026-12-09T21:52:17.105497+00:00",
+    "voice_master": {
+      "input_lufs": -23.9,
+      "output_lufs": -14.02,
+      "output_true_peak_dbtp": -1.5,
+      "output_lra_lu": 3.0
+    },
+    "mixes": {
+      "restrained": {
+        "preset": "restrained",
+        "label": "Restrained \u2014 Minimalist warm studio bed (-18.5 dB base, subtle 3.2:1 ducking)",
+        "base_gain_db": -18.5,
+        "master_wav": "cache/master-restrained.wav",
+        "out_wav": "out/audio-mix-restrained.wav",
+        "input_lufs": -14.02,
+        "output_lufs": -14.0,
+        "output_true_peak_dbtp": -1.5,
+        "output_lra_lu": 3.1
+      },
+      "moderate": {
+        "preset": "moderate",
+        "label": "Moderate \u2014 Balanced warm acoustic-ledger pulse (-14.0 dB base, gentle 2.4:1 ducking)",
+        "base_gain_db": -14.0,
+        "master_wav": "cache/master-moderate.wav",
+        "out_wav": "out/audio-mix-moderate.wav",
+        "input_lufs": -14.02,
+        "output_lufs": -14.0,
+        "output_true_peak_dbtp": -1.5,
+        "output_lra_lu": 3.0
+      },
+      "cinematic": {
+        "preset": "cinematic",
+        "label": "Cinematic \u2014 Richer harmonic arc & resolution bloom (-10.8 dB base, smooth 2.1:1 ducking)",
+        "base_gain_db": -10.8,
+        "master_wav": "cache/master-cinematic.wav",
+        "out_wav": "out/audio-mix-cinematic.wav",
+        "input_lufs": -14.02,
+        "output_lufs": -14.0,
+        "output_true_peak_dbtp": -1.5,
+        "output_lra_lu": 3.0
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "scene-01",
+      "index": 1,
+      "title": "Accepting Crypto Shouldn't Break Your Books",
+      "chapter": "01 \u00b7 THE PROBLEM",
+      "target_window": "0:00.0\u20130:20.0",
+      "target_duration_s": 20.0,
+      "lead_in_s": 1.316,
+      "tail_pad_s": 0.494,
+      "sources": [
+        {
+          "kind": "png",
+          "path": "../evidence/phase4-mainnet/screenshots/01-mainnet-dashboard.png"
+        },
+        {
+          "kind": "mp4",
+          "path": "../evidence/phase4-mainnet/recordings/01-mainnet-dashboard-and-settlements.mp4",
+          "in_s": 0.0,
+          "out_s": 8.0
+        }
+      ],
+      "lower_third": {
+        "kicker": "ELASTIC BANANA \u00b7 LEDGERHOUND",
+        "title": "Crypto Bookkeeping Without Custody",
+        "detail": "Payments land in your own Solana wallet \u00b7 Zero signing keys"
+      },
+      "attribution_badge": "Solana Mainnet-beta \u00b7 Powered by CoinGecko API",
+      "callout": {
+        "show_from_pct": 0.45,
+        "show_to_pct": 0.92,
+        "label": "NONCUSTODIAL BY DESIGN",
+        "text": "LedgerHound never holds, controls, or moves funds \u2014 it watches your wallet and reconciles your books."
+      },
+      "narration": "Getting paid in crypto is easy. Reconciling those payments against dollar invoices is where small businesses lose hours or make costly mistakes. LedgerHound watches payments land in your own Solana wallet, values them in dollars, matches invoices, and explains every decision without touching your funds.",
+      "tts_text": "Getting paid in crypto is easy. Reconciling those payments against dollar invoices is where small businesses lose hours or make costly mistakes. LedgerHound watches payments land in your own Solana wallet, values them in dollars, matches invoices, and explains every decision without touching your funds.",
+      "wav": "cache/tts/scene-01-ccee86df20c42cae.wav",
+      "duration_s": 20.102,
+      "attempts": 1,
+      "verified_passed": true,
+      "similarity": 1.0,
+      "whisper_transcript": "Getting paid in crypto is easy. Reconciling those payments against dollar invoices is where small businesses lose hours or make costly mistakes. LedgerHound watches payments land in your own Solana wallet, values them in dollars, matches invoices, and explains every decision without touching your funds.",
+      "model_transcript": "Getting paid in crypto is easy. Reconciling those payments against dollar invoices is where small businesses lose hours or make costly mistakes. LedgerHound watches payments land in your own Solana wallet, values them in dollars, matches invoices, and explains every decision without touching your funds.",
+      "issues": [],
+      "slips": [],
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "stt_model": "whisper-1",
+      "wav_sha256": "c431e3168ec05c166b782369da824a53e94935a49467af053eb472e25fce9b1a",
+      "start_s": 0.0,
+      "speech_start_s": 1.316,
+      "speech_end_s": 21.418,
+      "scene_duration_s": 21.912,
+      "end_s": 21.912
+    },
+    {
+      "id": "scene-02",
+      "index": 2,
+      "title": "Exact and Partial USDC Payments on Mainnet",
+      "chapter": "02 \u00b7 MAINNET SETTLEMENT",
+      "target_window": "0:20.0\u20130:46.0",
+      "target_duration_s": 26.0,
+      "lead_in_s": 0.439,
+      "tail_pad_s": 0.494,
+      "sources": [
+        {
+          "kind": "mp4",
+          "path": "../evidence/phase4-mainnet/recordings/01-mainnet-dashboard-and-settlements.mp4",
+          "in_s": 8.0,
+          "out_s": 21.0
+        },
+        {
+          "kind": "png",
+          "path": "../evidence/phase4-mainnet/screenshots/03-invoice-exact-usdc-INV-M-1001.png"
+        },
+        {
+          "kind": "png",
+          "path": "../evidence/phase4-mainnet/screenshots/04-payment-exact-usdc-2rUNGfbL.png"
+        },
+        {
+          "kind": "png",
+          "path": "../evidence/phase4-mainnet/screenshots/05-invoice-partial-complete-INV-M-1002.png"
+        }
+      ],
+      "lower_third": {
+        "kicker": "SOLANA MAINNET-BETA \u00b7 CIRCLE USDC",
+        "title": "Exact & Two-Part Invoice Settlement",
+        "detail": "INV-M-1001 ($10.00 exact) \u00b7 INV-M-1002 ($7.50 + $5.00 = $12.50)"
+      },
+      "attribution_badge": "Verified by mint address \u00b7 EPjFWdd5\u2026yTDt1v",
+      "callout": {
+        "show_from_pct": 0.42,
+        "show_to_pct": 0.92,
+        "label": "EXACT TOKEN IDENTITY",
+        "text": "Assets are verified by on-chain mint address \u2014 never by token symbol or memo text."
+      },
+      "narration": "Everything here is live from an isolated Solana Mainnet demonstration with finalized payments. Invoice one thousand one settles automatically from an exact ten-dollar Circle USDC transfer, verified by token mint address rather than ticker symbol. Invoice one thousand two arrives in two USDC payments \u2014 seven dollars fifty, then five dollars \u2014 moving cleanly from partial to paid.",
+      "tts_text": "Everything here is live from an isolated Solana Mainnet demonstration with finalized payments. Invoice one thousand one settles automatically from an exact ten-dollar Circle U-S-D-C transfer, verified by token mint address rather than ticker symbol. Invoice one thousand two arrives in two U-S-D-C payments \u2014 seven dollars fifty, then five dollars \u2014 moving cleanly from partial to paid.",
+      "wav": "cache/tts/scene-02-7eb9b043a991f5d5.wav",
+      "duration_s": 25.824,
+      "attempts": 1,
+      "verified_passed": true,
+      "similarity": 1.0,
+      "whisper_transcript": "Everything here is live from an isolated Solana Mainnet demonstration, with finalized payments. Invoice 1001 settles automatically from an exact $10 Circle USDC transfer, verified by token mint address rather than ticker symbol. Invoice 1002 arrives in two USDC payments, $7.50 then $5, moving cleanly from partial to paid.",
+      "model_transcript": "Everything here is live from an isolated Solana Mainnet demonstration with finalized payments. Invoice one thousand one settles automatically from an exact ten-dollar Circle U-S-D-C transfer, verified by token mint address rather than ticker symbol. Invoice one thousand two arrives in two U-S-D-C payments \u2014 seven dollars fifty, then five dollars \u2014 moving cleanly from partial to paid.",
+      "issues": [],
+      "slips": [],
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "stt_model": "whisper-1",
+      "wav_sha256": "07c957858a8161d9d6f983d295c7064bb3e621a464c6d3b181fcefdf2f5c05b2",
+      "start_s": 21.912,
+      "speech_start_s": 22.351,
+      "speech_end_s": 48.175,
+      "scene_duration_s": 26.757,
+      "end_s": 48.669
+    },
+    {
+      "id": "scene-03",
+      "index": 3,
+      "title": "Dollar Valuation for Native SOL via CoinGecko",
+      "chapter": "03 \u00b7 COINGECKO VALUATION",
+      "target_window": "0:46.0\u20131:10.0",
+      "target_duration_s": 24.0,
+      "lead_in_s": 0.439,
+      "tail_pad_s": 0.494,
+      "sources": [
+        {
+          "kind": "mp4",
+          "path": "../evidence/phase4-mainnet/recordings/01-mainnet-dashboard-and-settlements.mp4",
+          "in_s": 21.0,
+          "out_s": 29.68
+        },
+        {
+          "kind": "png",
+          "path": "../evidence/phase4-mainnet/screenshots/06-invoice-sol-coingecko-INV-M-1003.png"
+        },
+        {
+          "kind": "png",
+          "path": "../evidence/phase4-mainnet/screenshots/07-payment-sol-coingecko-EKVFas5M.png"
+        }
+      ],
+      "lower_third": {
+        "kicker": "HISTORICAL MARKET DATA \u00b7 COINGECKO API",
+        "title": "Block-Time Dollar Valuation for Native SOL",
+        "detail": "0.05 SOL @ $61.184389 / SOL (297s skew) \u2192 $3.06 settled"
+      },
+      "attribution_badge": "Historical pricing by CoinGecko API \u00b7 /coins/solana/market_chart/range",
+      "callout": {
+        "show_from_pct": 0.4,
+        "show_to_pct": 0.92,
+        "label": "PRICE EVIDENCE ATTACHED",
+        "text": "Every volatile payment stores the exact CoinGecko rate, timestamp, and skew \u2014 and blocks if pricing is stale."
+      },
+      "narration": "When a customer pays a dollar invoice in native SOL, you need its exact dollar value when it landed. For invoice one thousand three, LedgerHound pulls historical CoinGecko pricing at block time \u2014 sixty-one dollars and eighteen cents per SOL \u2014 settling three dollars and six cents with price evidence attached.",
+      "tts_text": "When a customer pays a dollar invoice in native SOL, you need its exact dollar value when it landed. For invoice one thousand three, LedgerHound pulls historical CoinGecko pricing at block time \u2014 sixty-one dollars and eighteen cents per SOL \u2014 settling three dollars and six cents with price evidence attached.",
+      "wav": "cache/tts/scene-03-8432a83340d436b5.wav",
+      "duration_s": 20.271,
+      "attempts": 2,
+      "verified_passed": true,
+      "similarity": 1.0,
+      "whisper_transcript": "When a customer pays a dollar invoice in native SOL, you need its exact dollar value when it landed. For invoice 1003, LedgerHound pulls historical CoinGecko pricing at block time, $61.18 per SOL, settling $3.06 with price evidence attached.",
+      "model_transcript": "When a customer pays a dollar invoice in native SOL, you need its exact dollar value when it landed. For invoice one thousand three, LedgerHound pulls historical CoinGecko pricing at block time \u2014 sixty-one dollars and eighteen cents per SOL \u2014 settling three dollars and six cents with price evidence attached.",
+      "issues": [],
+      "slips": [],
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "stt_model": "whisper-1",
+      "wav_sha256": "67dd2a9575d737a37ef59ed6e530735fd2a9e19d623461996c57603a6b42ab10",
+      "start_s": 48.669,
+      "speech_start_s": 49.108,
+      "speech_end_s": 69.379,
+      "scene_duration_s": 21.204,
+      "end_s": 69.873
+    },
+    {
+      "id": "scene-04",
+      "index": 4,
+      "title": "Unlabeled Payments, Investigation & Durable Recovery",
+      "chapter": "04 \u00b7 AUTONOMOUS INVESTIGATION",
+      "target_window": "1:10.0\u20131:42.0",
+      "target_duration_s": 32.0,
+      "lead_in_s": 0.439,
+      "tail_pad_s": 0.494,
+      "sources": [
+        {
+          "kind": "mp4",
+          "path": "../evidence/phase4-mainnet/recordings/02-autonomous-investigation-recovery-approval.mp4",
+          "in_s": 0.0,
+          "out_s": 24.0
+        },
+        {
+          "kind": "png",
+          "path": "../evidence/phase4-mainnet/screenshots/12-investigation-pricing-and-recovery.png"
+        },
+        {
+          "kind": "png",
+          "path": "../evidence/phase4-mainnet/screenshots/14-agent-tools-audit.png"
+        }
+      ],
+      "lower_third": {
+        "kicker": "READ-ONLY INVESTIGATOR \u00b7 CLAUDE SONNET 5.5",
+        "title": "Refusal to Guess, Market Check & Durable Recovery",
+        "detail": "6 turns \u00b7 5 read-only tools \u00b7 1 CoinGecko call \u00b7 $0.1118 AI inference"
+      },
+      "attribution_badge": "Model-selected CoinGecko check \u00b7 SHA-256 7d45ca94\u2026 \u00b7 Attempt 2 recovery",
+      "callout": {
+        "show_from_pct": 0.44,
+        "show_to_pct": 0.94,
+        "label": "DURABLE RECOVERY \u00b7 $0.1118 AI INFERENCE",
+        "text": "Interrupted after Turn 5 \u2192 resumed from saved progress on Attempt 2 with zero lost or double-counted spend."
+      },
+      "narration": "Then comes the payment every business dreads: zero point zero three SOL arrives with no reference and no memo. LedgerHound refuses to guess and opens a read-only investigation. Claude Sonnet five point five reviews open invoices, checks settlement rules, and calls CoinGecko's historical pricing tool on its own. When attempt one was interrupted after five turns, LedgerHound resumed from saved progress on attempt two \u2014 finishing in six turns for eleven cents in AI inference.",
+      "tts_text": "Then comes the payment every business dreads: zero point zero three SOL arrives with no reference and no memo. LedgerHound refuses to guess and opens a read-only investigation. Claude Sonnet five point five reviews open invoices, checks settlement rules, and calls CoinGecko's historical pricing tool on its own. When attempt one was interrupted after five turns, LedgerHound resumed from saved progress on attempt two \u2014 finishing in six turns for eleven cents in A-I inference.",
+      "wav": "cache/tts/scene-04-52e8794e7a88ff43.wav",
+      "duration_s": 30.892,
+      "attempts": 1,
+      "verified_passed": true,
+      "similarity": 1.0,
+      "whisper_transcript": "Then comes the payment every business dreads. 0.03 SOL arrives with no reference and no memo. LedgerHound refuses to guess and opens a read-only investigation. Claude Sonnet 5.5 reviews open invoices, checks settlement rules, and calls CoinGecko's historical pricing tool on its own. When attempt 1 was interrupted after 5 turns, LedgerHound resumed from saved progress on attempt 2, finishing in 6 turns for $0.11 in AI inference.",
+      "model_transcript": "Then comes the payment every business dreads: zero point zero three SOL arrives with no reference and no memo. LedgerHound refuses to guess and opens a read-only investigation. Claude Sonnet five point five reviews open invoices, checks settlement rules, and calls CoinGecko's historical pricing tool on its own. When attempt one was interrupted after five turns, LedgerHound resumed from saved progress on attempt two \u2014 finishing in six turns for eleven cents in A-I inference.",
+      "issues": [],
+      "slips": [],
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "stt_model": "whisper-1",
+      "wav_sha256": "33a69a071217843781f50c422f868589a7bb63f3783718330e5a982e6ff2b473",
+      "start_s": 69.873,
+      "speech_start_s": 70.312,
+      "speech_end_s": 101.204,
+      "scene_duration_s": 31.825,
+      "end_s": 101.698
+    },
+    {
+      "id": "scene-05",
+      "index": 5,
+      "title": "Policy Check and Merchant Sign-Off",
+      "chapter": "05 \u00b7 OWNER AUTHORITY",
+      "target_window": "1:42.0\u20132:08.0",
+      "target_duration_s": 26.0,
+      "lead_in_s": 0.439,
+      "tail_pad_s": 0.494,
+      "sources": [
+        {
+          "kind": "png",
+          "path": "../evidence/phase4-mainnet/screenshots/13b-investigation-recovery-and-policy-gate.png"
+        },
+        {
+          "kind": "png",
+          "path": "../evidence/phase4-mainnet/screenshots/13-investigation-gate-and-approval.png"
+        },
+        {
+          "kind": "png",
+          "path": "../evidence/phase4-mainnet/screenshots/08-invoice-approved-INV-M-1004.png"
+        },
+        {
+          "kind": "png",
+          "path": "../evidence/phase4-mainnet/screenshots/09-payment-unreferenced-sol-5ocPWccx.png"
+        }
+      ],
+      "lower_third": {
+        "kicker": "DETERMINISTIC POLICY CHECK + OWNER APPROVAL",
+        "title": "Agent Proposes \u00b7 Rules Verify \u00b7 Business Owner Decides",
+        "detail": "Approved by operator:Hank \u00b7 $1.83 to INV-M-1004 \u00b7 $0.01 overpayment"
+      },
+      "attribution_badge": "Policy ledgerhound-mainnet-v1 \u00b7 Auditable approval record",
+      "callout": {
+        "show_from_pct": 0.42,
+        "show_to_pct": 0.94,
+        "label": "EXPLICIT OVERPAYMENT TRACKING",
+        "text": "$1.84 received \u2192 $1.83 credited to INV-M-1004 + $0.01 overpayment tracked separately, never hidden."
+      },
+      "narration": "The AI agent can never edit your books. Its recommendation passes through a deterministic policy check that recomputes the credit \u2014 one dollar eighty-three to invoice one thousand four \u2014 and requires human approval. The business owner reviews the evidence and approves inside the workspace, settling invoice one thousand four while tracking the extra one cent separately as overpayment.",
+      "tts_text": "The A-I agent can never edit your books. Its recommendation passes through a deterministic policy check that recomputes the credit \u2014 one dollar eighty-three to invoice one thousand four \u2014 and requires human approval. The business owner reviews the evidence and approves inside the workspace, settling invoice one thousand four while tracking the extra one cent separately as overpayment.",
+      "wav": "cache/tts/scene-05-2c40266f578595b5.wav",
+      "duration_s": 23.307,
+      "attempts": 1,
+      "verified_passed": true,
+      "similarity": 1.0,
+      "whisper_transcript": "The AI agent can never edit your books. Its recommendation passes through a deterministic policy check that recomputes the credit $1.83 to invoice $1,004 and requires human approval. The business owner reviews the evidence and approves inside the workspace, settling invoice $1,004 while tracking the extra $0.01 separately as overpayment.",
+      "model_transcript": "The A-I agent can never edit your books. Its recommendation passes through a deterministic policy check that recomputes the credit \u2014 one dollar eighty-three to invoice one thousand four \u2014 and requires human approval. The business owner reviews the evidence and approves inside the workspace, settling invoice one thousand four while tracking the extra one cent separately as overpayment.",
+      "issues": [],
+      "slips": [],
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "stt_model": "whisper-1",
+      "wav_sha256": "24d907cdc6e6aa5a7dfde5817e61a99f089f6f7ecd9aefcc610e01135242d3a0",
+      "start_s": 101.698,
+      "speech_start_s": 102.137,
+      "speech_end_s": 125.444,
+      "scene_duration_s": 24.24,
+      "end_s": 125.938
+    },
+    {
+      "id": "scene-06",
+      "index": 6,
+      "title": "Auditable Journal, Conservation & On-Chain Proof",
+      "chapter": "06 \u00b7 AUDITABLE BOOKS",
+      "target_window": "2:08.0\u20132:34.0",
+      "target_duration_s": 26.0,
+      "lead_in_s": 0.439,
+      "tail_pad_s": 0.494,
+      "sources": [
+        {
+          "kind": "mp4",
+          "path": "../evidence/phase4-mainnet/recordings/03-final-ledger-and-journal.mp4",
+          "in_s": 16.0,
+          "out_s": 29.08
+        },
+        {
+          "kind": "mp4",
+          "path": "../evidence/phase4-mainnet/recordings/04-solana-explorer-five-finalized-txs.mp4",
+          "in_s": 0.0,
+          "out_s": 31.24
+        },
+        {
+          "kind": "png",
+          "path": "../evidence/phase4-mainnet/screenshots/17-accounting-journal.png"
+        },
+        {
+          "kind": "png",
+          "path": "../evidence/phase4-mainnet/screenshots/18-explorer-tx1-usdc-exact.png"
+        },
+        {
+          "kind": "png",
+          "path": "../evidence/phase4-mainnet/screenshots/22-explorer-tx4-sol-unreferenced.png"
+        }
+      ],
+      "lower_third": {
+        "kicker": "AUDITABLE ACCOUNTING JOURNAL \u00b7 SOLANA EXPLORER",
+        "title": "$27.40 Received = $27.39 Allocated + $0.01 Overpayment",
+        "detail": "5 finalized Mainnet txs \u00b7 25,000 lamports (0.000025 SOL) chain fees"
+      },
+      "attribution_badge": "explorer.solana.com \u00b7 Mainnet-beta Finalized (MAX Confirmations)",
+      "callout": {
+        "show_from_pct": 0.42,
+        "show_to_pct": 0.92,
+        "label": "COST BREAKDOWN \u00b7 ZERO DUPLICATES",
+        "text": "Chain fees: 0.000025 SOL (~$0.0015) \u00b7 AI inference: $0.1118 \u00b7 Re-ingestion duplicates: 0."
+      },
+      "narration": "Every step lands in an auditable accounting journal linking chain records, CoinGecko prices, policy checks, and the owner's approval note. Your books balance to the cent: twenty-seven dollars forty received equals twenty-seven dollars thirty-nine allocated, one cent overpayment, and zero unallocated. Re-checking the wallet creates zero duplicates, and all five transactions are finalized on Solana Explorer for twenty-five thousand lamports \u2014 fractions of a cent \u2014 in blockchain transaction fees.",
+      "tts_text": "Every step lands in an auditable accounting journal linking chain records, CoinGecko prices, policy checks, and the owner's approval note. Your books balance to the cent: twenty-seven dollars forty received equals twenty-seven dollars thirty-nine allocated, one cent overpayment, and zero unallocated. Re-checking the wallet creates zero duplicates, and all five transactions are finalized on Solana Explorer for twenty-five thousand lamports \u2014 fractions of a cent \u2014 in blockchain transaction fees.",
+      "wav": "cache/tts/scene-06-94c7d15ec6a97806.wav",
+      "duration_s": 32.419,
+      "attempts": 1,
+      "verified_passed": true,
+      "similarity": 1.0,
+      "whisper_transcript": "Every step lands in an auditable accounting journal, linking chain records, CoinGecko prices, policy checks, and the owner's approval note. Your books balance to the cent, $27.40 received equals $27.39 allocated, one cent overpayment and zero unallocated. Rechecking the wallet creates zero duplicates, and all five transactions are finalized on Solana Explorer for 25,000 lamports, fractions of a cent, in blockchain transaction fees.",
+      "model_transcript": "Every step lands in an auditable accounting journal linking chain records, CoinGecko prices, policy checks, and the owner's approval note. Your books balance to the cent: twenty-seven dollars forty received equals twenty-seven dollars thirty-nine allocated, one cent overpayment, and zero unallocated. Re-checking the wallet creates zero duplicates, and all five transactions are finalized on Solana Explorer for twenty-five thousand lamports \u2014 fractions of a cent \u2014 in blockchain transaction fees.",
+      "issues": [],
+      "slips": [],
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "stt_model": "whisper-1",
+      "wav_sha256": "a6968e46c605ad7c1fa7fb23d57cd0ffa4a88d6ce23840b5e3111263e8b17580",
+      "start_s": 125.938,
+      "speech_start_s": 126.377,
+      "speech_end_s": 158.796,
+      "scene_duration_s": 33.352,
+      "end_s": 159.29
+    },
+    {
+      "id": "scene-07",
+      "index": 7,
+      "title": "Closing \u2014 LedgerHound",
+      "chapter": "07 \u00b7 CLOSING",
+      "target_window": "2:34.0\u20132:50.0",
+      "target_duration_s": 16.0,
+      "lead_in_s": 0.439,
+      "tail_pad_s": 1.645,
+      "sources": [
+        {
+          "kind": "png",
+          "path": "../evidence/phase4-mainnet/screenshots/01-mainnet-dashboard.png"
+        },
+        {
+          "kind": "png",
+          "path": "../evidence/phase4-mainnet/screenshots/15-attention-queue-clear.png"
+        }
+      ],
+      "lower_third": {
+        "kicker": "ELASTIC BANANA \u00b7 OPEN SOURCE",
+        "title": "ledgerhound.elasticbanana.com",
+        "detail": "github.com/hmarquardt/ledgerhound \u00b7 148 passing tests"
+      },
+      "attribution_badge": "CoinGecko \u00d7 Superteam Long Tail Hackathon \u00b7 AI Agents Track",
+      "callout": {
+        "show_from_pct": 0.25,
+        "show_to_pct": 0.95,
+        "label": "LEDGERHOUND",
+        "text": "You run your business. We'll follow the money."
+      },
+      "narration": "Built on Cloudflare Workers with a public Devnet demo and verified Mainnet proof, LedgerHound turns crypto payments into clean small-business bookkeeping. You run your business. We'll follow the money.",
+      "tts_text": "Built on Cloudflare Workers with a public Devnet demo and verified Mainnet proof, LedgerHound turns crypto payments into clean small-business bookkeeping. You run your business. We'll follow the money.",
+      "wav": "cache/tts/scene-07-24a971869df74531.wav",
+      "duration_s": 12.129,
+      "attempts": 1,
+      "verified_passed": true,
+      "similarity": 1.0,
+      "whisper_transcript": "Built on Cloudflare Workers with a public Devnet demo and verified Mainnet proof, LedgerHound turns crypto payments into clean small business bookkeeping. You run your business. We'll follow the money.",
+      "model_transcript": "Built on Cloudflare Workers with a public Devnet demo and verified Mainnet proof, LedgerHound turns crypto payments into clean small-business bookkeeping. You run your business. We'll follow the money.",
+      "issues": [],
+      "slips": [],
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "stt_model": "whisper-1",
+      "wav_sha256": "576e6bf34f05714a1f7a7b8abb337b267c23fa0355140ba0632961c9e73ce9cb",
+      "start_s": 159.29,
+      "speech_start_s": 159.729,
+      "speech_end_s": 171.858,
+      "scene_duration_s": 14.213,
+      "end_s": 173.503
+    }
+  ]
+}

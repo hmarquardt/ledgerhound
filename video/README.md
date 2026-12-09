@@ -2,29 +2,24 @@
 
 Isolated, deterministic video production workspace for the **LedgerHound** entry in the CoinGecko × Superteam Solana "Long Tail" Hackathon (**AI Agents track**).
 
-- **Production status:** **Pre-production locked — awaiting owner script approval.** Zero paid narration/TTS API calls have been executed (`paid_generation_authorized: false`).
-- **Methodology:** Adopts the deterministic, fail-closed production pattern developed for Dead Reckoning (cryptographic evidence-lock manifest, `scenes.json` single source of truth, closed-loop `whisper-1` STT verification gate, `-14.0 LUFS` / `-1.5 dBTP` loudness mastering, `1920×1080` `30 fps` H.264/AAC `+faststart`), while remaining **100% separate** in assets, brand identity (LedgerHound Warm Ivory `#FAF7F0` & Forest Green `#0F2E22`), narration, soundtrack direction, and configuration.
-- **Target runtime:** **`170.0 s`** (`2:50.0`, within `165–175 s` target window and under the 180 s ceiling).
+- **Production status:** **Three loudness-matched 1080p review previews rendered — awaiting owner soundtrack selection and final video approval.**
+- **Methodology:** Reuses Dead Reckoning's deterministic, fail-closed pipeline (cryptographic evidence-lock manifest, `scenes.json` single source of truth, OpenAI Realtime `gpt-realtime-2.1` / `marin` paired with independent `whisper-1` closed-loop STT verification, two-pass `-14.0 LUFS` / `-1.5 dBTP` mastering, deterministic `1920×1080` `30 fps` H.264/AAC rendering) with **100% separate** LedgerHound assets, warm-ivory/forest-green identity (`#FAF7F0` / `#0F2E22`), business-owner narrative, and original F-major9 acoustic-ledger underscores.
 
-## Workspace Contents
-
-| File | Purpose |
-|---|---|
-| `SCRIPT.md` | Proposed 7-scene narration script (396 words, ~170.0 s target) + pronunciation checklist |
-| `STORYBOARD.md` | Timed shot list (`0:00.0 – 2:50.0`) mapping every scene to captured MP4 clips & Retina PNG stills |
-| `EVIDENCE_TO_CLAIM_MAP.md` | Audit table proving every spoken/visual claim traces to a persisted Mainnet (or explicitly labelled Devnet) record |
-| `scenes.json` | Machine-readable scene specification, timing windows, overlays, and source paths |
-| `narration.config.json` | Locked narrator, closed-loop Whisper STT verification rules, and `-14.0 LUFS` mastering spec (`paid_generation_authorized: false`) |
-| `evidence-lock-manifest.json` | SHA-256 lock over `evidence/phase4-mainnet/acceptance-verification.json`, all 4 MP4 recordings, and all 23 PNG screenshots |
-| `scripts/evidence_check.ts` | Deterministic fail-closed validator confirming every locked Mainnet asset and accounting figure matches persisted truth |
-
-## Verification Command (Zero Cost, Read-Only)
+## Pipeline Commands
 
 ```bash
-node video/scripts/evidence_check.ts
+node video/scripts/evidence_check.ts          # Fail-closed SHA-256 lock check over Mainnet assets
+python3 video/scripts/tts_engine.py           # Marin Realtime synthesis + closed-loop Whisper verification (cached)
+python3 video/scripts/generate_underscore.py  # Synthesize restrained, moderate & cinematic original underscores
+python3 video/scripts/master_audio.py         # -14.0 LUFS / -1.5 dBTP mastering + synchronized captions.srt
+node video/scripts/render_previews.ts         # Deterministic 1920x1080 30fps H.264/AAC assembly (3 mixes)
+python3 video/scripts/qa_verify.py            # Technical QA + cost report
 ```
 
-## Next Step (Owner-Gated)
+## Review Previews (`video/out/`, git-ignored binaries)
 
-1. Owner reviews and approves `video/SCRIPT.md` and `video/STORYBOARD.md` (and confirms narrator preference: OpenAI Realtime `marin`, fallback `cedar`, or human voice drop-in in `video/human-voice/`).
-2. Only after explicit owner approval: run closed-loop STT-verified narration synthesis, underscore mastering (`-14.0 LUFS`), deterministic `1920×1080` assembly, caption generation (`captions.srt`), and QA verification.
+All three previews share the **exact same verified Marin narration** and **frame-for-frame identical `1920×1080` `30 fps` video**, loudness-matched to `-14.0 LUFS` / `-1.5 dBTP`:
+
+1. `video/out/ledgerhound-preview-restrained.mp4` — subtle warm studio cushion
+2. `video/out/ledgerhound-preview-moderate.mp4` — balanced acoustic-ledger pulse
+3. `video/out/ledgerhound-preview-cinematic.mp4` — richer harmonic arc & warm closing swell

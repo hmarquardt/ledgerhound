@@ -1,0 +1,478 @@
+{
+  "generated_at": "2026-12-09T21:57:33.589086+00:00",
+  "budget_cap_usd": 3.0,
+  "total_video_production_cost_usd": 0.426081,
+  "headroom_remaining_usd": 2.573919,
+  "breakdown": {
+    "openai_realtime_marin_tts_usd": 0.39838,
+    "openai_whisper_stt_verification_usd": 0.027701,
+    "underscore_synthesis_usd": 0.0,
+    "ffmpeg_chrome_rendering_usd": 0.0
+  },
+  "tts_attempts": 11,
+  "stt_verifications": 11,
+  "entries": [
+    {
+      "at": "2026-12-09T21:46:41.912225+00:00",
+      "scene": "scene-01",
+      "stage": "tts",
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "attempt": 1,
+      "duration_s": 20.102,
+      "usage": {
+        "total_tokens": 838,
+        "input_tokens": 320,
+        "output_tokens": 518,
+        "input_token_details": {
+          "text_tokens": 320,
+          "audio_tokens": 0,
+          "image_tokens": 0,
+          "cached_tokens": 0,
+          "cached_tokens_details": {
+            "text_tokens": 0,
+            "audio_tokens": 0,
+            "image_tokens": 0
+          }
+        },
+        "output_token_details": {
+          "text_tokens": 111,
+          "audio_tokens": 407,
+          "reasoning_tokens": 27
+        }
+      },
+      "cost_usd": 0.029104
+    },
+    {
+      "at": "2026-12-09T21:46:44.676352+00:00",
+      "scene": "scene-01",
+      "stage": "stt_verify",
+      "provider": "openai",
+      "model": "whisper-1",
+      "attempt": 1,
+      "duration_s": 20.102,
+      "cost_usd": 0.00201
+    },
+    {
+      "at": "2026-12-09T21:46:53.837944+00:00",
+      "scene": "scene-02",
+      "stage": "tts",
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "attempt": 1,
+      "duration_s": 25.824,
+      "usage": {
+        "total_tokens": 984,
+        "input_tokens": 337,
+        "output_tokens": 647,
+        "input_token_details": {
+          "text_tokens": 337,
+          "audio_tokens": 0,
+          "image_tokens": 0,
+          "cached_tokens": 0,
+          "cached_tokens_details": {
+            "text_tokens": 0,
+            "audio_tokens": 0,
+            "image_tokens": 0
+          }
+        },
+        "output_token_details": {
+          "text_tokens": 123,
+          "audio_tokens": 524,
+          "reasoning_tokens": 16
+        }
+      },
+      "cost_usd": 0.036852
+    },
+    {
+      "at": "2026-12-09T21:46:57.138510+00:00",
+      "scene": "scene-02",
+      "stage": "stt_verify",
+      "provider": "openai",
+      "model": "whisper-1",
+      "attempt": 1,
+      "duration_s": 25.824,
+      "cost_usd": 0.002582
+    },
+    {
+      "at": "2026-12-09T21:47:04.845376+00:00",
+      "scene": "scene-03",
+      "stage": "tts",
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "attempt": 1,
+      "duration_s": 19.035,
+      "usage": {
+        "total_tokens": 821,
+        "input_tokens": 324,
+        "output_tokens": 497,
+        "input_token_details": {
+          "text_tokens": 324,
+          "audio_tokens": 0,
+          "image_tokens": 0,
+          "cached_tokens": 0,
+          "cached_tokens_details": {
+            "text_tokens": 0,
+            "audio_tokens": 0,
+            "image_tokens": 0
+          }
+        },
+        "output_token_details": {
+          "text_tokens": 110,
+          "audio_tokens": 387,
+          "reasoning_tokens": 22
+        }
+      },
+      "cost_usd": 0.027824
+    },
+    {
+      "at": "2026-12-09T21:47:07.889951+00:00",
+      "scene": "scene-03",
+      "stage": "stt_verify",
+      "provider": "openai",
+      "model": "whisper-1",
+      "attempt": 1,
+      "duration_s": 19.035,
+      "cost_usd": 0.001903
+    },
+    {
+      "at": "2026-12-09T21:47:16.410925+00:00",
+      "scene": "scene-03",
+      "stage": "tts",
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "attempt": 2,
+      "duration_s": 20.271,
+      "usage": {
+        "total_tokens": 911,
+        "input_tokens": 375,
+        "output_tokens": 536,
+        "input_token_details": {
+          "text_tokens": 375,
+          "audio_tokens": 0,
+          "image_tokens": 0,
+          "cached_tokens": 0,
+          "cached_tokens_details": {
+            "text_tokens": 0,
+            "audio_tokens": 0,
+            "image_tokens": 0
+          }
+        },
+        "output_token_details": {
+          "text_tokens": 128,
+          "audio_tokens": 408,
+          "reasoning_tokens": 40
+        }
+      },
+      "cost_usd": 0.02966
+    },
+    {
+      "at": "2026-12-09T21:47:19.207683+00:00",
+      "scene": "scene-03",
+      "stage": "stt_verify",
+      "provider": "openai",
+      "model": "whisper-1",
+      "attempt": 2,
+      "duration_s": 20.271,
+      "cost_usd": 0.002027
+    },
+    {
+      "at": "2026-12-09T21:47:29.180724+00:00",
+      "scene": "scene-04",
+      "stage": "tts",
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "attempt": 1,
+      "duration_s": 30.892,
+      "usage": {
+        "total_tokens": 1143,
+        "input_tokens": 358,
+        "output_tokens": 785,
+        "input_token_details": {
+          "text_tokens": 358,
+          "audio_tokens": 0,
+          "image_tokens": 0,
+          "cached_tokens": 0,
+          "cached_tokens_details": {
+            "text_tokens": 0,
+            "audio_tokens": 0,
+            "image_tokens": 0
+          }
+        },
+        "output_token_details": {
+          "text_tokens": 161,
+          "audio_tokens": 624,
+          "reasoning_tokens": 29
+        }
+      },
+      "cost_usd": 0.043944
+    },
+    {
+      "at": "2026-12-09T21:47:32.876013+00:00",
+      "scene": "scene-04",
+      "stage": "stt_verify",
+      "provider": "openai",
+      "model": "whisper-1",
+      "attempt": 1,
+      "duration_s": 30.892,
+      "cost_usd": 0.003089
+    },
+    {
+      "at": "2026-12-09T21:47:41.216870+00:00",
+      "scene": "scene-05",
+      "stage": "tts",
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "attempt": 1,
+      "duration_s": 23.307,
+      "usage": {
+        "total_tokens": 923,
+        "input_tokens": 332,
+        "output_tokens": 591,
+        "input_token_details": {
+          "text_tokens": 332,
+          "audio_tokens": 0,
+          "image_tokens": 0,
+          "cached_tokens": 0,
+          "cached_tokens_details": {
+            "text_tokens": 0,
+            "audio_tokens": 0,
+            "image_tokens": 0
+          }
+        },
+        "output_token_details": {
+          "text_tokens": 118,
+          "audio_tokens": 473,
+          "reasoning_tokens": 18
+        }
+      },
+      "cost_usd": 0.033488
+    },
+    {
+      "at": "2026-12-09T21:47:45.432908+00:00",
+      "scene": "scene-05",
+      "stage": "stt_verify",
+      "provider": "openai",
+      "model": "whisper-1",
+      "attempt": 1,
+      "duration_s": 23.307,
+      "cost_usd": 0.002331
+    },
+    {
+      "at": "2026-12-09T21:47:55.073878+00:00",
+      "scene": "scene-06",
+      "stage": "tts",
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "attempt": 1,
+      "duration_s": 29.806,
+      "usage": {
+        "total_tokens": 1110,
+        "input_tokens": 357,
+        "output_tokens": 753,
+        "input_token_details": {
+          "text_tokens": 357,
+          "audio_tokens": 0,
+          "image_tokens": 0,
+          "cached_tokens": 0,
+          "cached_tokens_details": {
+            "text_tokens": 0,
+            "audio_tokens": 0,
+            "image_tokens": 0
+          }
+        },
+        "output_token_details": {
+          "text_tokens": 151,
+          "audio_tokens": 602,
+          "reasoning_tokens": 19
+        }
+      },
+      "cost_usd": 0.042372
+    },
+    {
+      "at": "2026-12-09T21:48:00.628100+00:00",
+      "scene": "scene-06",
+      "stage": "stt_verify",
+      "provider": "openai",
+      "model": "whisper-1",
+      "attempt": 1,
+      "duration_s": 29.806,
+      "cost_usd": 0.002981
+    },
+    {
+      "at": "2026-12-09T21:48:10.550217+00:00",
+      "scene": "scene-06",
+      "stage": "tts",
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "attempt": 2,
+      "duration_s": 31.187,
+      "usage": {
+        "total_tokens": 1236,
+        "input_tokens": 419,
+        "output_tokens": 817,
+        "input_token_details": {
+          "text_tokens": 419,
+          "audio_tokens": 0,
+          "image_tokens": 0,
+          "cached_tokens": 0,
+          "cached_tokens_details": {
+            "text_tokens": 0,
+            "audio_tokens": 0,
+            "image_tokens": 0
+          }
+        },
+        "output_token_details": {
+          "text_tokens": 188,
+          "audio_tokens": 629,
+          "reasoning_tokens": 57
+        }
+      },
+      "cost_usd": 0.04494
+    },
+    {
+      "at": "2026-12-09T21:48:14.041238+00:00",
+      "scene": "scene-06",
+      "stage": "stt_verify",
+      "provider": "openai",
+      "model": "whisper-1",
+      "attempt": 2,
+      "duration_s": 31.187,
+      "cost_usd": 0.003119
+    },
+    {
+      "at": "2026-12-09T21:48:23.920924+00:00",
+      "scene": "scene-06",
+      "stage": "tts",
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "attempt": 3,
+      "duration_s": 32.037,
+      "usage": {
+        "total_tokens": 1241,
+        "input_tokens": 409,
+        "output_tokens": 832,
+        "input_token_details": {
+          "text_tokens": 409,
+          "audio_tokens": 0,
+          "image_tokens": 0,
+          "cached_tokens": 0,
+          "cached_tokens_details": {
+            "text_tokens": 0,
+            "audio_tokens": 0,
+            "image_tokens": 0
+          }
+        },
+        "output_token_details": {
+          "text_tokens": 186,
+          "audio_tokens": 646,
+          "reasoning_tokens": 52
+        }
+      },
+      "cost_usd": 0.045956
+    },
+    {
+      "at": "2026-12-09T21:48:28.706410+00:00",
+      "scene": "scene-06",
+      "stage": "stt_verify",
+      "provider": "openai",
+      "model": "whisper-1",
+      "attempt": 3,
+      "duration_s": 32.037,
+      "cost_usd": 0.003204
+    },
+    {
+      "at": "2026-12-09T21:49:14.506486+00:00",
+      "scene": "scene-06",
+      "stage": "tts",
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "attempt": 1,
+      "duration_s": 32.419,
+      "usage": {
+        "total_tokens": 1177,
+        "input_tokens": 357,
+        "output_tokens": 820,
+        "input_token_details": {
+          "text_tokens": 357,
+          "audio_tokens": 0,
+          "image_tokens": 0,
+          "cached_tokens": 0,
+          "cached_tokens_details": {
+            "text_tokens": 0,
+            "audio_tokens": 0,
+            "image_tokens": 0
+          }
+        },
+        "output_token_details": {
+          "text_tokens": 168,
+          "audio_tokens": 652,
+          "reasoning_tokens": 35
+        }
+      },
+      "cost_usd": 0.045844
+    },
+    {
+      "at": "2026-12-09T21:49:17.978802+00:00",
+      "scene": "scene-06",
+      "stage": "stt_verify",
+      "provider": "openai",
+      "model": "whisper-1",
+      "attempt": 1,
+      "duration_s": 32.419,
+      "cost_usd": 0.003242
+    },
+    {
+      "at": "2026-12-09T21:49:24.233325+00:00",
+      "scene": "scene-07",
+      "stage": "tts",
+      "provider": "openai_realtime",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin",
+      "attempt": 1,
+      "duration_s": 12.129,
+      "usage": {
+        "total_tokens": 633,
+        "input_tokens": 303,
+        "output_tokens": 330,
+        "input_token_details": {
+          "text_tokens": 303,
+          "audio_tokens": 0,
+          "image_tokens": 0,
+          "cached_tokens": 0,
+          "cached_tokens_details": {
+            "text_tokens": 0,
+            "audio_tokens": 0,
+            "image_tokens": 0
+          }
+        },
+        "output_token_details": {
+          "text_tokens": 82,
+          "audio_tokens": 248,
+          "reasoning_tokens": 20
+        }
+      },
+      "cost_usd": 0.018396
+    },
+    {
+      "at": "2026-12-09T21:49:27.332989+00:00",
+      "scene": "scene-07",
+      "stage": "stt_verify",
+      "provider": "openai",
+      "model": "whisper-1",
+      "attempt": 1,
+      "duration_s": 12.129,
+      "cost_usd": 0.001213
+    }
+  ]
+}

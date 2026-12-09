@@ -1,7 +1,7 @@
 {
   "project": "LedgerHound",
   "subtitle": "Autonomous Crypto Accounts Receivable on Solana",
-  "tagline": "You run your business. LedgerHound follows the money.",
+  "tagline": "You run your business. We'll follow the money.",
   "production_demo_url": "https://ledgerhound.elasticbanana.com",
   "mainnet_demo_origin": "https://ledgerhound-mainnet.hmarquardt.workers.dev",
   "repository_url": "https://github.com/hmarquardt/ledgerhound",
@@ -36,40 +36,40 @@
     {
       "id": "scene-01",
       "index": 1,
-      "title": "The Paperwork Problem & Noncustodial Promise",
+      "title": "Accepting Crypto Shouldn't Break Your Books",
       "chapter": "01 · THE PROBLEM",
       "target_window": "0:00.0–0:20.0",
       "target_duration_s": 20.0,
-      "lead_in_s": 1.6,
-      "tail_pad_s": 0.8,
+      "lead_in_s": 2.4,
+      "tail_pad_s": 0.9,
       "sources": [
-        { "kind": "mp4", "path": "../evidence/phase4-mainnet/recordings/01-mainnet-dashboard-and-settlements.mp4", "in_s": 0.0, "out_s": 8.0 },
-        { "kind": "png", "path": "../evidence/phase4-mainnet/screenshots/01-mainnet-dashboard.png" }
+        { "kind": "png", "path": "../evidence/phase4-mainnet/screenshots/01-mainnet-dashboard.png" },
+        { "kind": "mp4", "path": "../evidence/phase4-mainnet/recordings/01-mainnet-dashboard-and-settlements.mp4", "in_s": 0.0, "out_s": 8.0 }
       ],
       "lower_third": {
         "kicker": "ELASTIC BANANA · LEDGERHOUND",
-        "title": "Autonomous Crypto Accounts Receivable on Solana",
-        "detail": "Noncustodial · Zero signing keys in the application"
+        "title": "Crypto Bookkeeping Without Custody",
+        "detail": "Payments land in your own Solana wallet · Zero signing keys"
       },
       "attribution_badge": "Solana Mainnet-beta · Powered by CoinGecko API",
       "callout": {
-        "show_from_pct": 0.48,
+        "show_from_pct": 0.45,
         "show_to_pct": 0.92,
-        "label": "NONCUSTODIAL ARCHITECTURE",
-        "text": "Payments land directly in the merchant's own wallet. LedgerHound never holds, controls, or moves funds."
+        "label": "NONCUSTODIAL BY DESIGN",
+        "text": "LedgerHound never holds, controls, or moves funds — it watches your wallet and reconciles your books."
       },
-      "narration": "Accepting crypto is easy; doing the accounting afterward is where small businesses get burned. LedgerHound watches payments land in a merchant's own Solana wallet, values them at block time, reconciles dollar invoices, and explains every decision with proof — without ever holding keys or moving funds.",
-      "tts_text": "Accepting crypto is easy; doing the accounting afterward is where small businesses get burned. LedgerHound watches payments land in a merchant's own Solana wallet, values them at block time, reconciles dollar invoices, and explains every decision with proof — without ever holding keys or moving funds."
+      "narration": "Getting paid in crypto is easy. Reconciling those payments against dollar invoices is where small businesses lose hours or make costly mistakes. LedgerHound watches payments land in your own Solana wallet, values them in dollars, matches invoices, and explains every decision without touching your funds.",
+      "tts_text": "Getting paid in crypto is easy. Reconciling those payments against dollar invoices is where small businesses lose hours or make costly mistakes. LedgerHound watches payments land in your own Solana wallet, values them in dollars, matches invoices, and explains every decision without touching your funds."
     },
     {
       "id": "scene-02",
       "index": 2,
-      "title": "Deterministic USDC Settlement on Mainnet",
-      "chapter": "02 · DETERMINISTIC SETTLEMENT",
+      "title": "Exact and Partial USDC Payments on Mainnet",
+      "chapter": "02 · MAINNET SETTLEMENT",
       "target_window": "0:20.0–0:46.0",
       "target_duration_s": 26.0,
       "lead_in_s": 0.8,
-      "tail_pad_s": 1.0,
+      "tail_pad_s": 0.9,
       "sources": [
         { "kind": "mp4", "path": "../evidence/phase4-mainnet/recordings/01-mainnet-dashboard-and-settlements.mp4", "in_s": 8.0, "out_s": 21.0 },
         { "kind": "png", "path": "../evidence/phase4-mainnet/screenshots/03-invoice-exact-usdc-INV-M-1001.png" },
@@ -78,138 +78,137 @@
       ],
       "lower_third": {
         "kicker": "SOLANA MAINNET-BETA · CIRCLE USDC",
-        "title": "Exact & Multi-Part Settlement by Mint Address",
-        "detail": "INV-M-1001 ($10.00) · INV-M-1002 ($7.50 + $5.00 = $12.50)"
+        "title": "Exact & Two-Part Invoice Settlement",
+        "detail": "INV-M-1001 ($10.00 exact) · INV-M-1002 ($7.50 + $5.00 = $12.50)"
       },
-      "attribution_badge": "Mint identity verified by address · EPjFWdd5…yTDt1v",
+      "attribution_badge": "Verified by mint address · EPjFWdd5…yTDt1v",
       "callout": {
         "show_from_pct": 0.42,
         "show_to_pct": 0.92,
-        "label": "INTEGER ARITHMETIC · ZERO FLOATS",
-        "text": "Every transfer is keyed on ingestKey and verified from finalized RPC payloads with SHA-256 digests."
+        "label": "EXACT TOKEN IDENTITY",
+        "text": "Assets are verified by on-chain mint address — never by token symbol or memo text."
       },
-      "narration": "Everything you are seeing comes from an isolated Solana Mainnet demonstration with real finalized transfers. Invoice one thousand one settles cleanly from an exact ten-dollar Circle USDC transfer, verified by mint address rather than symbol. Invoice one thousand two arrives in two separate USDC payments — seven dollars fifty, then five dollars — automatically advancing from partial to paid using integer-only arithmetic.",
-      "tts_text": "Everything you are seeing comes from an isolated Solana Mainnet demonstration with real finalized transfers. Invoice one thousand one settles cleanly from an exact ten-dollar Circle U-S-D-C transfer, verified by mint address rather than symbol. Invoice one thousand two arrives in two separate U-S-D-C payments — seven dollars fifty, then five dollars — automatically advancing from partial to paid using integer-only arithmetic."
+      "narration": "Everything here is live from an isolated Solana Mainnet demonstration with finalized payments. Invoice one thousand one settles automatically from an exact ten-dollar Circle USDC transfer, verified by token mint address rather than ticker symbol. Invoice one thousand two arrives in two USDC payments — seven dollars fifty, then five dollars — moving cleanly from partial to paid.",
+      "tts_text": "Everything here is live from an isolated Solana Mainnet demonstration with finalized payments. Invoice one thousand one settles automatically from an exact ten-dollar Circle U-S-D-C transfer, verified by token mint address rather than ticker symbol. Invoice one thousand two arrives in two U-S-D-C payments — seven dollars fifty, then five dollars — moving cleanly from partial to paid."
     },
     {
       "id": "scene-03",
       "index": 3,
-      "title": "Historical CoinGecko Valuation for Native SOL",
+      "title": "Dollar Valuation for Native SOL via CoinGecko",
       "chapter": "03 · COINGECKO VALUATION",
       "target_window": "0:46.0–1:10.0",
       "target_duration_s": 24.0,
       "lead_in_s": 0.8,
-      "tail_pad_s": 1.0,
+      "tail_pad_s": 0.9,
       "sources": [
         { "kind": "mp4", "path": "../evidence/phase4-mainnet/recordings/01-mainnet-dashboard-and-settlements.mp4", "in_s": 21.0, "out_s": 29.68 },
         { "kind": "png", "path": "../evidence/phase4-mainnet/screenshots/06-invoice-sol-coingecko-INV-M-1003.png" },
         { "kind": "png", "path": "../evidence/phase4-mainnet/screenshots/07-payment-sol-coingecko-EKVFas5M.png" }
       ],
       "lower_third": {
-        "kicker": "LOAD-BEARING MARKET DATA · COINGECKO API",
-        "title": "Historical Block-Time SOL Valuation",
+        "kicker": "HISTORICAL MARKET DATA · COINGECKO API",
+        "title": "Block-Time Dollar Valuation for Native SOL",
         "detail": "0.05 SOL @ $61.184389 / SOL (297s skew) → $3.06 settled"
       },
       "attribution_badge": "Historical pricing by CoinGecko API · /coins/solana/market_chart/range",
       "callout": {
         "show_from_pct": 0.40,
         "show_to_pct": 0.92,
-        "label": "EXACT PRICE PROVENANCE",
-        "text": "If CoinGecko data is unavailable or stale beyond 600s skew, valuation blocks rather than guessing."
+        "label": "PRICE EVIDENCE ATTACHED",
+        "text": "Every volatile payment stores the exact CoinGecko rate, timestamp, and skew — and blocks if pricing is stale."
       },
-      "narration": "When a customer pays a dollar invoice in native SOL, CoinGecko data becomes the spine of the ledger. For invoice one thousand three, LedgerHound queries CoinGecko's historical range endpoint around the finalized block timestamp, captures sixty-one dollars and eighteen cents per SOL, and settles three dollars and six cents — persisting the exact price timestamp, skew, and sample evidence.",
-      "tts_text": "When a customer pays a dollar invoice in native SOL, CoinGecko data becomes the spine of the ledger. For invoice one thousand three, LedgerHound queries CoinGecko's historical range endpoint around the finalized block timestamp, captures sixty-one dollars and eighteen cents per SOL, and settles three dollars and six cents — persisting the exact price timestamp, skew, and sample evidence."
+      "narration": "When a customer pays a dollar invoice in native SOL, you need its exact dollar value when it landed. For invoice one thousand three, LedgerHound pulls historical CoinGecko pricing at block time — sixty-one dollars and eighteen cents per SOL — settling three dollars and six cents with price evidence attached.",
+      "tts_text": "When a customer pays a dollar invoice in native SOL, you need its exact dollar value when it landed. For invoice one thousand three, LedgerHound pulls historical CoinGecko pricing at block time — sixty-one dollars and eighteen cents per SOL — settling three dollars and six cents with price evidence attached."
     },
     {
       "id": "scene-04",
       "index": 4,
-      "title": "Unreferenced Payment, Autonomous Investigation & Recovery",
-      "chapter": "04 · AUTONOMOUS AGENT",
+      "title": "Unlabeled Payments, Investigation & Durable Recovery",
+      "chapter": "04 · AUTONOMOUS INVESTIGATION",
       "target_window": "1:10.0–1:42.0",
       "target_duration_s": 32.0,
       "lead_in_s": 0.8,
-      "tail_pad_s": 1.0,
+      "tail_pad_s": 0.9,
       "sources": [
         { "kind": "mp4", "path": "../evidence/phase4-mainnet/recordings/02-autonomous-investigation-recovery-approval.mp4", "in_s": 0.0, "out_s": 24.0 },
         { "kind": "png", "path": "../evidence/phase4-mainnet/screenshots/12-investigation-pricing-and-recovery.png" },
         { "kind": "png", "path": "../evidence/phase4-mainnet/screenshots/14-agent-tools-audit.png" }
       ],
       "lower_third": {
-        "kicker": "BOUNDED READ-ONLY INVESTIGATOR · CLAUDE SONNET 5.5",
-        "title": "Refusal to Guess, Model-Selected Pricing & Stall Recovery",
-        "detail": "6 turns · 5 read-only tools · 1 CoinGecko call · $0.1118 total spend"
+        "kicker": "READ-ONLY INVESTIGATOR · CLAUDE SONNET 5.5",
+        "title": "Refusal to Guess, Market Check & Durable Recovery",
+        "detail": "6 turns · 5 read-only tools · 1 CoinGecko call · $0.1118 AI inference"
       },
-      "attribution_badge": "Model-selected CoinGecko tool · SHA-256 7d45ca94… · Attempt 2 recovery",
+      "attribution_badge": "Model-selected CoinGecko check · SHA-256 7d45ca94… · Attempt 2 recovery",
       "callout": {
-        "show_from_pct": 0.45,
+        "show_from_pct": 0.44,
         "show_to_pct": 0.94,
-        "label": "REAL RESILIENCE ON MAINNET",
-        "text": "Interrupted after Turn 5 → requeued & resumed on Attempt 2 with 5 turns intact. Zero lost or double-counted usage."
+        "label": "DURABLE RECOVERY · $0.1118 AI INFERENCE",
+        "text": "Interrupted after Turn 5 → resumed from saved progress on Attempt 2 with zero lost or double-counted spend."
       },
-      "narration": "Now the hard case: zero point zero three SOL arrives with no reference and no memo. LedgerHound refuses to guess and opens an autonomous investigation. Using strictly read-only tools, Claude Sonnet five point five inspects candidate invoices, evaluates settlement policy, and chooses CoinGecko's historical price tool on its own to verify market context. When the isolate stalled after turn five, durable state resumed on attempt two, finishing in six turns for eleven cents.",
-      "tts_text": "Now the hard case: zero point zero three SOL arrives with no reference and no memo. LedgerHound refuses to guess and opens an autonomous investigation. Using strictly read-only tools, Claude Sonnet five point five inspects candidate invoices, evaluates settlement policy, and chooses CoinGecko's historical price tool on its own to verify market context. When the isolate stalled after turn five, durable state resumed on attempt two, finishing in six turns for eleven cents."
+      "narration": "Then comes the payment every business dreads: zero point zero three SOL arrives with no reference and no memo. LedgerHound refuses to guess and opens a read-only investigation. Claude Sonnet five point five reviews open invoices, checks settlement rules, and calls CoinGecko's historical pricing tool on its own. When attempt one was interrupted after five turns, LedgerHound resumed from saved progress on attempt two — finishing in six turns for eleven cents in AI inference.",
+      "tts_text": "Then comes the payment every business dreads: zero point zero three SOL arrives with no reference and no memo. LedgerHound refuses to guess and opens a read-only investigation. Claude Sonnet five point five reviews open invoices, checks settlement rules, and calls CoinGecko's historical pricing tool on its own. When attempt one was interrupted after five turns, LedgerHound resumed from saved progress on attempt two — finishing in six turns for eleven cents in A-I inference."
     },
     {
       "id": "scene-05",
       "index": 5,
-      "title": "Deterministic Policy Gate & Actual Merchant Approval",
-      "chapter": "05 · HUMAN AUTHORITY",
+      "title": "Policy Check and Merchant Sign-Off",
+      "chapter": "05 · OWNER AUTHORITY",
       "target_window": "1:42.0–2:08.0",
       "target_duration_s": 26.0,
       "lead_in_s": 0.8,
-      "tail_pad_s": 1.0,
+      "tail_pad_s": 0.9,
       "sources": [
-        { "kind": "mp4", "path": "../evidence/phase4-mainnet/recordings/02-autonomous-investigation-recovery-approval.mp4", "in_s": 24.0, "out_s": 34.12 },
         { "kind": "png", "path": "../evidence/phase4-mainnet/screenshots/13b-investigation-recovery-and-policy-gate.png" },
         { "kind": "png", "path": "../evidence/phase4-mainnet/screenshots/13-investigation-gate-and-approval.png" },
         { "kind": "png", "path": "../evidence/phase4-mainnet/screenshots/08-invoice-approved-INV-M-1004.png" },
         { "kind": "png", "path": "../evidence/phase4-mainnet/screenshots/09-payment-unreferenced-sol-5ocPWccx.png" }
       ],
       "lower_third": {
-        "kicker": "DETERMINISTIC GATE + MERCHANT APPROVAL",
-        "title": "Agent Proposes · Policy Verifies · Human Decides",
-        "detail": "Approved by operator:Hank · $1.83 credited to INV-M-1004 · $0.01 excess"
+        "kicker": "DETERMINISTIC POLICY CHECK + OWNER APPROVAL",
+        "title": "Agent Proposes · Rules Verify · Business Owner Decides",
+        "detail": "Approved by operator:Hank · $1.83 to INV-M-1004 · $0.01 overpayment"
       },
-      "attribution_badge": "Policy ledgerhound-mainnet-v1 · Immutable proposal_decisions record",
+      "attribution_badge": "Policy ledgerhound-mainnet-v1 · Auditable approval record",
       "callout": {
         "show_from_pct": 0.42,
         "show_to_pct": 0.94,
-        "label": "EXPLICIT EXCESS ACCOUNTING",
-        "text": "$1.84 received → $1.83 allocated to INV-M-1004 + $0.01 excess separately tracked, never hidden."
+        "label": "EXPLICIT OVERPAYMENT TRACKING",
+        "text": "$1.84 received → $1.83 credited to INV-M-1004 + $0.01 overpayment tracked separately, never hidden."
       },
-      "narration": "The model can never write to the ledger. Its finding passes through a deterministic policy gate that recomputes the credit from scratch — one dollar eighty-three to invoice one thousand four — and mandates human sign-off. The merchant personally reviews the evidence and approves through the workspace interface, settling invoice one thousand four while recording the extra one cent separately as overpayment excess.",
-      "tts_text": "The model can never write to the ledger. Its finding passes through a deterministic policy gate that recomputes the credit from scratch — one dollar eighty-three to invoice one thousand four — and mandates human sign-off. The merchant personally reviews the evidence and approves through the workspace interface, settling invoice one thousand four while recording the extra one cent separately as overpayment excess."
+      "narration": "The AI agent can never edit your books. Its recommendation passes through a deterministic policy check that recomputes the credit — one dollar eighty-three to invoice one thousand four — and requires human approval. The business owner reviews the evidence and approves inside the workspace, settling invoice one thousand four while tracking the extra one cent separately as overpayment.",
+      "tts_text": "The A-I agent can never edit your books. Its recommendation passes through a deterministic policy check that recomputes the credit — one dollar eighty-three to invoice one thousand four — and requires human approval. The business owner reviews the evidence and approves inside the workspace, settling invoice one thousand four while tracking the extra one cent separately as overpayment."
     },
     {
       "id": "scene-06",
       "index": 6,
-      "title": "Accounting Conservation & Solana Explorer Proof",
-      "chapter": "06 · VERIFIABLE PROOF",
+      "title": "Auditable Journal, Conservation & On-Chain Proof",
+      "chapter": "06 · AUDITABLE BOOKS",
       "target_window": "2:08.0–2:34.0",
       "target_duration_s": 26.0,
       "lead_in_s": 0.8,
-      "tail_pad_s": 1.0,
+      "tail_pad_s": 0.9,
       "sources": [
-        { "kind": "mp4", "path": "../evidence/phase4-mainnet/recordings/03-final-ledger-and-journal.mp4", "in_s": 0.0, "out_s": 29.08 },
+        { "kind": "mp4", "path": "../evidence/phase4-mainnet/recordings/03-final-ledger-and-journal.mp4", "in_s": 16.0, "out_s": 29.08 },
         { "kind": "mp4", "path": "../evidence/phase4-mainnet/recordings/04-solana-explorer-five-finalized-txs.mp4", "in_s": 0.0, "out_s": 31.24 },
         { "kind": "png", "path": "../evidence/phase4-mainnet/screenshots/17-accounting-journal.png" },
         { "kind": "png", "path": "../evidence/phase4-mainnet/screenshots/18-explorer-tx1-usdc-exact.png" },
         { "kind": "png", "path": "../evidence/phase4-mainnet/screenshots/22-explorer-tx4-sol-unreferenced.png" }
       ],
       "lower_third": {
-        "kicker": "IMMUTABLE JOURNAL & INDEPENDENT CHAIN PROOF",
-        "title": "$27.40 Received = $27.39 Allocated + $0.01 Excess",
-        "detail": "5 finalized Mainnet transactions · 0.000025 SOL total network fees"
+        "kicker": "AUDITABLE ACCOUNTING JOURNAL · SOLANA EXPLORER",
+        "title": "$27.40 Received = $27.39 Allocated + $0.01 Overpayment",
+        "detail": "5 finalized Mainnet txs · 25,000 lamports (0.000025 SOL) chain fees"
       },
       "attribution_badge": "explorer.solana.com · Mainnet-beta Finalized (MAX Confirmations)",
       "callout": {
-        "show_from_pct": 0.45,
+        "show_from_pct": 0.42,
         "show_to_pct": 0.92,
-        "label": "IDEMPOTENT & CONSERVED",
-        "text": "Re-ingesting the wallet produces 0 duplicates. All 4 invoices paid, 0 exceptions open, 0 unallocated cents."
+        "label": "COST BREAKDOWN · ZERO DUPLICATES",
+        "text": "Chain fees: 0.000025 SOL (~$0.0015) · AI inference: $0.1118 · Re-ingestion duplicates: 0."
       },
-      "narration": "Every step lands in an immutable accounting journal linking transaction digests, CoinGecko captures, policy checks, and the merchant's approval note. Conservation holds to the cent: twenty-seven dollars forty received equals twenty-seven dollars thirty-nine allocated, one cent excess, and zero unallocated. Re-ingestion produces zero duplicates, and all five transactions are independently finalized on Solana Explorer for twenty-five thousand lamports in total network fees.",
-      "tts_text": "Every step lands in an immutable accounting journal linking transaction digests, CoinGecko captures, policy checks, and the merchant's approval note. Conservation holds to the cent: twenty-seven dollars forty received equals twenty-seven dollars thirty-nine allocated, one cent excess, and zero unallocated. Re-ingestion produces zero duplicates, and all five transactions are independently finalized on Solana Explorer for twenty-five thousand lamports in total network fees."
+      "narration": "Every step lands in an auditable accounting journal linking chain records, CoinGecko prices, policy checks, and the owner's approval note. Your books balance to the cent: twenty-seven dollars forty received equals twenty-seven dollars thirty-nine allocated, one cent overpayment, and zero unallocated. Re-checking the wallet creates zero duplicates, and all five transactions are finalized on Solana Explorer for twenty-five thousand lamports — fractions of a cent — in blockchain transaction fees.",
+      "tts_text": "Every step lands in an auditable accounting journal linking chain records, CoinGecko prices, policy checks, and the owner's approval note. Your books balance to the cent: twenty-seven dollars forty received equals twenty-seven dollars thirty-nine allocated, one cent overpayment, and zero unallocated. Re-checking the wallet creates zero duplicates, and all five transactions are finalized on Solana Explorer for twenty-five thousand lamports — fractions of a cent — in blockchain transaction fees."
     },
     {
       "id": "scene-07",
@@ -219,7 +218,7 @@
       "target_window": "2:34.0–2:50.0",
       "target_duration_s": 16.0,
       "lead_in_s": 0.8,
-      "tail_pad_s": 2.4,
+      "tail_pad_s": 3.0,
       "sources": [
         { "kind": "png", "path": "../evidence/phase4-mainnet/screenshots/01-mainnet-dashboard.png" },
         { "kind": "png", "path": "../evidence/phase4-mainnet/screenshots/15-attention-queue-clear.png" }
@@ -231,13 +230,13 @@
       },
       "attribution_badge": "CoinGecko × Superteam Long Tail Hackathon · AI Agents Track",
       "callout": {
-        "show_from_pct": 0.30,
+        "show_from_pct": 0.25,
         "show_to_pct": 0.95,
         "label": "LEDGERHOUND",
-        "text": "You run your business. LedgerHound follows the money."
+        "text": "You run your business. We'll follow the money."
       },
-      "narration": "Built on Cloudflare Workers and D1 with a public read-only Devnet demo and verified Mainnet proof, LedgerHound brings honest bookkeeping to Solana businesses. You run your business. LedgerHound follows the money.",
-      "tts_text": "Built on Cloudflare Workers and D-1 with a public read-only Devnet demo and verified Mainnet proof, LedgerHound brings honest bookkeeping to Solana businesses. You run your business. LedgerHound follows the money."
+      "narration": "Built on Cloudflare Workers with a public Devnet demo and verified Mainnet proof, LedgerHound turns crypto payments into clean small-business bookkeeping. You run your business. We'll follow the money.",
+      "tts_text": "Built on Cloudflare Workers with a public Devnet demo and verified Mainnet proof, LedgerHound turns crypto payments into clean small-business bookkeeping. You run your business. We'll follow the money."
     }
   ]
 }
