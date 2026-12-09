@@ -250,4 +250,31 @@ Following owner rotation of `SOLANA_RPC_URL` on `ledgerhound` (Devnet) and `ledg
 
 **READY TO REVOKE NOW.** All three Helius-dependent Workers (`ledgerhound`, `ledgerhound-mainnet`, and `dead-reckoning-forecast`) have been updated to the replacement credential and verified live; no other portfolio project, local environment file, or scheduled job depends on the original key.
 
+---
+
+## 8. Incident Closure & Owner Residual-Risk Acceptance (`2026-12-09T21:38Z`)
+
+**Status: CLOSED.**
+
+### 8.1 Revocation & Operational Verification (`2026-12-09T21:38:21Z`)
+
+- **Original compromised Helius key (`SHA-256 662fa84ee0a1…`) verified revoked** (key value never printed):
+  - `POST https://devnet.helius-rpc.com/?api-key=<revoked>` → **`HTTP 401 Unauthorized`**
+  - `POST https://mainnet.helius-rpc.com/?api-key=<revoked>` → **`HTTP 401 Unauthorized`**
+- **All three affected Workers verified operational after revocation:**
+  - `ledgerhound` (`https://ledgerhound.elasticbanana.com`): `egress-http: HTTP 200`, `egress-redacted: PASS`, `network=devnet`, `genesis=EtWTRABZ…`, `matches=true`, `payments=12`, `valued=301942¢`, `allocated=126322¢`, `conservationOk=true`.
+  - `ledgerhound-mainnet` (`https://ledgerhound-mainnet.hmarquardt.workers.dev`): `egress-http: HTTP 200`, `egress-redacted: PASS`, `network=mainnet-beta`, `genesis=5eykt4Us…`, `matches=true`, `payments=5`, `valued=2740¢`, `allocated=2739¢`, `excess=1¢`, `unallocated=0¢`, `conservationOk=true`.
+  - `dead-reckoning-forecast` (`https://dead-reckoning-forecast.hmarquardt.workers.dev`): `stale: false`, `last_independent_snapshot: 2026-12-09T21:30:53.571Z` (post-rotation, `independent_snapshots: 14653`), `windows_observed_24h: 96/96`, `missing_windows_24h: 0`, `failed_windows_6h: 0`, `rpcThrottled1h: 0`, `blockedEndpoints: 0`, `alerts: []`.
+- **Dead Reckoning scheduled Devnet attestation cadence note:** Scheduled hourly Devnet Merkle attestations execute at `:00` UTC (last verified `indep-1796850000-1h` at `21:00:68Z`; continued `*/15` Mainnet collection next fires at `21:45Z` and the first post-rotation scheduled Devnet attestation fires at `22:00Z`). The replacement Helius key is already confirmed HTTP `200` on `devnet.helius-rpc.com` via `ledgerhound`.
+
+### 8.2 Owner Residual-Risk Acceptances (Recorded Verbatim Policy)
+
+1. **Private engineering session tool log:** The owner explicitly accepts the residual risk associated with the replacement Helius credential appearing once in the private local engineering session's pre-scrub tool-output log. **No further credential rotation is authorised.**
+2. **Revoked key in historical Git commits:** The owner explicitly accepts the residual risk of the now-revoked (`HTTP 401`) original key remaining in historical commit `f4f56952b5e0df82468b4e8f2d7ad156d955060c`. **No Git history rewrite or force-push will be performed.**
+
+### 8.3 Preserved Controls
+
+- Sanitized worktree (`evidence/phase3/hosted-verification.json` + `evidence/phase3/MANIFEST.json`), untouched Phase 4 Mainnet checkpoint (`2c555d4` / `evidence/phase4-mainnet/`), runtime redaction across all RPC boundaries (`src/core/redact.ts`), CI secret guards (`.github/workflows/ci.yml`), and `148/148` passing tests (`tests/credential-redaction.test.ts` included) are preserved.
+
+
 
