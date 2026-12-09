@@ -213,3 +213,41 @@ Following owner rotation of `SOLANA_RPC_URL` on `ledgerhound` (Devnet) and `ledg
 1. **`dead-reckoning-forecast` must first be rotated** (or verified in Helius Dashboard to already use a different key), because it is actively running every 15 minutes with `allow_public_rpc_fallback: false` and depends on `SOLANA_RPC_URL` for both Mainnet PumpSwap snapshots and Devnet attestations.
 2. **Deploy redaction build (`32840c7`+) to `ledgerhound` and `ledgerhound-mainnet`** before running any further diagnostics or saving outputs, because the currently deployed Workers still echo the replacement key in `/api/diagnostics/solana-egress` and persist it into `rpc_usage.endpoint`. Then re-run `tools/mainnet-demo/verify-post-rotation.ts` and scrub `rpc_usage`/`payment_evidence` endpoint query strings in D1.
 
+---
+
+## 7. Final Security Closeout Verification (`2026-12-09T21:31Z`)
+
+### 7.1 Gated Releases Deployed
+
+| Worker | Deployment Path | Deployed Commit | Worker Version ID | Pre-Deploy D1 Bookmark |
+|---|---|---|---|---|
+| `ledgerhound` (Production Devnet) | GitHub Actions CI run `48409358236` (`workflow_dispatch`, `deploy_production=true`, `Validate` + `Deploy (gated)` both passed) | `848e1900b172974b704cc6c6fab39d0f37a282c9` | CI-verified on `ledgerhound.elasticbanana.com` and `ledgerhound.hmarquardt.workers.dev` | Captured inside CI run `48409358236` |
+| `ledgerhound-mainnet` (Mainnet Demo) | Isolated `-c wrangler.mainnet.jsonc` gated deploy | `848e1900b172974b704cc6c6fab39d0f37a282c9` | `e508283e-5138-43c5-aac4-b17064ac09c5` | `00000017-00000000-0000513c-9da8481d6d2e86d631ce5ce860142860` |
+| `dead-reckoning-forecast` (Sibling Project — read-only verified) | Owner secret update (`Secret Change` at `2026-12-09T21:22:52.648Z`) | Unchanged (`dead-reckoning` code untouched) | `4bd1d667-f689-4826-99ad-5bb0ec287a38` | N/A (read-only verification only) |
+
+### 7.2 Live Redaction, D1 Scrub & Accounting Integrity Verification
+
+- **Unified post-rotation verifier (`tools/mainnet-demo/verify-post-rotation.ts`):** `ALL POST-ROTATION CHECKS PASSED` on both `ledgerhound.elasticbanana.com` (`devnet`, `EtWTRABZ…`, `matches=true`, `egress-redacted=PASS`, `conservationOk=true`) and `ledgerhound-mainnet.hmarquardt.workers.dev` (`mainnet-beta`, `5eykt4Us…`, `matches=true`, `egress-redacted=PASS`, `conservationOk=true`).
+- **Agent tool (`POST /api/agent/invoke` → `get_transaction_evidence`):** `hasSecret: false` on both deployments (`https://devnet.helius-rpc.com` and `https://mainnet.helius-rpc.com`).
+- **Fresh `POST /api/ingest` D1 writes:** New `rpc_usage` rows on both deployments contain origin-only endpoints (`https://devnet.helius-rpc.com` and `https://mainnet.helius-rpc.com`) with zero query parameters.
+- **Time-Travel-guarded historical D1 scrub (original + replacement keys removed):**
+  - `ledgerhound` D1 (`ece76d9e…`): pre-scrub bookmark `0000011b-0000003a-0000513c-e2b16189e15ea407d564d0ad7a63bc44`; scrubbed `7` `payment_evidence` rows + `467` `rpc_usage` rows. Post-scrub audit across `payment_evidence`, `rpc_usage`, `ingest_runs`, `agent_tool_calls`, `investigation_events`, `journal`: **`0` dirty rows**. Accounting (`7` invoices, `12` payments, `301,942¢` valued, `126,322¢` allocated, `43` journal rows) and all `12` `payload_sha256` hashes **byte-identical**.
+  - `ledgerhound-mainnet` D1 (`4e6ef46c…`): pre-scrub bookmark `00000018-00000000-0000513c-00a26ba96f211553de217d0803d0f95d`; scrubbed `5` `payment_evidence` rows + `51` `rpc_usage` rows. Post-scrub audit across all 6 tables: **`0` dirty rows**. Accounting (`4` invoices, `5` payments, `2,740¢` valued, `2,739¢` allocated, `1¢` excess, `0¢` unallocated, `20` journal rows) and all `5` `payload_sha256` hashes **byte-identical**.
+
+### 7.3 Dead Reckoning Post-Rotation Verification (Read-Only)
+
+- Secret update timestamp confirmed: `2026-12-09T21:22:52.648Z` (`4bd1d667-f689-4826-99ad-5bb0ec287a38`).
+- First post-rotation scheduled `*/15` Mainnet PumpSwap snapshot completed cleanly at **`2026-12-09T21:30:53.571Z`**: `independent_snapshots` advanced **`14,633` → `14,653`** (+20 tracked pools), `windows_observed_24h: 96 / 96` (`missing_windows_24h: 0`, `failed_windows_6h: 0`, `rpcThrottled1h: 0`, `blockedEndpoints: 0`, `alerts: []`).
+- Hourly Devnet Merkle attestations run at `:00` UTC (last verified `indep-1796850000-1h` at `21:00:68Z`; next post-rotation scheduled attestation fires at `22:00Z`). The same replacement Helius key is already verified HTTP `200` on `devnet.helius-rpc.com` via `ledgerhound`.
+
+### 7.4 Replacement Credential Exposure Assessment
+
+- **Public internet / GitHub / CI / OpenRouter:** **Zero exposure.** Scanned all public routes on both origins (0 hits), all tracked/untracked repository files (0 hits), and latest 5 CI run logs (0 hits). No LLM investigation ran after rotation.
+- **Local AI assistant tool-output log (pre-scrub window):** During post-deploy verification of `ledgerhound-mainnet` *before* the historical D1 scrub executed, querying the last 3 `rpc_usage` rows returned pre-scrub row `id: 51` (written at `21:15:25Z` by the pre-redaction Worker) containing the replacement key in the local session's tool output log (never committed to Git or pushed).
+- **Recommendation:** Now that **both** LedgerHound Workers are running the verified redaction build (`848e190`) and cannot echo or persist RPC credentials, **perform one brief final rotation of the Helius key** after revoking the original compromised key (zero-trust hygiene so the steady-state production key has never appeared in any local tool log or model context).
+
+### 7.5 Readiness to Revoke the Original Compromised Helius Key (`SHA-256 662fa84ee0a1…`)
+
+**READY TO REVOKE NOW.** All three Helius-dependent Workers (`ledgerhound`, `ledgerhound-mainnet`, and `dead-reckoning-forecast`) have been updated to the replacement credential and verified live; no other portfolio project, local environment file, or scheduled job depends on the original key.
+
+
