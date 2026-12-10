@@ -1,0 +1,2355 @@
+{
+  "capturedAt": "2026-12-09T23:57:38.617Z",
+  "base": "https://ledgerhound.elasticbanana.com",
+  "widths": [
+    390,
+    768,
+    1024,
+    1280,
+    1440
+  ],
+  "viewports": {
+    "390": {
+      "homeStatus": 200,
+      "demoStatus": 200,
+      "consoleErrors": [],
+      "homeMetrics": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "demoCards": [
+          {
+            "card": {
+              "top": 1508.4,
+              "bottom": 1911.2,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 402.7
+            },
+            "marginTop": "0px",
+            "header": {
+              "top": 1529.4,
+              "bottom": 1593.8,
+              "left": 37,
+              "right": 353,
+              "width": 316,
+              "height": 64.4
+            },
+            "actions": {
+              "top": 1808.2,
+              "bottom": 1890.2,
+              "left": 37,
+              "right": 353,
+              "width": 316,
+              "height": 82
+            }
+          },
+          {
+            "card": {
+              "top": 1941.2,
+              "bottom": 2322.3,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 381.1
+            },
+            "marginTop": "16px",
+            "header": {
+              "top": 1962.2,
+              "bottom": 2026.5,
+              "left": 37,
+              "right": 353,
+              "width": 316,
+              "height": 64.4
+            },
+            "actions": {
+              "top": 2219.3,
+              "bottom": 2301.3,
+              "left": 37,
+              "right": 353,
+              "width": 316,
+              "height": 82
+            }
+          }
+        ],
+        "checkUsCards": [
+          {
+            "card": {
+              "top": 5756.9,
+              "bottom": 5949.3,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 192.4
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 5979.3,
+              "bottom": 6171.6,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 192.4
+            },
+            "marginTop": "16px"
+          },
+          {
+            "card": {
+              "top": 6201.6,
+              "bottom": 6358.4,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 156.8
+            },
+            "marginTop": "16px"
+          },
+          {
+            "card": {
+              "top": 6388.4,
+              "bottom": 6545.2,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 156.8
+            },
+            "marginTop": "16px"
+          }
+        ],
+        "sections": [
+          {
+            "id": "hero",
+            "rect": {
+              "top": 179,
+              "bottom": 1283.3,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 1104.3
+            },
+            "h2": null
+          },
+          {
+            "id": "demonstrations",
+            "rect": {
+              "top": 1317.3,
+              "bottom": 2322.3,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 1005
+            },
+            "h2": {
+              "top": 1317.3,
+              "bottom": 1342.5,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 25.2
+            }
+          },
+          {
+            "id": "principles",
+            "rect": {
+              "top": 2332.3,
+              "bottom": 3023.5,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 691.2
+            },
+            "h2": {
+              "top": 2332.3,
+              "bottom": 2357.5,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 25.2
+            }
+          },
+          {
+            "id": "how",
+            "rect": {
+              "top": 3057.5,
+              "bottom": 4007.5,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 949.9
+            },
+            "h2": {
+              "top": 3057.5,
+              "bottom": 3107.9,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 50.4
+            }
+          },
+          {
+            "id": "roles",
+            "rect": {
+              "top": 4041.5,
+              "bottom": 4866.2,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 824.8
+            },
+            "h2": {
+              "top": 4041.5,
+              "bottom": 4091.8,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 50.4
+            }
+          },
+          {
+            "id": "evidence",
+            "rect": {
+              "top": 4900.2,
+              "bottom": 5255.8,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 355.6
+            },
+            "h2": {
+              "top": 4900.2,
+              "bottom": 4950.6,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 50.4
+            }
+          },
+          {
+            "id": "cta-band",
+            "rect": {
+              "top": 5299.8,
+              "bottom": 5677.7,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 377.9
+            },
+            "h2": {
+              "top": 5323.8,
+              "bottom": 5374.2,
+              "left": 40,
+              "right": 350,
+              "width": 310,
+              "height": 50.4
+            }
+          },
+          {
+            "id": "method",
+            "rect": {
+              "top": 5721.7,
+              "bottom": 6671.1,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 949.4
+            },
+            "h2": {
+              "top": 5721.7,
+              "bottom": 5746.9,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 25.2
+            }
+          }
+        ],
+        "svgCheck": {
+          "svgRect": {
+            "top": 4746.7,
+            "bottom": 4837.6,
+            "left": 37,
+            "right": 353,
+            "width": 316,
+            "height": 91
+          },
+          "nodeCount": 5,
+          "labelCount": 3,
+          "overlaps": [
+            {
+              "label": "verified transfers",
+              "nodeIndex": 0,
+              "labelRect": {
+                "top": 4758,
+                "bottom": 4764,
+                "left": 121.3,
+                "right": 162.3,
+                "width": 41,
+                "height": 6
+              },
+              "nodeRect": {
+                "top": 4753.4,
+                "bottom": 4783.1,
+                "left": 40.8,
+                "right": 121.3,
+                "width": 80.4,
+                "height": 29.7
+              }
+            },
+            {
+              "label": "verified transfers",
+              "nodeIndex": 2,
+              "labelRect": {
+                "top": 4758,
+                "bottom": 4764,
+                "left": 121.3,
+                "right": 162.3,
+                "width": 41,
+                "height": 6
+              },
+              "nodeRect": {
+                "top": 4753.4,
+                "bottom": 4783.1,
+                "left": 154.8,
+                "right": 235.2,
+                "width": 80.4,
+                "height": 29.7
+              }
+            },
+            {
+              "label": "historical prices",
+              "nodeIndex": 1,
+              "labelRect": {
+                "top": 4817.3,
+                "bottom": 4823.3,
+                "left": 121.3,
+                "right": 159.5,
+                "width": 38.2,
+                "height": 6
+              },
+              "nodeRect": {
+                "top": 4796.5,
+                "bottom": 4826.1,
+                "left": 40.8,
+                "right": 121.3,
+                "width": 80.4,
+                "height": 29.7
+              }
+            },
+            {
+              "label": "historical prices",
+              "nodeIndex": 3,
+              "labelRect": {
+                "top": 4817.3,
+                "bottom": 4823.3,
+                "left": 121.3,
+                "right": 159.5,
+                "width": 38.2,
+                "height": 6
+              },
+              "nodeRect": {
+                "top": 4796.5,
+                "bottom": 4826.1,
+                "left": 154.8,
+                "right": 235.2,
+                "width": 80.4,
+                "height": 29.7
+              }
+            }
+          ]
+        }
+      },
+      "demoPageMetrics": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "grids": [
+          {
+            "idx": 0,
+            "cards": [
+              {
+                "card": {
+                  "top": 8309.5,
+                  "bottom": 8494.7,
+                  "left": 16,
+                  "right": 374,
+                  "width": 358,
+                  "height": 185.2
+                },
+                "marginTop": "0px",
+                "actions": null
+              },
+              {
+                "card": {
+                  "top": 8524.7,
+                  "bottom": 8731.5,
+                  "left": 16,
+                  "right": 374,
+                  "width": 358,
+                  "height": 206.8
+                },
+                "marginTop": "16px",
+                "actions": null
+              }
+            ]
+          },
+          {
+            "idx": 1,
+            "cards": [
+              {
+                "card": {
+                  "top": 9244.4,
+                  "bottom": 9487.5,
+                  "left": 16,
+                  "right": 374,
+                  "width": 358,
+                  "height": 243.1
+                },
+                "marginTop": "0px",
+                "actions": null
+              },
+              {
+                "card": {
+                  "top": 9517.5,
+                  "bottom": 9717.5,
+                  "left": 16,
+                  "right": 374,
+                  "width": 358,
+                  "height": 200
+                },
+                "marginTop": "16px",
+                "actions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "768": {
+      "homeStatus": 200,
+      "demoStatus": 200,
+      "consoleErrors": [],
+      "homeMetrics": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "demoCards": [
+          {
+            "card": {
+              "top": 1159.7,
+              "bottom": 1562.4,
+              "left": 22,
+              "right": 377,
+              "width": 355,
+              "height": 402.7
+            },
+            "marginTop": "0px",
+            "header": {
+              "top": 1180.7,
+              "bottom": 1245.1,
+              "left": 43,
+              "right": 356,
+              "width": 313,
+              "height": 64.4
+            },
+            "actions": {
+              "top": 1459.4,
+              "bottom": 1541.4,
+              "left": 43,
+              "right": 356,
+              "width": 313,
+              "height": 82
+            }
+          },
+          {
+            "card": {
+              "top": 1175.7,
+              "bottom": 1562.4,
+              "left": 391,
+              "right": 746,
+              "width": 355,
+              "height": 386.7
+            },
+            "marginTop": "16px",
+            "header": {
+              "top": 1196.7,
+              "bottom": 1261.1,
+              "left": 412,
+              "right": 725,
+              "width": 313,
+              "height": 64.4
+            },
+            "actions": {
+              "top": 1453.8,
+              "bottom": 1535.8,
+              "left": 412,
+              "right": 725,
+              "width": 313,
+              "height": 82
+            }
+          }
+        ],
+        "checkUsCards": [
+          {
+            "card": {
+              "top": 4237.8,
+              "bottom": 4446.2,
+              "left": 22,
+              "right": 377,
+              "width": 355,
+              "height": 208.4
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 4253.8,
+              "bottom": 4446.2,
+              "left": 391,
+              "right": 746,
+              "width": 355,
+              "height": 192.4
+            },
+            "marginTop": "16px"
+          },
+          {
+            "card": {
+              "top": 4476.2,
+              "bottom": 4632.9,
+              "left": 22,
+              "right": 377,
+              "width": 355,
+              "height": 156.8
+            },
+            "marginTop": "16px"
+          },
+          {
+            "card": {
+              "top": 4476.2,
+              "bottom": 4632.9,
+              "left": 391,
+              "right": 746,
+              "width": 355,
+              "height": 156.8
+            },
+            "marginTop": "16px"
+          }
+        ],
+        "sections": [
+          {
+            "id": "hero",
+            "rect": {
+              "top": 131,
+              "bottom": 989,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 858
+            },
+            "h2": null
+          },
+          {
+            "id": "demonstrations",
+            "rect": {
+              "top": 1023,
+              "bottom": 1562.4,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 539.5
+            },
+            "h2": {
+              "top": 1023,
+              "bottom": 1048.1,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 25.2
+            }
+          },
+          {
+            "id": "principles",
+            "rect": {
+              "top": 1572.4,
+              "bottom": 2091.5,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 519.1
+            },
+            "h2": {
+              "top": 1572.4,
+              "bottom": 1597.6,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 25.2
+            }
+          },
+          {
+            "id": "how",
+            "rect": {
+              "top": 2125.5,
+              "bottom": 2883.9,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 758.4
+            },
+            "h2": {
+              "top": 2125.5,
+              "bottom": 2150.7,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 25.2
+            }
+          },
+          {
+            "id": "roles",
+            "rect": {
+              "top": 2917.9,
+              "bottom": 3665.9,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 748
+            },
+            "h2": {
+              "top": 2917.9,
+              "bottom": 2943.1,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 25.2
+            }
+          },
+          {
+            "id": "evidence",
+            "rect": {
+              "top": 3699.9,
+              "bottom": 3892.7,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 192.8
+            },
+            "h2": {
+              "top": 3699.9,
+              "bottom": 3725.1,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 25.2
+            }
+          },
+          {
+            "id": "cta-band",
+            "rect": {
+              "top": 3936.7,
+              "bottom": 4158.6,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 222
+            },
+            "h2": {
+              "top": 3960.7,
+              "bottom": 3985.8,
+              "left": 46,
+              "right": 722,
+              "width": 676,
+              "height": 25.2
+            }
+          },
+          {
+            "id": "method",
+            "rect": {
+              "top": 4202.6,
+              "bottom": 4715.7,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 513.1
+            },
+            "h2": {
+              "top": 4202.6,
+              "bottom": 4227.8,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 25.2
+            }
+          }
+        ],
+        "svgCheck": {
+          "svgRect": {
+            "top": 3441,
+            "bottom": 3637.3,
+            "left": 43,
+            "right": 725,
+            "width": 682,
+            "height": 196.3
+          },
+          "nodeCount": 5,
+          "labelCount": 3,
+          "overlaps": [
+            {
+              "label": "verified transfers",
+              "nodeIndex": 0,
+              "labelRect": {
+                "top": 3466.1,
+                "bottom": 3478.1,
+                "left": 224.9,
+                "right": 313.4,
+                "width": 88.5,
+                "height": 12
+              },
+              "nodeRect": {
+                "top": 3455.4,
+                "bottom": 3519.5,
+                "left": 51.3,
+                "right": 224.9,
+                "width": 173.6,
+                "height": 64.1
+              }
+            },
+            {
+              "label": "verified transfers",
+              "nodeIndex": 2,
+              "labelRect": {
+                "top": 3466.1,
+                "bottom": 3478.1,
+                "left": 224.9,
+                "right": 313.4,
+                "width": 88.5,
+                "height": 12
+              },
+              "nodeRect": {
+                "top": 3455.4,
+                "bottom": 3519.5,
+                "left": 297.2,
+                "right": 470.8,
+                "width": 173.6,
+                "height": 64.1
+              }
+            },
+            {
+              "label": "historical prices",
+              "nodeIndex": 1,
+              "labelRect": {
+                "top": 3594.2,
+                "bottom": 3606.2,
+                "left": 224.9,
+                "right": 307.4,
+                "width": 82.6,
+                "height": 12
+              },
+              "nodeRect": {
+                "top": 3548.4,
+                "bottom": 3612.5,
+                "left": 51.3,
+                "right": 224.9,
+                "width": 173.6,
+                "height": 64.1
+              }
+            },
+            {
+              "label": "historical prices",
+              "nodeIndex": 3,
+              "labelRect": {
+                "top": 3594.2,
+                "bottom": 3606.2,
+                "left": 224.9,
+                "right": 307.4,
+                "width": 82.6,
+                "height": 12
+              },
+              "nodeRect": {
+                "top": 3548.4,
+                "bottom": 3612.5,
+                "left": 297.2,
+                "right": 470.8,
+                "width": 173.6,
+                "height": 64.1
+              }
+            }
+          ]
+        }
+      },
+      "demoPageMetrics": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "grids": [
+          {
+            "idx": 0,
+            "cards": [
+              {
+                "card": {
+                  "top": 4774.5,
+                  "bottom": 4997.3,
+                  "left": 22,
+                  "right": 377,
+                  "width": 355,
+                  "height": 222.8
+                },
+                "marginTop": "0px",
+                "actions": null
+              },
+              {
+                "card": {
+                  "top": 4790.5,
+                  "bottom": 4997.3,
+                  "left": 391,
+                  "right": 746,
+                  "width": 355,
+                  "height": 206.8
+                },
+                "marginTop": "16px",
+                "actions": null
+              }
+            ]
+          },
+          {
+            "idx": 1,
+            "cards": [
+              {
+                "card": {
+                  "top": 5329.8,
+                  "bottom": 5573,
+                  "left": 22,
+                  "right": 377,
+                  "width": 355,
+                  "height": 243.1
+                },
+                "marginTop": "0px",
+                "actions": null
+              },
+              {
+                "card": {
+                  "top": 5345.8,
+                  "bottom": 5573,
+                  "left": 391,
+                  "right": 746,
+                  "width": 355,
+                  "height": 227.1
+                },
+                "marginTop": "16px",
+                "actions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "1024": {
+      "homeStatus": 200,
+      "demoStatus": 200,
+      "consoleErrors": [],
+      "homeMetrics": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "demoCards": [
+          {
+            "card": {
+              "top": 824.9,
+              "bottom": 1102.1,
+              "left": 22,
+              "right": 505,
+              "width": 483,
+              "height": 277.2
+            },
+            "marginTop": "0px",
+            "header": {
+              "top": 845.9,
+              "bottom": 873.9,
+              "left": 43,
+              "right": 484,
+              "width": 441,
+              "height": 28
+            },
+            "actions": {
+              "top": 1045.1,
+              "bottom": 1081.1,
+              "left": 43,
+              "right": 484,
+              "width": 441,
+              "height": 36
+            }
+          },
+          {
+            "card": {
+              "top": 840.9,
+              "bottom": 1102.1,
+              "left": 519,
+              "right": 1002,
+              "width": 483,
+              "height": 261.2
+            },
+            "marginTop": "16px",
+            "header": {
+              "top": 861.9,
+              "bottom": 889.9,
+              "left": 540,
+              "right": 981,
+              "width": 441,
+              "height": 28
+            },
+            "actions": {
+              "top": 1039.5,
+              "bottom": 1075.5,
+              "left": 540,
+              "right": 981,
+              "width": 441,
+              "height": 36
+            }
+          }
+        ],
+        "checkUsCards": [
+          {
+            "card": {
+              "top": 3095.4,
+              "bottom": 3303.8,
+              "left": 22,
+              "right": 339.3,
+              "width": 317.3,
+              "height": 208.4
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 3111.4,
+              "bottom": 3303.8,
+              "left": 353.3,
+              "right": 670.7,
+              "width": 317.3,
+              "height": 192.4
+            },
+            "marginTop": "16px"
+          },
+          {
+            "card": {
+              "top": 3111.4,
+              "bottom": 3303.8,
+              "left": 684.7,
+              "right": 1002,
+              "width": 317.3,
+              "height": 192.4
+            },
+            "marginTop": "16px"
+          },
+          {
+            "card": {
+              "top": 3333.8,
+              "bottom": 3512.1,
+              "left": 22,
+              "right": 339.3,
+              "width": 317.3,
+              "height": 178.4
+            },
+            "marginTop": "16px"
+          }
+        ],
+        "sections": [
+          {
+            "id": "hero",
+            "rect": {
+              "top": 99,
+              "bottom": 652.3,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 553.3
+            },
+            "h2": null
+          },
+          {
+            "id": "demonstrations",
+            "rect": {
+              "top": 686.3,
+              "bottom": 1102.1,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 415.8
+            },
+            "h2": {
+              "top": 686.3,
+              "bottom": 713.4,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 27
+            }
+          },
+          {
+            "id": "principles",
+            "rect": {
+              "top": 1112.1,
+              "bottom": 1394.7,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 282.6
+            },
+            "h2": {
+              "top": 1112.1,
+              "bottom": 1139.1,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 27
+            }
+          },
+          {
+            "id": "how",
+            "rect": {
+              "top": 1428.7,
+              "bottom": 1902,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 473.3
+            },
+            "h2": {
+              "top": 1428.7,
+              "bottom": 1455.7,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 27
+            }
+          },
+          {
+            "id": "roles",
+            "rect": {
+              "top": 1936,
+              "bottom": 2529.9,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 594
+            },
+            "h2": {
+              "top": 1936,
+              "bottom": 1963,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 27
+            }
+          },
+          {
+            "id": "evidence",
+            "rect": {
+              "top": 2563.9,
+              "bottom": 2726.5,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 162.6
+            },
+            "h2": {
+              "top": 2563.9,
+              "bottom": 2591,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 27
+            }
+          },
+          {
+            "id": "cta-band",
+            "rect": {
+              "top": 2770.5,
+              "bottom": 3014.4,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 243.8
+            },
+            "h2": {
+              "top": 2804.5,
+              "bottom": 2831.6,
+              "left": 56,
+              "right": 968,
+              "width": 912,
+              "height": 27
+            }
+          },
+          {
+            "id": "method",
+            "rect": {
+              "top": 3058.4,
+              "bottom": 3573.3,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 514.9
+            },
+            "h2": {
+              "top": 3058.4,
+              "bottom": 3085.4,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 27
+            }
+          }
+        ],
+        "svgCheck": {
+          "svgRect": {
+            "top": 2231.3,
+            "bottom": 2501.3,
+            "left": 43,
+            "right": 981,
+            "width": 938,
+            "height": 270
+          },
+          "nodeCount": 5,
+          "labelCount": 3,
+          "overlaps": [
+            {
+              "label": "verified transfers",
+              "nodeIndex": 0,
+              "labelRect": {
+                "top": 2265.6,
+                "bottom": 2282.6,
+                "left": 293.1,
+                "right": 415,
+                "width": 121.8,
+                "height": 17
+              },
+              "nodeRect": {
+                "top": 2251.2,
+                "bottom": 2339.3,
+                "left": 54.4,
+                "right": 293.1,
+                "width": 238.8,
+                "height": 88.1
+              }
+            },
+            {
+              "label": "verified transfers",
+              "nodeIndex": 2,
+              "labelRect": {
+                "top": 2265.6,
+                "bottom": 2282.6,
+                "left": 293.1,
+                "right": 415,
+                "width": 121.8,
+                "height": 17
+              },
+              "nodeRect": {
+                "top": 2251.2,
+                "bottom": 2339.3,
+                "left": 392.6,
+                "right": 631.4,
+                "width": 238.8,
+                "height": 88.1
+              }
+            },
+            {
+              "label": "historical prices",
+              "nodeIndex": 1,
+              "labelRect": {
+                "top": 2441.9,
+                "bottom": 2458.9,
+                "left": 293.1,
+                "right": 406.8,
+                "width": 113.6,
+                "height": 17
+              },
+              "nodeRect": {
+                "top": 2379.1,
+                "bottom": 2467.2,
+                "left": 54.4,
+                "right": 293.1,
+                "width": 238.8,
+                "height": 88.1
+              }
+            },
+            {
+              "label": "historical prices",
+              "nodeIndex": 3,
+              "labelRect": {
+                "top": 2441.9,
+                "bottom": 2458.9,
+                "left": 293.1,
+                "right": 406.8,
+                "width": 113.6,
+                "height": 17
+              },
+              "nodeRect": {
+                "top": 2379.1,
+                "bottom": 2467.2,
+                "left": 392.6,
+                "right": 631.4,
+                "width": 238.8,
+                "height": 88.1
+              }
+            }
+          ]
+        }
+      },
+      "demoPageMetrics": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "grids": [
+          {
+            "idx": 0,
+            "cards": [
+              {
+                "card": {
+                  "top": 3971.2,
+                  "bottom": 4172.4,
+                  "left": 22,
+                  "right": 505,
+                  "width": 483,
+                  "height": 201.2
+                },
+                "marginTop": "0px",
+                "actions": null
+              },
+              {
+                "card": {
+                  "top": 3987.2,
+                  "bottom": 4172.4,
+                  "left": 519,
+                  "right": 1002,
+                  "width": 483,
+                  "height": 185.2
+                },
+                "marginTop": "16px",
+                "actions": null
+              }
+            ]
+          },
+          {
+            "idx": 1,
+            "cards": [
+              {
+                "card": {
+                  "top": 4470.2,
+                  "bottom": 4691.8,
+                  "left": 22,
+                  "right": 505,
+                  "width": 483,
+                  "height": 221.5
+                },
+                "marginTop": "0px",
+                "actions": null
+              },
+              {
+                "card": {
+                  "top": 4486.2,
+                  "bottom": 4691.8,
+                  "left": 519,
+                  "right": 1002,
+                  "width": 483,
+                  "height": 205.5
+                },
+                "marginTop": "16px",
+                "actions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "1280": {
+      "homeStatus": 200,
+      "demoStatus": 200,
+      "consoleErrors": [],
+      "homeMetrics": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "demoCards": [
+          {
+            "card": {
+              "top": 907.1,
+              "bottom": 1162.6,
+              "left": 102,
+              "right": 633,
+              "width": 531,
+              "height": 255.6
+            },
+            "marginTop": "0px",
+            "header": {
+              "top": 928.1,
+              "bottom": 956.1,
+              "left": 123,
+              "right": 612,
+              "width": 489,
+              "height": 28
+            },
+            "actions": {
+              "top": 1105.6,
+              "bottom": 1141.6,
+              "left": 123,
+              "right": 612,
+              "width": 489,
+              "height": 36
+            }
+          },
+          {
+            "card": {
+              "top": 923.1,
+              "bottom": 1162.6,
+              "left": 647,
+              "right": 1178,
+              "width": 531,
+              "height": 239.6
+            },
+            "marginTop": "16px",
+            "header": {
+              "top": 944.1,
+              "bottom": 972.1,
+              "left": 668,
+              "right": 1157,
+              "width": 489,
+              "height": 28
+            },
+            "actions": {
+              "top": 1100,
+              "bottom": 1136,
+              "left": 668,
+              "right": 1157,
+              "width": 489,
+              "height": 36
+            }
+          }
+        ],
+        "checkUsCards": [
+          {
+            "card": {
+              "top": 3061.1,
+              "bottom": 3269.5,
+              "left": 102,
+              "right": 451.3,
+              "width": 349.3,
+              "height": 208.4
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 3077.1,
+              "bottom": 3269.5,
+              "left": 465.3,
+              "right": 814.7,
+              "width": 349.3,
+              "height": 192.4
+            },
+            "marginTop": "16px"
+          },
+          {
+            "card": {
+              "top": 3077.1,
+              "bottom": 3269.5,
+              "left": 828.7,
+              "right": 1178,
+              "width": 349.3,
+              "height": 192.4
+            },
+            "marginTop": "16px"
+          },
+          {
+            "card": {
+              "top": 3299.5,
+              "bottom": 3456.3,
+              "left": 102,
+              "right": 451.3,
+              "width": 349.3,
+              "height": 156.8
+            },
+            "marginTop": "16px"
+          }
+        ],
+        "sections": [
+          {
+            "id": "hero",
+            "rect": {
+              "top": 99,
+              "bottom": 718.3,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 619.3
+            },
+            "h2": null
+          },
+          {
+            "id": "demonstrations",
+            "rect": {
+              "top": 752.3,
+              "bottom": 1162.6,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 410.3
+            },
+            "h2": {
+              "top": 752.3,
+              "bottom": 783.5,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "principles",
+            "rect": {
+              "top": 1172.6,
+              "bottom": 1459.3,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 286.7
+            },
+            "h2": {
+              "top": 1172.6,
+              "bottom": 1203.8,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "how",
+            "rect": {
+              "top": 1493.3,
+              "bottom": 1823.4,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 330.1
+            },
+            "h2": {
+              "top": 1493.3,
+              "bottom": 1524.5,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "roles",
+            "rect": {
+              "top": 1857.4,
+              "bottom": 2483.2,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 625.8
+            },
+            "h2": {
+              "top": 1857.4,
+              "bottom": 1888.6,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "evidence",
+            "rect": {
+              "top": 2517.2,
+              "bottom": 2684,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 166.8
+            },
+            "h2": {
+              "top": 2517.2,
+              "bottom": 2548.4,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "cta-band",
+            "rect": {
+              "top": 2728,
+              "bottom": 2976,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 248
+            },
+            "h2": {
+              "top": 2762,
+              "bottom": 2793.2,
+              "left": 136,
+              "right": 1144,
+              "width": 1008,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "method",
+            "rect": {
+              "top": 3020,
+              "bottom": 3517.5,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 497.5
+            },
+            "h2": {
+              "top": 3020,
+              "bottom": 3051.1,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 31.2
+            }
+          }
+        ],
+        "svgCheck": {
+          "svgRect": {
+            "top": 2157,
+            "bottom": 2454.6,
+            "left": 123,
+            "right": 1157,
+            "width": 1034,
+            "height": 297.7
+          },
+          "nodeCount": 5,
+          "labelCount": 3,
+          "overlaps": [
+            {
+              "label": "verified transfers",
+              "nodeIndex": 0,
+              "labelRect": {
+                "top": 2194.2,
+                "bottom": 2213.2,
+                "left": 398.7,
+                "right": 533,
+                "width": 134.2,
+                "height": 19
+              },
+              "nodeRect": {
+                "top": 2178.9,
+                "bottom": 2276,
+                "left": 135.6,
+                "right": 398.7,
+                "width": 263.2,
+                "height": 97.1
+              }
+            },
+            {
+              "label": "verified transfers",
+              "nodeIndex": 2,
+              "labelRect": {
+                "top": 2194.2,
+                "bottom": 2213.2,
+                "left": 398.7,
+                "right": 533,
+                "width": 134.2,
+                "height": 19
+              },
+              "nodeRect": {
+                "top": 2178.9,
+                "bottom": 2276,
+                "left": 508.4,
+                "right": 771.6,
+                "width": 263.2,
+                "height": 97.1
+              }
+            },
+            {
+              "label": "historical prices",
+              "nodeIndex": 1,
+              "labelRect": {
+                "top": 2388.5,
+                "bottom": 2407.5,
+                "left": 398.7,
+                "right": 524,
+                "width": 125.2,
+                "height": 19
+              },
+              "nodeRect": {
+                "top": 2319.9,
+                "bottom": 2417,
+                "left": 135.6,
+                "right": 398.7,
+                "width": 263.2,
+                "height": 97.1
+              }
+            },
+            {
+              "label": "historical prices",
+              "nodeIndex": 3,
+              "labelRect": {
+                "top": 2388.5,
+                "bottom": 2407.5,
+                "left": 398.7,
+                "right": 524,
+                "width": 125.2,
+                "height": 19
+              },
+              "nodeRect": {
+                "top": 2319.9,
+                "bottom": 2417,
+                "left": 508.4,
+                "right": 771.6,
+                "width": 263.2,
+                "height": 97.1
+              }
+            }
+          ]
+        }
+      },
+      "demoPageMetrics": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "grids": [
+          {
+            "idx": 0,
+            "cards": [
+              {
+                "card": {
+                  "top": 3943.6,
+                  "bottom": 4123.1,
+                  "left": 102,
+                  "right": 633,
+                  "width": 531,
+                  "height": 179.6
+                },
+                "marginTop": "0px",
+                "actions": null
+              },
+              {
+                "card": {
+                  "top": 3959.6,
+                  "bottom": 4123.1,
+                  "left": 647,
+                  "right": 1178,
+                  "width": 531,
+                  "height": 163.6
+                },
+                "marginTop": "16px",
+                "actions": null
+              }
+            ]
+          },
+          {
+            "idx": 1,
+            "cards": [
+              {
+                "card": {
+                  "top": 4429.3,
+                  "bottom": 4607.6,
+                  "left": 102,
+                  "right": 633,
+                  "width": 531,
+                  "height": 178.4
+                },
+                "marginTop": "0px",
+                "actions": null
+              },
+              {
+                "card": {
+                  "top": 4445.3,
+                  "bottom": 4607.6,
+                  "left": 647,
+                  "right": 1178,
+                  "width": 531,
+                  "height": 162.4
+                },
+                "marginTop": "16px",
+                "actions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "1440": {
+      "homeStatus": 200,
+      "demoStatus": 200,
+      "consoleErrors": [],
+      "homeMetrics": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "demoCards": [
+          {
+            "card": {
+              "top": 907.1,
+              "bottom": 1162.6,
+              "left": 182,
+              "right": 713,
+              "width": 531,
+              "height": 255.6
+            },
+            "marginTop": "0px",
+            "header": {
+              "top": 928.1,
+              "bottom": 956.1,
+              "left": 203,
+              "right": 692,
+              "width": 489,
+              "height": 28
+            },
+            "actions": {
+              "top": 1105.6,
+              "bottom": 1141.6,
+              "left": 203,
+              "right": 692,
+              "width": 489,
+              "height": 36
+            }
+          },
+          {
+            "card": {
+              "top": 923.1,
+              "bottom": 1162.6,
+              "left": 727,
+              "right": 1258,
+              "width": 531,
+              "height": 239.6
+            },
+            "marginTop": "16px",
+            "header": {
+              "top": 944.1,
+              "bottom": 972.1,
+              "left": 748,
+              "right": 1237,
+              "width": 489,
+              "height": 28
+            },
+            "actions": {
+              "top": 1100,
+              "bottom": 1136,
+              "left": 748,
+              "right": 1237,
+              "width": 489,
+              "height": 36
+            }
+          }
+        ],
+        "checkUsCards": [
+          {
+            "card": {
+              "top": 3061.1,
+              "bottom": 3269.5,
+              "left": 182,
+              "right": 531.3,
+              "width": 349.3,
+              "height": 208.4
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 3077.1,
+              "bottom": 3269.5,
+              "left": 545.3,
+              "right": 894.7,
+              "width": 349.3,
+              "height": 192.4
+            },
+            "marginTop": "16px"
+          },
+          {
+            "card": {
+              "top": 3077.1,
+              "bottom": 3269.5,
+              "left": 908.7,
+              "right": 1258,
+              "width": 349.3,
+              "height": 192.4
+            },
+            "marginTop": "16px"
+          },
+          {
+            "card": {
+              "top": 3299.5,
+              "bottom": 3456.3,
+              "left": 182,
+              "right": 531.3,
+              "width": 349.3,
+              "height": 156.8
+            },
+            "marginTop": "16px"
+          }
+        ],
+        "sections": [
+          {
+            "id": "hero",
+            "rect": {
+              "top": 99,
+              "bottom": 718.3,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 619.3
+            },
+            "h2": null
+          },
+          {
+            "id": "demonstrations",
+            "rect": {
+              "top": 752.3,
+              "bottom": 1162.6,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 410.3
+            },
+            "h2": {
+              "top": 752.3,
+              "bottom": 783.5,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "principles",
+            "rect": {
+              "top": 1172.6,
+              "bottom": 1459.3,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 286.7
+            },
+            "h2": {
+              "top": 1172.6,
+              "bottom": 1203.8,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "how",
+            "rect": {
+              "top": 1493.3,
+              "bottom": 1823.4,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 330.1
+            },
+            "h2": {
+              "top": 1493.3,
+              "bottom": 1524.5,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "roles",
+            "rect": {
+              "top": 1857.4,
+              "bottom": 2483.2,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 625.8
+            },
+            "h2": {
+              "top": 1857.4,
+              "bottom": 1888.6,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "evidence",
+            "rect": {
+              "top": 2517.2,
+              "bottom": 2684,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 166.8
+            },
+            "h2": {
+              "top": 2517.2,
+              "bottom": 2548.4,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "cta-band",
+            "rect": {
+              "top": 2728,
+              "bottom": 2976,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 248
+            },
+            "h2": {
+              "top": 2762,
+              "bottom": 2793.2,
+              "left": 216,
+              "right": 1224,
+              "width": 1008,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "method",
+            "rect": {
+              "top": 3020,
+              "bottom": 3517.5,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 497.5
+            },
+            "h2": {
+              "top": 3020,
+              "bottom": 3051.1,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 31.2
+            }
+          }
+        ],
+        "svgCheck": {
+          "svgRect": {
+            "top": 2157,
+            "bottom": 2454.6,
+            "left": 203,
+            "right": 1237,
+            "width": 1034,
+            "height": 297.7
+          },
+          "nodeCount": 5,
+          "labelCount": 3,
+          "overlaps": [
+            {
+              "label": "verified transfers",
+              "nodeIndex": 0,
+              "labelRect": {
+                "top": 2194.2,
+                "bottom": 2213.2,
+                "left": 478.7,
+                "right": 613,
+                "width": 134.2,
+                "height": 19
+              },
+              "nodeRect": {
+                "top": 2178.9,
+                "bottom": 2276,
+                "left": 215.6,
+                "right": 478.7,
+                "width": 263.2,
+                "height": 97.1
+              }
+            },
+            {
+              "label": "verified transfers",
+              "nodeIndex": 2,
+              "labelRect": {
+                "top": 2194.2,
+                "bottom": 2213.2,
+                "left": 478.7,
+                "right": 613,
+                "width": 134.2,
+                "height": 19
+              },
+              "nodeRect": {
+                "top": 2178.9,
+                "bottom": 2276,
+                "left": 588.4,
+                "right": 851.6,
+                "width": 263.2,
+                "height": 97.1
+              }
+            },
+            {
+              "label": "historical prices",
+              "nodeIndex": 1,
+              "labelRect": {
+                "top": 2388.5,
+                "bottom": 2407.5,
+                "left": 478.7,
+                "right": 604,
+                "width": 125.2,
+                "height": 19
+              },
+              "nodeRect": {
+                "top": 2319.9,
+                "bottom": 2417,
+                "left": 215.6,
+                "right": 478.7,
+                "width": 263.2,
+                "height": 97.1
+              }
+            },
+            {
+              "label": "historical prices",
+              "nodeIndex": 3,
+              "labelRect": {
+                "top": 2388.5,
+                "bottom": 2407.5,
+                "left": 478.7,
+                "right": 604,
+                "width": 125.2,
+                "height": 19
+              },
+              "nodeRect": {
+                "top": 2319.9,
+                "bottom": 2417,
+                "left": 588.4,
+                "right": 851.6,
+                "width": 263.2,
+                "height": 97.1
+              }
+            }
+          ]
+        }
+      },
+      "demoPageMetrics": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "grids": [
+          {
+            "idx": 0,
+            "cards": [
+              {
+                "card": {
+                  "top": 3943.6,
+                  "bottom": 4123.1,
+                  "left": 182,
+                  "right": 713,
+                  "width": 531,
+                  "height": 179.6
+                },
+                "marginTop": "0px",
+                "actions": null
+              },
+              {
+                "card": {
+                  "top": 3959.6,
+                  "bottom": 4123.1,
+                  "left": 727,
+                  "right": 1258,
+                  "width": 531,
+                  "height": 163.6
+                },
+                "marginTop": "16px",
+                "actions": null
+              }
+            ]
+          },
+          {
+            "idx": 1,
+            "cards": [
+              {
+                "card": {
+                  "top": 4429.3,
+                  "bottom": 4607.6,
+                  "left": 182,
+                  "right": 713,
+                  "width": 531,
+                  "height": 178.4
+                },
+                "marginTop": "0px",
+                "actions": null
+              },
+              {
+                "card": {
+                  "top": 4445.3,
+                  "bottom": 4607.6,
+                  "left": 727,
+                  "right": 1258,
+                  "width": 531,
+                  "height": 162.4
+                },
+                "marginTop": "16px",
+                "actions": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "summary": {
+    "total": 51,
+    "passed": 16,
+    "failed": 35
+  },
+  "assertions": [
+    {
+      "id": "overflow-home@390",
+      "ok": true,
+      "detail": "390 <= 390"
+    },
+    {
+      "id": "overflow-demo@390",
+      "ok": true,
+      "detail": "390 <= 390"
+    },
+    {
+      "id": "console@390",
+      "ok": true,
+      "detail": "errors=0"
+    },
+    {
+      "id": "demo-cards-stack@390",
+      "ok": false,
+      "detail": "gap=30.0px"
+    },
+    {
+      "id": "check-us-1col@390",
+      "ok": true,
+      "detail": "mobile gaps=[30,30,30]"
+    },
+    {
+      "id": "rhythm-demo-to-principles@390",
+      "ok": false,
+      "detail": "gap=10px (expected >=32px)"
+    },
+    {
+      "id": "arch-svg-no-overlap@390",
+      "ok": false,
+      "detail": "overlaps=4"
+    },
+    {
+      "id": "overflow-home@768",
+      "ok": true,
+      "detail": "768 <= 768"
+    },
+    {
+      "id": "overflow-demo@768",
+      "ok": true,
+      "detail": "768 <= 768"
+    },
+    {
+      "id": "console@768",
+      "ok": true,
+      "detail": "errors=0"
+    },
+    {
+      "id": "demo-cards-top@768",
+      "ok": false,
+      "detail": "top0=1159.7 top1=1175.7 mt1=16px"
+    },
+    {
+      "id": "demo-cards-height@768",
+      "ok": false,
+      "detail": "h0=402.7 h1=386.7"
+    },
+    {
+      "id": "demo-cards-actions-bottom@768",
+      "ok": false,
+      "detail": "actBottom0=1541.4 actBottom1=1535.8"
+    },
+    {
+      "id": "check-us-2x2@768",
+      "ok": false,
+      "detail": "r1TopDiff=16 r2TopDiff=0 r1HDiff=16 r2HDiff=0 c2Top=4476.2 c0Bottom=4446.2"
+    },
+    {
+      "id": "rhythm-demo-to-principles@768",
+      "ok": false,
+      "detail": "gap=10px (expected >=32px)"
+    },
+    {
+      "id": "arch-svg-no-overlap@768",
+      "ok": false,
+      "detail": "overlaps=4"
+    },
+    {
+      "id": "demo-page-grid0@768",
+      "ok": false,
+      "detail": "topDiff=16 hDiff=16 mt1=16px"
+    },
+    {
+      "id": "demo-page-grid1@768",
+      "ok": false,
+      "detail": "topDiff=16 hDiff=16 mt1=16px"
+    },
+    {
+      "id": "overflow-home@1024",
+      "ok": true,
+      "detail": "1024 <= 1024"
+    },
+    {
+      "id": "overflow-demo@1024",
+      "ok": true,
+      "detail": "1024 <= 1024"
+    },
+    {
+      "id": "console@1024",
+      "ok": true,
+      "detail": "errors=0"
+    },
+    {
+      "id": "demo-cards-top@1024",
+      "ok": false,
+      "detail": "top0=824.9 top1=840.9 mt1=16px"
+    },
+    {
+      "id": "demo-cards-height@1024",
+      "ok": false,
+      "detail": "h0=277.2 h1=261.2"
+    },
+    {
+      "id": "demo-cards-actions-bottom@1024",
+      "ok": false,
+      "detail": "actBottom0=1081.1 actBottom1=1075.5"
+    },
+    {
+      "id": "check-us-2x2@1024",
+      "ok": false,
+      "detail": "r1TopDiff=16 r2TopDiff=222.4000000000001 r1HDiff=16 r2HDiff=14 c2Top=3111.4 c0Bottom=3303.8"
+    },
+    {
+      "id": "rhythm-demo-to-principles@1024",
+      "ok": false,
+      "detail": "gap=10px (expected >=32px)"
+    },
+    {
+      "id": "arch-svg-no-overlap@1024",
+      "ok": false,
+      "detail": "overlaps=4"
+    },
+    {
+      "id": "demo-page-grid0@1024",
+      "ok": false,
+      "detail": "topDiff=16 hDiff=16 mt1=16px"
+    },
+    {
+      "id": "demo-page-grid1@1024",
+      "ok": false,
+      "detail": "topDiff=16 hDiff=16 mt1=16px"
+    },
+    {
+      "id": "overflow-home@1280",
+      "ok": true,
+      "detail": "1280 <= 1280"
+    },
+    {
+      "id": "overflow-demo@1280",
+      "ok": true,
+      "detail": "1280 <= 1280"
+    },
+    {
+      "id": "console@1280",
+      "ok": true,
+      "detail": "errors=0"
+    },
+    {
+      "id": "demo-cards-top@1280",
+      "ok": false,
+      "detail": "top0=907.1 top1=923.1 mt1=16px"
+    },
+    {
+      "id": "demo-cards-height@1280",
+      "ok": false,
+      "detail": "h0=255.6 h1=239.6"
+    },
+    {
+      "id": "demo-cards-actions-bottom@1280",
+      "ok": false,
+      "detail": "actBottom0=1141.6 actBottom1=1136"
+    },
+    {
+      "id": "check-us-2x2@1280",
+      "ok": false,
+      "detail": "r1TopDiff=16 r2TopDiff=222.4000000000001 r1HDiff=16 r2HDiff=35.599999999999994 c2Top=3077.1 c0Bottom=3269.5"
+    },
+    {
+      "id": "rhythm-demo-to-principles@1280",
+      "ok": false,
+      "detail": "gap=10px (expected >=32px)"
+    },
+    {
+      "id": "arch-svg-no-overlap@1280",
+      "ok": false,
+      "detail": "overlaps=4"
+    },
+    {
+      "id": "demo-page-grid0@1280",
+      "ok": false,
+      "detail": "topDiff=16 hDiff=16 mt1=16px"
+    },
+    {
+      "id": "demo-page-grid1@1280",
+      "ok": false,
+      "detail": "topDiff=16 hDiff=16 mt1=16px"
+    },
+    {
+      "id": "overflow-home@1440",
+      "ok": true,
+      "detail": "1440 <= 1440"
+    },
+    {
+      "id": "overflow-demo@1440",
+      "ok": true,
+      "detail": "1440 <= 1440"
+    },
+    {
+      "id": "console@1440",
+      "ok": true,
+      "detail": "errors=0"
+    },
+    {
+      "id": "demo-cards-top@1440",
+      "ok": false,
+      "detail": "top0=907.1 top1=923.1 mt1=16px"
+    },
+    {
+      "id": "demo-cards-height@1440",
+      "ok": false,
+      "detail": "h0=255.6 h1=239.6"
+    },
+    {
+      "id": "demo-cards-actions-bottom@1440",
+      "ok": false,
+      "detail": "actBottom0=1141.6 actBottom1=1136"
+    },
+    {
+      "id": "check-us-2x2@1440",
+      "ok": false,
+      "detail": "r1TopDiff=16 r2TopDiff=222.4000000000001 r1HDiff=16 r2HDiff=35.599999999999994 c2Top=3077.1 c0Bottom=3269.5"
+    },
+    {
+      "id": "rhythm-demo-to-principles@1440",
+      "ok": false,
+      "detail": "gap=10px (expected >=32px)"
+    },
+    {
+      "id": "arch-svg-no-overlap@1440",
+      "ok": false,
+      "detail": "overlaps=4"
+    },
+    {
+      "id": "demo-page-grid0@1440",
+      "ok": false,
+      "detail": "topDiff=16 hDiff=16 mt1=16px"
+    },
+    {
+      "id": "demo-page-grid1@1440",
+      "ok": false,
+      "detail": "topDiff=16 hDiff=16 mt1=16px"
+    }
+  ]
+}

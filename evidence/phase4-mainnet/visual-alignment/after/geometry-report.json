@@ -1,0 +1,2020 @@
+{
+  "capturedAt": "2026-12-10T00:02:51.992Z",
+  "base": "https://ledgerhound.elasticbanana.com",
+  "widths": [
+    390,
+    768,
+    1024,
+    1280,
+    1440
+  ],
+  "viewports": {
+    "390": {
+      "homeStatus": 200,
+      "demoStatus": 200,
+      "consoleErrors": [],
+      "homeMetrics": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "demoCards": [
+          {
+            "card": {
+              "top": 1484.4,
+              "bottom": 1885.2,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 400.7
+            },
+            "marginTop": "0px",
+            "header": {
+              "top": 1505.4,
+              "bottom": 1563.8,
+              "left": 37,
+              "right": 353,
+              "width": 316,
+              "height": 58.4
+            },
+            "actions": {
+              "top": 1768.2,
+              "bottom": 1864.2,
+              "left": 37,
+              "right": 353,
+              "width": 316,
+              "height": 96
+            }
+          },
+          {
+            "card": {
+              "top": 1901.2,
+              "bottom": 2280.3,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 379.1
+            },
+            "marginTop": "0px",
+            "header": {
+              "top": 1922.2,
+              "bottom": 1980.5,
+              "left": 37,
+              "right": 353,
+              "width": 316,
+              "height": 58.4
+            },
+            "actions": {
+              "top": 2163.3,
+              "bottom": 2259.3,
+              "left": 37,
+              "right": 353,
+              "width": 316,
+              "height": 96
+            }
+          }
+        ],
+        "checkUsCards": [
+          {
+            "card": {
+              "top": 5790,
+              "bottom": 5982.4,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 192.4
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 5998.4,
+              "bottom": 6190.7,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 192.4
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 6206.7,
+              "bottom": 6363.5,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 156.8
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 6379.5,
+              "bottom": 6536.3,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 156.8
+            },
+            "marginTop": "0px"
+          }
+        ],
+        "sections": [
+          {
+            "id": "hero",
+            "rect": {
+              "top": 179,
+              "bottom": 1253.3,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 1074.3
+            },
+            "h2": null
+          },
+          {
+            "id": "demonstrations",
+            "rect": {
+              "top": 1289.3,
+              "bottom": 2280.3,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 991
+            },
+            "h2": {
+              "top": 1289.3,
+              "bottom": 1314.5,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 25.2
+            }
+          },
+          {
+            "id": "principles",
+            "rect": {
+              "top": 2316.3,
+              "bottom": 3011.5,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 695.2
+            },
+            "h2": {
+              "top": 2316.3,
+              "bottom": 2341.5,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 25.2
+            }
+          },
+          {
+            "id": "how",
+            "rect": {
+              "top": 3047.5,
+              "bottom": 4001.5,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 953.9
+            },
+            "h2": {
+              "top": 3047.5,
+              "bottom": 3097.9,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 50.4
+            }
+          },
+          {
+            "id": "roles",
+            "rect": {
+              "top": 4037.5,
+              "bottom": 4909.3,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 871.9
+            },
+            "h2": {
+              "top": 4037.5,
+              "bottom": 4087.8,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 50.4
+            }
+          },
+          {
+            "id": "evidence",
+            "rect": {
+              "top": 4945.3,
+              "bottom": 5300.9,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 355.6
+            },
+            "h2": {
+              "top": 4945.3,
+              "bottom": 4995.7,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 50.4
+            }
+          },
+          {
+            "id": "cta-band",
+            "rect": {
+              "top": 5336.9,
+              "bottom": 5714.8,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 377.9
+            },
+            "h2": {
+              "top": 5360.9,
+              "bottom": 5411.3,
+              "left": 40,
+              "right": 350,
+              "width": 310,
+              "height": 50.4
+            }
+          },
+          {
+            "id": "method",
+            "rect": {
+              "top": 5750.8,
+              "bottom": 6662.2,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 911.4
+            },
+            "h2": {
+              "top": 5750.8,
+              "bottom": 5776,
+              "left": 16,
+              "right": 374,
+              "width": 358,
+              "height": 25.2
+            }
+          }
+        ],
+        "svgCheck": {
+          "svgRect": {
+            "top": 4740.7,
+            "bottom": 4894.3,
+            "left": 31,
+            "right": 591,
+            "width": 560,
+            "height": 153.6
+          },
+          "nodeCount": 5,
+          "labelCount": 3,
+          "overlaps": []
+        }
+      },
+      "demoPageMetrics": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "grids": [
+          {
+            "idx": 0,
+            "cards": [
+              {
+                "card": {
+                  "top": 8315.5,
+                  "bottom": 8500.7,
+                  "left": 16,
+                  "right": 374,
+                  "width": 358,
+                  "height": 185.2
+                },
+                "marginTop": "0px",
+                "actions": {
+                  "top": 8429.7,
+                  "bottom": 8479.7,
+                  "left": 37,
+                  "right": 353,
+                  "width": 316,
+                  "height": 50
+                }
+              },
+              {
+                "card": {
+                  "top": 8516.7,
+                  "bottom": 8723.5,
+                  "left": 16,
+                  "right": 374,
+                  "width": 358,
+                  "height": 206.8
+                },
+                "marginTop": "0px",
+                "actions": {
+                  "top": 8652.5,
+                  "bottom": 8702.5,
+                  "left": 37,
+                  "right": 353,
+                  "width": 316,
+                  "height": 50
+                }
+              }
+            ]
+          },
+          {
+            "idx": 1,
+            "cards": [
+              {
+                "card": {
+                  "top": 9236.4,
+                  "bottom": 9479.5,
+                  "left": 16,
+                  "right": 374,
+                  "width": 358,
+                  "height": 243.1
+                },
+                "marginTop": "0px",
+                "actions": null
+              },
+              {
+                "card": {
+                  "top": 9495.5,
+                  "bottom": 9695.5,
+                  "left": 16,
+                  "right": 374,
+                  "width": 358,
+                  "height": 200
+                },
+                "marginTop": "0px",
+                "actions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "768": {
+      "homeStatus": 200,
+      "demoStatus": 200,
+      "consoleErrors": [],
+      "homeMetrics": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "demoCards": [
+          {
+            "card": {
+              "top": 1135.7,
+              "bottom": 1536.4,
+              "left": 22,
+              "right": 376,
+              "width": 354,
+              "height": 400.7
+            },
+            "marginTop": "0px",
+            "header": {
+              "top": 1156.7,
+              "bottom": 1215.1,
+              "left": 43,
+              "right": 355,
+              "width": 312,
+              "height": 58.4
+            },
+            "actions": {
+              "top": 1419.4,
+              "bottom": 1515.4,
+              "left": 43,
+              "right": 355,
+              "width": 312,
+              "height": 96
+            }
+          },
+          {
+            "card": {
+              "top": 1135.7,
+              "bottom": 1536.4,
+              "left": 392,
+              "right": 746,
+              "width": 354,
+              "height": 400.7
+            },
+            "marginTop": "0px",
+            "header": {
+              "top": 1156.7,
+              "bottom": 1215.1,
+              "left": 413,
+              "right": 725,
+              "width": 312,
+              "height": 58.4
+            },
+            "actions": {
+              "top": 1419.4,
+              "bottom": 1515.4,
+              "left": 413,
+              "right": 725,
+              "width": 312,
+              "height": 96
+            }
+          }
+        ],
+        "checkUsCards": [
+          {
+            "card": {
+              "top": 4095.3,
+              "bottom": 4287.7,
+              "left": 22,
+              "right": 376,
+              "width": 354,
+              "height": 192.4
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 4095.3,
+              "bottom": 4287.7,
+              "left": 392,
+              "right": 746,
+              "width": 354,
+              "height": 192.4
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 4303.7,
+              "bottom": 4460.5,
+              "left": 22,
+              "right": 376,
+              "width": 354,
+              "height": 156.8
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 4303.7,
+              "bottom": 4460.5,
+              "left": 392,
+              "right": 746,
+              "width": 354,
+              "height": 156.8
+            },
+            "marginTop": "0px"
+          }
+        ],
+        "sections": [
+          {
+            "id": "hero",
+            "rect": {
+              "top": 131,
+              "bottom": 959,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 828
+            },
+            "h2": null
+          },
+          {
+            "id": "demonstrations",
+            "rect": {
+              "top": 995,
+              "bottom": 1536.4,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 541.5
+            },
+            "h2": {
+              "top": 995,
+              "bottom": 1020.1,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 25.2
+            }
+          },
+          {
+            "id": "principles",
+            "rect": {
+              "top": 1572.4,
+              "bottom": 2095.5,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 523.1
+            },
+            "h2": {
+              "top": 1572.4,
+              "bottom": 1597.6,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 25.2
+            }
+          },
+          {
+            "id": "how",
+            "rect": {
+              "top": 2131.5,
+              "bottom": 2893.9,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 762.4
+            },
+            "h2": {
+              "top": 2131.5,
+              "bottom": 2156.7,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 25.2
+            }
+          },
+          {
+            "id": "roles",
+            "rect": {
+              "top": 2929.9,
+              "bottom": 3533.4,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 603.5
+            },
+            "h2": {
+              "top": 2929.9,
+              "bottom": 2955.1,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 25.2
+            }
+          },
+          {
+            "id": "evidence",
+            "rect": {
+              "top": 3569.4,
+              "bottom": 3762.2,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 192.8
+            },
+            "h2": {
+              "top": 3569.4,
+              "bottom": 3594.6,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 25.2
+            }
+          },
+          {
+            "id": "cta-band",
+            "rect": {
+              "top": 3798.2,
+              "bottom": 4020.2,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 222
+            },
+            "h2": {
+              "top": 3822.2,
+              "bottom": 3847.4,
+              "left": 46,
+              "right": 722,
+              "width": 676,
+              "height": 25.2
+            }
+          },
+          {
+            "id": "method",
+            "rect": {
+              "top": 4056.2,
+              "bottom": 4543.3,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 487.1
+            },
+            "h2": {
+              "top": 4056.2,
+              "bottom": 4081.3,
+              "left": 22,
+              "right": 746,
+              "width": 724,
+              "height": 25.2
+            }
+          }
+        ],
+        "svgCheck": {
+          "svgRect": {
+            "top": 3326.4,
+            "bottom": 3512.4,
+            "left": 45,
+            "right": 723,
+            "width": 678,
+            "height": 186
+          },
+          "nodeCount": 5,
+          "labelCount": 3,
+          "overlaps": []
+        }
+      },
+      "demoPageMetrics": {
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "grids": [
+          {
+            "idx": 0,
+            "cards": [
+              {
+                "card": {
+                  "top": 4776.5,
+                  "bottom": 4983.3,
+                  "left": 22,
+                  "right": 376,
+                  "width": 354,
+                  "height": 206.8
+                },
+                "marginTop": "0px",
+                "actions": {
+                  "top": 4912.3,
+                  "bottom": 4962.3,
+                  "left": 43,
+                  "right": 355,
+                  "width": 312,
+                  "height": 50
+                }
+              },
+              {
+                "card": {
+                  "top": 4776.5,
+                  "bottom": 4983.3,
+                  "left": 392,
+                  "right": 746,
+                  "width": 354,
+                  "height": 206.8
+                },
+                "marginTop": "0px",
+                "actions": {
+                  "top": 4912.3,
+                  "bottom": 4962.3,
+                  "left": 413,
+                  "right": 725,
+                  "width": 312,
+                  "height": 50
+                }
+              }
+            ]
+          },
+          {
+            "idx": 1,
+            "cards": [
+              {
+                "card": {
+                  "top": 5315.8,
+                  "bottom": 5559,
+                  "left": 22,
+                  "right": 376,
+                  "width": 354,
+                  "height": 243.1
+                },
+                "marginTop": "0px",
+                "actions": null
+              },
+              {
+                "card": {
+                  "top": 5315.8,
+                  "bottom": 5559,
+                  "left": 392,
+                  "right": 746,
+                  "width": 354,
+                  "height": 243.1
+                },
+                "marginTop": "0px",
+                "actions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "1024": {
+      "homeStatus": 200,
+      "demoStatus": 200,
+      "consoleErrors": [],
+      "homeMetrics": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "demoCards": [
+          {
+            "card": {
+              "top": 798.9,
+              "bottom": 1080.1,
+              "left": 22,
+              "right": 504,
+              "width": 482,
+              "height": 281.2
+            },
+            "marginTop": "0px",
+            "header": {
+              "top": 819.9,
+              "bottom": 847.9,
+              "left": 43,
+              "right": 483,
+              "width": 440,
+              "height": 28
+            },
+            "actions": {
+              "top": 1009.1,
+              "bottom": 1059.1,
+              "left": 43,
+              "right": 483,
+              "width": 440,
+              "height": 50
+            }
+          },
+          {
+            "card": {
+              "top": 798.9,
+              "bottom": 1080.1,
+              "left": 520,
+              "right": 1002,
+              "width": 482,
+              "height": 281.2
+            },
+            "marginTop": "0px",
+            "header": {
+              "top": 819.9,
+              "bottom": 847.9,
+              "left": 541,
+              "right": 981,
+              "width": 440,
+              "height": 28
+            },
+            "actions": {
+              "top": 1009.1,
+              "bottom": 1059.1,
+              "left": 541,
+              "right": 981,
+              "width": 440,
+              "height": 50
+            }
+          }
+        ],
+        "checkUsCards": [
+          {
+            "card": {
+              "top": 3156,
+              "bottom": 3326.8,
+              "left": 22,
+              "right": 504,
+              "width": 482,
+              "height": 170.8
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 3156,
+              "bottom": 3326.8,
+              "left": 520,
+              "right": 1002,
+              "width": 482,
+              "height": 170.8
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 3342.8,
+              "bottom": 3478,
+              "left": 22,
+              "right": 504,
+              "width": 482,
+              "height": 135.2
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 3342.8,
+              "bottom": 3478,
+              "left": 520,
+              "right": 1002,
+              "width": 482,
+              "height": 135.2
+            },
+            "marginTop": "0px"
+          }
+        ],
+        "sections": [
+          {
+            "id": "hero",
+            "rect": {
+              "top": 99,
+              "bottom": 608.3,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 509.3
+            },
+            "h2": null
+          },
+          {
+            "id": "demonstrations",
+            "rect": {
+              "top": 656.3,
+              "bottom": 1080.1,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 423.8
+            },
+            "h2": {
+              "top": 656.3,
+              "bottom": 683.4,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 27
+            }
+          },
+          {
+            "id": "principles",
+            "rect": {
+              "top": 1128.1,
+              "bottom": 1414.7,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 286.6
+            },
+            "h2": {
+              "top": 1128.1,
+              "bottom": 1155.1,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 27
+            }
+          },
+          {
+            "id": "how",
+            "rect": {
+              "top": 1462.7,
+              "bottom": 1940,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 477.3
+            },
+            "h2": {
+              "top": 1462.7,
+              "bottom": 1489.7,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 27
+            }
+          },
+          {
+            "id": "roles",
+            "rect": {
+              "top": 1988,
+              "bottom": 2564.6,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 576.6
+            },
+            "h2": {
+              "top": 1988,
+              "bottom": 2015,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 27
+            }
+          },
+          {
+            "id": "evidence",
+            "rect": {
+              "top": 2612.6,
+              "bottom": 2775.2,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 162.6
+            },
+            "h2": {
+              "top": 2612.6,
+              "bottom": 2639.6,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 27
+            }
+          },
+          {
+            "id": "cta-band",
+            "rect": {
+              "top": 2823.2,
+              "bottom": 3067,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 243.8
+            },
+            "h2": {
+              "top": 2857.2,
+              "bottom": 2884.2,
+              "left": 56,
+              "right": 968,
+              "width": 912,
+              "height": 27
+            }
+          },
+          {
+            "id": "method",
+            "rect": {
+              "top": 3115,
+              "bottom": 3539.2,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 424.2
+            },
+            "h2": {
+              "top": 3115,
+              "bottom": 3142,
+              "left": 22,
+              "right": 1002,
+              "width": 980,
+              "height": 27
+            }
+          }
+        ],
+        "svgCheck": {
+          "svgRect": {
+            "top": 2287.3,
+            "bottom": 2543.6,
+            "left": 45,
+            "right": 979,
+            "width": 934,
+            "height": 256.3
+          },
+          "nodeCount": 5,
+          "labelCount": 3,
+          "overlaps": []
+        }
+      },
+      "demoPageMetrics": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "grids": [
+          {
+            "idx": 0,
+            "cards": [
+              {
+                "card": {
+                  "top": 3971.2,
+                  "bottom": 4156.4,
+                  "left": 22,
+                  "right": 504,
+                  "width": 482,
+                  "height": 185.2
+                },
+                "marginTop": "0px",
+                "actions": {
+                  "top": 4085.4,
+                  "bottom": 4135.4,
+                  "left": 43,
+                  "right": 483,
+                  "width": 440,
+                  "height": 50
+                }
+              },
+              {
+                "card": {
+                  "top": 3971.2,
+                  "bottom": 4156.4,
+                  "left": 520,
+                  "right": 1002,
+                  "width": 482,
+                  "height": 185.2
+                },
+                "marginTop": "0px",
+                "actions": {
+                  "top": 4085.4,
+                  "bottom": 4135.4,
+                  "left": 541,
+                  "right": 981,
+                  "width": 440,
+                  "height": 50
+                }
+              }
+            ]
+          },
+          {
+            "idx": 1,
+            "cards": [
+              {
+                "card": {
+                  "top": 4454.2,
+                  "bottom": 4675.8,
+                  "left": 22,
+                  "right": 504,
+                  "width": 482,
+                  "height": 221.5
+                },
+                "marginTop": "0px",
+                "actions": null
+              },
+              {
+                "card": {
+                  "top": 4454.2,
+                  "bottom": 4675.8,
+                  "left": 520,
+                  "right": 1002,
+                  "width": 482,
+                  "height": 221.5
+                },
+                "marginTop": "0px",
+                "actions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "1280": {
+      "homeStatus": 200,
+      "demoStatus": 200,
+      "consoleErrors": [],
+      "homeMetrics": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "demoCards": [
+          {
+            "card": {
+              "top": 881.1,
+              "bottom": 1140.6,
+              "left": 102,
+              "right": 632,
+              "width": 530,
+              "height": 259.6
+            },
+            "marginTop": "0px",
+            "header": {
+              "top": 902.1,
+              "bottom": 930.1,
+              "left": 123,
+              "right": 611,
+              "width": 488,
+              "height": 28
+            },
+            "actions": {
+              "top": 1069.6,
+              "bottom": 1119.6,
+              "left": 123,
+              "right": 611,
+              "width": 488,
+              "height": 50
+            }
+          },
+          {
+            "card": {
+              "top": 881.1,
+              "bottom": 1140.6,
+              "left": 648,
+              "right": 1178,
+              "width": 530,
+              "height": 259.6
+            },
+            "marginTop": "0px",
+            "header": {
+              "top": 902.1,
+              "bottom": 930.1,
+              "left": 669,
+              "right": 1157,
+              "width": 488,
+              "height": 28
+            },
+            "actions": {
+              "top": 1069.6,
+              "bottom": 1119.6,
+              "left": 669,
+              "right": 1157,
+              "width": 488,
+              "height": 50
+            }
+          }
+        ],
+        "checkUsCards": [
+          {
+            "card": {
+              "top": 3120.5,
+              "bottom": 3291.2,
+              "left": 102,
+              "right": 632,
+              "width": 530,
+              "height": 170.8
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 3120.5,
+              "bottom": 3291.2,
+              "left": 648,
+              "right": 1178,
+              "width": 530,
+              "height": 170.8
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 3307.2,
+              "bottom": 3442.4,
+              "left": 102,
+              "right": 632,
+              "width": 530,
+              "height": 135.2
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 3307.2,
+              "bottom": 3442.4,
+              "left": 648,
+              "right": 1178,
+              "width": 530,
+              "height": 135.2
+            },
+            "marginTop": "0px"
+          }
+        ],
+        "sections": [
+          {
+            "id": "hero",
+            "rect": {
+              "top": 99,
+              "bottom": 674.3,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 575.3
+            },
+            "h2": null
+          },
+          {
+            "id": "demonstrations",
+            "rect": {
+              "top": 722.3,
+              "bottom": 1140.6,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 418.3
+            },
+            "h2": {
+              "top": 722.3,
+              "bottom": 753.5,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "principles",
+            "rect": {
+              "top": 1188.6,
+              "bottom": 1479.3,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 290.7
+            },
+            "h2": {
+              "top": 1188.6,
+              "bottom": 1219.8,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "how",
+            "rect": {
+              "top": 1527.3,
+              "bottom": 1861.4,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 334.1
+            },
+            "h2": {
+              "top": 1527.3,
+              "bottom": 1558.5,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "roles",
+            "rect": {
+              "top": 1909.4,
+              "bottom": 2516.5,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 607.1
+            },
+            "h2": {
+              "top": 1909.4,
+              "bottom": 1940.6,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "evidence",
+            "rect": {
+              "top": 2564.5,
+              "bottom": 2731.3,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 166.8
+            },
+            "h2": {
+              "top": 2564.5,
+              "bottom": 2595.7,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "cta-band",
+            "rect": {
+              "top": 2779.3,
+              "bottom": 3027.3,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 248
+            },
+            "h2": {
+              "top": 2813.3,
+              "bottom": 2844.5,
+              "left": 136,
+              "right": 1144,
+              "width": 1008,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "method",
+            "rect": {
+              "top": 3075.3,
+              "bottom": 3503.6,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 428.3
+            },
+            "h2": {
+              "top": 3075.3,
+              "bottom": 3106.5,
+              "left": 102,
+              "right": 1178,
+              "width": 1076,
+              "height": 31.2
+            }
+          }
+        ],
+        "svgCheck": {
+          "svgRect": {
+            "top": 2213,
+            "bottom": 2495.5,
+            "left": 125,
+            "right": 1155,
+            "width": 1030,
+            "height": 282.6
+          },
+          "nodeCount": 5,
+          "labelCount": 3,
+          "overlaps": []
+        }
+      },
+      "demoPageMetrics": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "grids": [
+          {
+            "idx": 0,
+            "cards": [
+              {
+                "card": {
+                  "top": 3943.6,
+                  "bottom": 4107.1,
+                  "left": 102,
+                  "right": 632,
+                  "width": 530,
+                  "height": 163.6
+                },
+                "marginTop": "0px",
+                "actions": {
+                  "top": 4036.1,
+                  "bottom": 4086.1,
+                  "left": 123,
+                  "right": 611,
+                  "width": 488,
+                  "height": 50
+                }
+              },
+              {
+                "card": {
+                  "top": 3943.6,
+                  "bottom": 4107.1,
+                  "left": 648,
+                  "right": 1178,
+                  "width": 530,
+                  "height": 163.6
+                },
+                "marginTop": "0px",
+                "actions": {
+                  "top": 4036.1,
+                  "bottom": 4086.1,
+                  "left": 669,
+                  "right": 1157,
+                  "width": 488,
+                  "height": 50
+                }
+              }
+            ]
+          },
+          {
+            "idx": 1,
+            "cards": [
+              {
+                "card": {
+                  "top": 4413.3,
+                  "bottom": 4591.6,
+                  "left": 102,
+                  "right": 632,
+                  "width": 530,
+                  "height": 178.4
+                },
+                "marginTop": "0px",
+                "actions": null
+              },
+              {
+                "card": {
+                  "top": 4413.3,
+                  "bottom": 4591.6,
+                  "left": 648,
+                  "right": 1178,
+                  "width": 530,
+                  "height": 178.4
+                },
+                "marginTop": "0px",
+                "actions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "1440": {
+      "homeStatus": 200,
+      "demoStatus": 200,
+      "consoleErrors": [],
+      "homeMetrics": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "demoCards": [
+          {
+            "card": {
+              "top": 881.1,
+              "bottom": 1140.6,
+              "left": 182,
+              "right": 712,
+              "width": 530,
+              "height": 259.6
+            },
+            "marginTop": "0px",
+            "header": {
+              "top": 902.1,
+              "bottom": 930.1,
+              "left": 203,
+              "right": 691,
+              "width": 488,
+              "height": 28
+            },
+            "actions": {
+              "top": 1069.6,
+              "bottom": 1119.6,
+              "left": 203,
+              "right": 691,
+              "width": 488,
+              "height": 50
+            }
+          },
+          {
+            "card": {
+              "top": 881.1,
+              "bottom": 1140.6,
+              "left": 728,
+              "right": 1258,
+              "width": 530,
+              "height": 259.6
+            },
+            "marginTop": "0px",
+            "header": {
+              "top": 902.1,
+              "bottom": 930.1,
+              "left": 749,
+              "right": 1237,
+              "width": 488,
+              "height": 28
+            },
+            "actions": {
+              "top": 1069.6,
+              "bottom": 1119.6,
+              "left": 749,
+              "right": 1237,
+              "width": 488,
+              "height": 50
+            }
+          }
+        ],
+        "checkUsCards": [
+          {
+            "card": {
+              "top": 3120.5,
+              "bottom": 3291.2,
+              "left": 182,
+              "right": 712,
+              "width": 530,
+              "height": 170.8
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 3120.5,
+              "bottom": 3291.2,
+              "left": 728,
+              "right": 1258,
+              "width": 530,
+              "height": 170.8
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 3307.2,
+              "bottom": 3442.4,
+              "left": 182,
+              "right": 712,
+              "width": 530,
+              "height": 135.2
+            },
+            "marginTop": "0px"
+          },
+          {
+            "card": {
+              "top": 3307.2,
+              "bottom": 3442.4,
+              "left": 728,
+              "right": 1258,
+              "width": 530,
+              "height": 135.2
+            },
+            "marginTop": "0px"
+          }
+        ],
+        "sections": [
+          {
+            "id": "hero",
+            "rect": {
+              "top": 99,
+              "bottom": 674.3,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 575.3
+            },
+            "h2": null
+          },
+          {
+            "id": "demonstrations",
+            "rect": {
+              "top": 722.3,
+              "bottom": 1140.6,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 418.3
+            },
+            "h2": {
+              "top": 722.3,
+              "bottom": 753.5,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "principles",
+            "rect": {
+              "top": 1188.6,
+              "bottom": 1479.3,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 290.7
+            },
+            "h2": {
+              "top": 1188.6,
+              "bottom": 1219.8,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "how",
+            "rect": {
+              "top": 1527.3,
+              "bottom": 1861.4,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 334.1
+            },
+            "h2": {
+              "top": 1527.3,
+              "bottom": 1558.5,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "roles",
+            "rect": {
+              "top": 1909.4,
+              "bottom": 2516.5,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 607.1
+            },
+            "h2": {
+              "top": 1909.4,
+              "bottom": 1940.6,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "evidence",
+            "rect": {
+              "top": 2564.5,
+              "bottom": 2731.3,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 166.8
+            },
+            "h2": {
+              "top": 2564.5,
+              "bottom": 2595.7,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "cta-band",
+            "rect": {
+              "top": 2779.3,
+              "bottom": 3027.3,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 248
+            },
+            "h2": {
+              "top": 2813.3,
+              "bottom": 2844.5,
+              "left": 216,
+              "right": 1224,
+              "width": 1008,
+              "height": 31.2
+            }
+          },
+          {
+            "id": "method",
+            "rect": {
+              "top": 3075.3,
+              "bottom": 3503.6,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 428.3
+            },
+            "h2": {
+              "top": 3075.3,
+              "bottom": 3106.5,
+              "left": 182,
+              "right": 1258,
+              "width": 1076,
+              "height": 31.2
+            }
+          }
+        ],
+        "svgCheck": {
+          "svgRect": {
+            "top": 2213,
+            "bottom": 2495.5,
+            "left": 205,
+            "right": 1235,
+            "width": 1030,
+            "height": 282.6
+          },
+          "nodeCount": 5,
+          "labelCount": 3,
+          "overlaps": []
+        }
+      },
+      "demoPageMetrics": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "grids": [
+          {
+            "idx": 0,
+            "cards": [
+              {
+                "card": {
+                  "top": 3943.6,
+                  "bottom": 4107.1,
+                  "left": 182,
+                  "right": 712,
+                  "width": 530,
+                  "height": 163.6
+                },
+                "marginTop": "0px",
+                "actions": {
+                  "top": 4036.1,
+                  "bottom": 4086.1,
+                  "left": 203,
+                  "right": 691,
+                  "width": 488,
+                  "height": 50
+                }
+              },
+              {
+                "card": {
+                  "top": 3943.6,
+                  "bottom": 4107.1,
+                  "left": 728,
+                  "right": 1258,
+                  "width": 530,
+                  "height": 163.6
+                },
+                "marginTop": "0px",
+                "actions": {
+                  "top": 4036.1,
+                  "bottom": 4086.1,
+                  "left": 749,
+                  "right": 1237,
+                  "width": 488,
+                  "height": 50
+                }
+              }
+            ]
+          },
+          {
+            "idx": 1,
+            "cards": [
+              {
+                "card": {
+                  "top": 4413.3,
+                  "bottom": 4591.6,
+                  "left": 182,
+                  "right": 712,
+                  "width": 530,
+                  "height": 178.4
+                },
+                "marginTop": "0px",
+                "actions": null
+              },
+              {
+                "card": {
+                  "top": 4413.3,
+                  "bottom": 4591.6,
+                  "left": 728,
+                  "right": 1258,
+                  "width": 530,
+                  "height": 178.4
+                },
+                "marginTop": "0px",
+                "actions": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "summary": {
+    "total": 51,
+    "passed": 51,
+    "failed": 0
+  },
+  "assertions": [
+    {
+      "id": "overflow-home@390",
+      "ok": true,
+      "detail": "390 <= 390"
+    },
+    {
+      "id": "overflow-demo@390",
+      "ok": true,
+      "detail": "390 <= 390"
+    },
+    {
+      "id": "console@390",
+      "ok": true,
+      "detail": "errors=0"
+    },
+    {
+      "id": "demo-cards-stack@390",
+      "ok": true,
+      "detail": "gap=16.0px"
+    },
+    {
+      "id": "check-us-1col@390",
+      "ok": true,
+      "detail": "mobile gaps=[16,16,16]"
+    },
+    {
+      "id": "rhythm-demo-to-principles@390",
+      "ok": true,
+      "detail": "gap=36px (expected >=32px)"
+    },
+    {
+      "id": "arch-svg-no-overlap@390",
+      "ok": true,
+      "detail": "overlaps=0"
+    },
+    {
+      "id": "overflow-home@768",
+      "ok": true,
+      "detail": "768 <= 768"
+    },
+    {
+      "id": "overflow-demo@768",
+      "ok": true,
+      "detail": "768 <= 768"
+    },
+    {
+      "id": "console@768",
+      "ok": true,
+      "detail": "errors=0"
+    },
+    {
+      "id": "demo-cards-top@768",
+      "ok": true,
+      "detail": "top0=1135.7 top1=1135.7 mt1=0px"
+    },
+    {
+      "id": "demo-cards-height@768",
+      "ok": true,
+      "detail": "h0=400.7 h1=400.7"
+    },
+    {
+      "id": "demo-cards-actions-bottom@768",
+      "ok": true,
+      "detail": "actBottom0=1515.4 actBottom1=1515.4"
+    },
+    {
+      "id": "check-us-2x2@768",
+      "ok": true,
+      "detail": "r1TopDiff=0 r2TopDiff=0 r1HDiff=0 r2HDiff=0 c2Top=4303.7 c0Bottom=4287.7"
+    },
+    {
+      "id": "rhythm-demo-to-principles@768",
+      "ok": true,
+      "detail": "gap=36px (expected >=32px)"
+    },
+    {
+      "id": "arch-svg-no-overlap@768",
+      "ok": true,
+      "detail": "overlaps=0"
+    },
+    {
+      "id": "demo-page-grid0@768",
+      "ok": true,
+      "detail": "topDiff=0 hDiff=0 mt1=0px"
+    },
+    {
+      "id": "demo-page-grid1@768",
+      "ok": true,
+      "detail": "topDiff=0 hDiff=0 mt1=0px"
+    },
+    {
+      "id": "overflow-home@1024",
+      "ok": true,
+      "detail": "1024 <= 1024"
+    },
+    {
+      "id": "overflow-demo@1024",
+      "ok": true,
+      "detail": "1024 <= 1024"
+    },
+    {
+      "id": "console@1024",
+      "ok": true,
+      "detail": "errors=0"
+    },
+    {
+      "id": "demo-cards-top@1024",
+      "ok": true,
+      "detail": "top0=798.9 top1=798.9 mt1=0px"
+    },
+    {
+      "id": "demo-cards-height@1024",
+      "ok": true,
+      "detail": "h0=281.2 h1=281.2"
+    },
+    {
+      "id": "demo-cards-actions-bottom@1024",
+      "ok": true,
+      "detail": "actBottom0=1059.1 actBottom1=1059.1"
+    },
+    {
+      "id": "check-us-2x2@1024",
+      "ok": true,
+      "detail": "r1TopDiff=0 r2TopDiff=0 r1HDiff=0 r2HDiff=0 c2Top=3342.8 c0Bottom=3326.8"
+    },
+    {
+      "id": "rhythm-demo-to-principles@1024",
+      "ok": true,
+      "detail": "gap=48px (expected >=32px)"
+    },
+    {
+      "id": "arch-svg-no-overlap@1024",
+      "ok": true,
+      "detail": "overlaps=0"
+    },
+    {
+      "id": "demo-page-grid0@1024",
+      "ok": true,
+      "detail": "topDiff=0 hDiff=0 mt1=0px"
+    },
+    {
+      "id": "demo-page-grid1@1024",
+      "ok": true,
+      "detail": "topDiff=0 hDiff=0 mt1=0px"
+    },
+    {
+      "id": "overflow-home@1280",
+      "ok": true,
+      "detail": "1280 <= 1280"
+    },
+    {
+      "id": "overflow-demo@1280",
+      "ok": true,
+      "detail": "1280 <= 1280"
+    },
+    {
+      "id": "console@1280",
+      "ok": true,
+      "detail": "errors=0"
+    },
+    {
+      "id": "demo-cards-top@1280",
+      "ok": true,
+      "detail": "top0=881.1 top1=881.1 mt1=0px"
+    },
+    {
+      "id": "demo-cards-height@1280",
+      "ok": true,
+      "detail": "h0=259.6 h1=259.6"
+    },
+    {
+      "id": "demo-cards-actions-bottom@1280",
+      "ok": true,
+      "detail": "actBottom0=1119.6 actBottom1=1119.6"
+    },
+    {
+      "id": "check-us-2x2@1280",
+      "ok": true,
+      "detail": "r1TopDiff=0 r2TopDiff=0 r1HDiff=0 r2HDiff=0 c2Top=3307.2 c0Bottom=3291.2"
+    },
+    {
+      "id": "rhythm-demo-to-principles@1280",
+      "ok": true,
+      "detail": "gap=48px (expected >=32px)"
+    },
+    {
+      "id": "arch-svg-no-overlap@1280",
+      "ok": true,
+      "detail": "overlaps=0"
+    },
+    {
+      "id": "demo-page-grid0@1280",
+      "ok": true,
+      "detail": "topDiff=0 hDiff=0 mt1=0px"
+    },
+    {
+      "id": "demo-page-grid1@1280",
+      "ok": true,
+      "detail": "topDiff=0 hDiff=0 mt1=0px"
+    },
+    {
+      "id": "overflow-home@1440",
+      "ok": true,
+      "detail": "1440 <= 1440"
+    },
+    {
+      "id": "overflow-demo@1440",
+      "ok": true,
+      "detail": "1440 <= 1440"
+    },
+    {
+      "id": "console@1440",
+      "ok": true,
+      "detail": "errors=0"
+    },
+    {
+      "id": "demo-cards-top@1440",
+      "ok": true,
+      "detail": "top0=881.1 top1=881.1 mt1=0px"
+    },
+    {
+      "id": "demo-cards-height@1440",
+      "ok": true,
+      "detail": "h0=259.6 h1=259.6"
+    },
+    {
+      "id": "demo-cards-actions-bottom@1440",
+      "ok": true,
+      "detail": "actBottom0=1119.6 actBottom1=1119.6"
+    },
+    {
+      "id": "check-us-2x2@1440",
+      "ok": true,
+      "detail": "r1TopDiff=0 r2TopDiff=0 r1HDiff=0 r2HDiff=0 c2Top=3307.2 c0Bottom=3291.2"
+    },
+    {
+      "id": "rhythm-demo-to-principles@1440",
+      "ok": true,
+      "detail": "gap=48px (expected >=32px)"
+    },
+    {
+      "id": "arch-svg-no-overlap@1440",
+      "ok": true,
+      "detail": "overlaps=0"
+    },
+    {
+      "id": "demo-page-grid0@1440",
+      "ok": true,
+      "detail": "topDiff=0 hDiff=0 mt1=0px"
+    },
+    {
+      "id": "demo-page-grid1@1440",
+      "ok": true,
+      "detail": "topDiff=0 hDiff=0 mt1=0px"
+    }
+  ]
+}

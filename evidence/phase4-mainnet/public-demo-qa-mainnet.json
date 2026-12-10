@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-09T23:48:10.413Z",
+  "generatedAt": "2026-12-10T00:03:07.867Z",
   "base": "https://ledgerhound-mainnet.hmarquardt.workers.dev",
   "network": "mainnet-beta",
   "version": {
     "app": "ledgerhound",
     "version": "0.4.0-phase3.1",
-    "commit": "9ea46f0a026bb1f9113247fd5320c30ff3c18d12",
+    "commit": "86bb3be7ce7eedbc069611092620881db961d9b2",
     "network": "mainnet-beta",
     "policyId": "ledgerhound-mainnet-v1",
     "model": "anthropic/claude-sonnet-5.5",
@@ -16,7 +16,7 @@
     "paymentRequestsDisabled": true,
     "demoStatus": "completed_funds_recovered",
     "analytics": "disabled",
-    "servedAt": "2026-12-09T23:47:38.859Z"
+    "servedAt": "2026-12-10T00:02:36.784Z"
   },
   "discovered": {
     "investigation": "/demo/investigations/inv%3Aexc%3Apay%3Amainnet-beta%3A5ocPWccxCX4WQ7P4fuw2kZbLjiwJiDpGYQqejULjzvXWQaXTfaxKmqpNfQFepUha1cfGu8AnBgHc4m7tF4bfiKju%3A0%3Aunidentified_payment%3A794689b902a7",
@@ -30,7 +30,7 @@
     {
       "id": "version",
       "ok": true,
-      "detail": "{\"status\":200,\"commit\":\"9ea46f0a026bb1f9113247fd5320c30ff3c18d12\",\"network\":\"mainnet-beta\",\"ingestEnabled\":false,\"investigationsEnabled\":false,\"paymentRequestsDisabled\":true,\"demoStatus\":\"completed_funds_recovered\"}"
+      "detail": "{\"status\":200,\"commit\":\"86bb3be7ce7eedbc069611092620881db961d9b2\",\"network\":\"mainnet-beta\",\"ingestEnabled\":false,\"investigationsEnabled\":false,\"paymentRequestsDisabled\":true,\"demoStatus\":\"completed_funds_recovered\"}"
     },
     {
       "id": "landing@1280",

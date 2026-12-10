@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-09T23:49:04.545Z",
+  "generatedAt": "2026-12-10T00:04:04.057Z",
   "base": "https://ledgerhound.elasticbanana.com",
   "network": "devnet",
   "version": {
     "app": "ledgerhound",
     "version": "0.4.0-phase3.1",
-    "commit": "9ea46f0a026bb1f9113247fd5320c30ff3c18d12",
+    "commit": "86bb3be7ce7eedbc069611092620881db961d9b2",
     "network": "devnet",
     "policyId": "ledgerhound-devnet-v1",
     "model": "anthropic/claude-sonnet-5.5",
@@ -16,7 +16,7 @@
     "paymentRequestsDisabled": true,
     "demoStatus": "live",
     "analytics": "configured",
-    "servedAt": "2026-12-09T23:48:32.105Z"
+    "servedAt": "2026-12-10T00:03:30.553Z"
   },
   "discovered": {
     "investigation": "/demo/investigations/inv%3Aexc%3Apay%3Adevnet%3A5fBQ86ZKJr1FUSr2qpMCGE4szHkV7DRKfBUfb2hnoSCG1qFP5cSYLRicKkkBuEyTMapu2HqsLRHxriA6ZkwG1ESW%3A0%3Ablocked_unpriced%3A1f98fa46380f",
@@ -30,7 +30,7 @@
     {
       "id": "version",
       "ok": true,
-      "detail": "{\"status\":200,\"commit\":\"9ea46f0a026bb1f9113247fd5320c30ff3c18d12\",\"network\":\"devnet\",\"ingestEnabled\":false,\"investigationsEnabled\":false,\"paymentRequestsDisabled\":true,\"demoStatus\":\"live\"}"
+      "detail": "{\"status\":200,\"commit\":\"86bb3be7ce7eedbc069611092620881db961d9b2\",\"network\":\"devnet\",\"ingestEnabled\":false,\"investigationsEnabled\":false,\"paymentRequestsDisabled\":true,\"demoStatus\":\"live\"}"
     },
     {
       "id": "landing@1280",
