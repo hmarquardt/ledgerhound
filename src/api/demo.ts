@@ -331,13 +331,13 @@ export function demoIndexPage(services: Services, ctx: PageContext, index: DemoI
       <div class="grid two" style="margin-top:28px">
         <div class="card">
           <h3 style="margin-top:0">Exceptions and resolutions</h3>
-          <p class="note"><strong>${index.exceptions.length}</strong> recorded exception(s): ${openExceptions} open, ${resolvedExceptions} resolved. Every exception links directly to its payment evidence and autonomous investigation.</p>
-          <p style="margin:0"><a class="btn secondary small" href="/demo/exceptions">Inspect exceptions →</a></p>
+          <p class="note" style="margin:0"><strong>${index.exceptions.length}</strong> recorded exception(s): ${openExceptions} open, ${resolvedExceptions} resolved. Every exception links directly to its payment evidence and autonomous investigation.</p>
+          <div class="actions card-foot"><a class="btn secondary small" href="/demo/exceptions">Inspect exceptions →</a></div>
         </div>
         <div class="card">
           <h3 style="margin-top:0">Auditable accounting journal</h3>
-          <p class="note"><strong>${index.journalCount}</strong> append-only entries recording invoice creation, payment observation, CoinGecko valuation, reconciliation, exceptions and merchant approvals.</p>
-          <p style="margin:0"><a class="btn secondary small" href="/demo/journal">Open journal →</a></p>
+          <p class="note" style="margin:0"><strong>${index.journalCount}</strong> append-only entries recording invoice creation, payment observation, CoinGecko valuation, reconciliation, exceptions and merchant approvals.</p>
+          <div class="actions card-foot"><a class="btn secondary small" href="/demo/journal">Open journal →</a></div>
         </div>
       </div>
 

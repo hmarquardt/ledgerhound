@@ -79,27 +79,27 @@ ${brandMark({ size, title: "LedgerHound" })}
  */
 export function architectureDiagram(): string {
   const box = (x: number, y: number, w: number, title: string, sub: string, fill: string, stroke: string, ink: string, sub2 = ""): string =>
-    `<g><rect x="${x}" y="${y}" width="${w}" height="62" rx="12" fill="${fill}" stroke="${stroke}"/>
-     <text x="${x + 14}" y="${y + 26}" font-family="ui-sans-serif,system-ui,sans-serif" font-size="14" font-weight="680" fill="${ink}">${title}</text>
-     <text x="${x + 14}" y="${y + 45}" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5" fill="${ink}" opacity=".72">${sub}</text>
-     ${sub2 ? `<text x="${x + 14}" y="${y + 58}" font-family="ui-sans-serif,system-ui,sans-serif" font-size="10.5" fill="${ink}" opacity=".55">${sub2}</text>` : ""}</g>`;
+    `<g><rect x="${x}" y="${y}" width="${w}" height="66" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
+     <text x="${x + 15}" y="${y + 28}" font-family="ui-sans-serif,system-ui,sans-serif" font-size="14.5" font-weight="680" fill="${ink}">${title}</text>
+     <text x="${x + 15}" y="${y + 48}" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" fill="${ink}" opacity=".76">${sub}</text>
+     ${sub2 ? `<text x="${x + 15}" y="${y + 61}" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" fill="${ink}" opacity=".58">${sub2}</text>` : ""}</g>`;
   const arrow = (d: string, dashed = false): string =>
-    `<path d="${d}" stroke="#7E9A8B" stroke-width="1.6" fill="none"${dashed ? ' stroke-dasharray="4 3"' : ""} marker-end="url(#arrowhead)"/>`;
-  const label = (x: number, y: number, text: string): string =>
-    `<text x="${x}" y="${y}" font-family="ui-sans-serif,system-ui,sans-serif" font-size="10.5" fill="#6E6862">${text}</text>`;
-  return `<svg viewBox="0 0 660 190" width="100%" role="img" aria-label="Solana supplies payment evidence and CoinGecko supplies market valuation; the deterministic engine reconciles and the investigator explains; the merchant decides." xmlns="http://www.w3.org/2000/svg">
-  <defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#7E9A8B"/></marker></defs>
-  ${box(8, 14, 168, "Solana", "payment evidence", "#EDF6F0", "#CDE7D8", "#16402F")}
-  ${box(8, 104, 168, "CoinGecko", "market valuation", "#FDF6E6", "#EBD9AC", "#6B4708")}
-  ${box(246, 14, 168, "Deterministic engine", "integer money · policy", "#FFFFFF", "#D3CBBB", "#1B1A17")}
-  ${box(246, 104, 168, "Autonomous investigator", "gathers, explains", "#FFFFFF", "#CDE7D8", "#16402F")}
-  ${box(484, 59, 168, "You", "one decision, when needed", "#16402F", "#16402F", "#F7F4EE")}
-  ${arrow("M176 45 L240 45")}
-  ${arrow("M176 135 L240 135", true)}
-  ${label(176, 34, "verified transfers")}
-  ${label(176, 158, "historical prices")}
-  ${arrow("M414 45 C446 45 452 74 478 84")}
-  ${arrow("M414 135 C446 135 452 110 478 100")}
-  <text x="8" y="184" font-family="ui-sans-serif,system-ui,sans-serif" font-size="10.5" fill="#6E6862">LedgerHound never holds, moves or signs anything: the merchant decides, and the engine writes it down.</text>
+    `<path d="${d}" stroke="#7E9A8B" stroke-width="1.7" fill="none" stroke-linecap="round"${dashed ? ' stroke-dasharray="5 4"' : ""} marker-end="url(#arrowhead)"/>`;
+  const label = (cx: number, y: number, text: string): string =>
+    `<text x="${cx}" y="${y}" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5" font-weight="500" fill="#5D5852">${text}</text>`;
+  return `<svg viewBox="0 0 780 214" width="100%" role="img" aria-label="Solana supplies payment evidence and CoinGecko supplies market valuation; the deterministic engine reconciles and the investigator explains; the merchant decides." xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arrowhead" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9z" fill="#7E9A8B"/></marker></defs>
+  ${box(8, 16, 170, "Solana", "payment evidence", "#EDF6F0", "#CDE7D8", "#16402F")}
+  ${box(8, 114, 170, "CoinGecko", "market valuation", "#FDF6E6", "#EBD9AC", "#6B4708")}
+  ${box(302, 16, 214, "Deterministic engine", "integer money · policy", "#FFFFFF", "#D3CBBB", "#1B1A17")}
+  ${box(302, 114, 214, "Autonomous investigator", "gathers, explains", "#FFFFFF", "#CDE7D8", "#16402F")}
+  ${box(596, 65, 176, "You", "one decision, when needed", "#16402F", "#16402F", "#F7F4EE")}
+  ${arrow("M182 49 L297 49")}
+  ${arrow("M182 147 L297 147", true)}
+  ${label(240, 38, "verified transfers")}
+  ${label(240, 136, "historical prices")}
+  ${arrow("M520 49 C558 49 558 86 591 86")}
+  ${arrow("M520 147 C558 147 558 110 591 110")}
+  <text x="8" y="204" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5" fill="#6E6862">LedgerHound never holds, moves or signs anything: the merchant decides, and the engine writes it down.</text>
 </svg>`;
 }

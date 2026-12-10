@@ -136,25 +136,25 @@ export function landingPage(input: {
   ${heroArt}
 </div></section>
 
-<section id="demonstrations" aria-labelledby="demos-title" style="margin-top:8px">
+<section id="demonstrations" class="landing-section" aria-labelledby="demos-title">
   <h2 id="demos-title">Explore both public demonstrations</h2>
   <p class="lede" style="margin-bottom:20px">Inspect the real persisted accounting records, CoinGecko valuations, autonomous investigation timelines, deterministic policy gates, merchant approvals and auditable journals — with no sign-in required.</p>
   <div class="grid two">
     <div class="card">
-      <div class="spread" style="margin-bottom:8px"><h3 style="margin:0">Solana Mainnet demonstration</h3><span class="pill ok">Completed archive</span></div>
-      <p class="note" style="margin-bottom:12px">Four invoices and five finalized Solana Mainnet transactions using genuine Circle USDC and native SOL, historical CoinGecko SOL valuation, an autonomous investigation with model-selected pricing and interrupted recovery, and an actual merchant approval ($27.40 received = $27.39 allocated + $0.01 excess + $0.00 unallocated). Payment requests are disabled and all demonstration funds have been recovered.</p>
-      <div class="actions"><a class="btn small" href="${isMainnet ? "/demo" : MAINNET_DEMO_URL}">Open Mainnet demonstration →</a><a class="btn secondary small" href="${isMainnet ? "/demo/journal" : `${MAINNET_DEMO_URL}/journal`}">Mainnet journal</a></div>
+      <div class="card-head"><h3>Solana Mainnet demonstration</h3><span class="pill ok">Completed archive</span></div>
+      <p class="note" style="margin:0">Four invoices and five finalized Solana Mainnet transactions using genuine Circle USDC and native SOL, historical CoinGecko SOL valuation, an autonomous investigation with model-selected pricing and interrupted recovery, and an actual merchant approval ($27.40 received = $27.39 allocated + $0.01 excess + $0.00 unallocated). Payment requests are disabled and all demonstration funds have been recovered.</p>
+      <div class="actions card-foot"><a class="btn small" href="${isMainnet ? "/demo" : MAINNET_DEMO_URL}">Open Mainnet demonstration →</a><a class="btn secondary small" href="${isMainnet ? "/demo/journal" : `${MAINNET_DEMO_URL}/journal`}">Mainnet journal</a></div>
     </div>
     <div class="card">
-      <div class="spread" style="margin-bottom:8px"><h3 style="margin:0">Solana Devnet demonstration</h3><span class="pill info">Devnet test assets</span></div>
-      <p class="note" style="margin-bottom:12px">Seven invoices, twelve verified Devnet payments (test tokens with no monetary value), and six model-led investigations covering ambiguous unreferenced receipts, unsupported mints, historical SOL pricing, and settlement tolerances ($3,019.42 reference valued = $1,263.22 allocated + $1,756.20 unallocated). Read-only with zero visitor-triggered API calls.</p>
-      <div class="actions"><a class="btn small" href="${isMainnet ? DEVNET_DEMO_URL : "/demo"}">Open Devnet demonstration →</a><a class="btn secondary small" href="${isMainnet ? `${DEVNET_DEMO_URL}/investigations` : "/demo/investigations"}">Devnet investigations</a></div>
+      <div class="card-head"><h3>Solana Devnet demonstration</h3><span class="pill info">Devnet test assets</span></div>
+      <p class="note" style="margin:0">Seven invoices, twelve verified Devnet payments (test tokens with no monetary value), and six model-led investigations covering ambiguous unreferenced receipts, unsupported mints, historical SOL pricing, and settlement tolerances ($3,019.42 reference valued = $1,263.22 allocated + $1,756.20 unallocated). Read-only with zero visitor-triggered API calls.</p>
+      <div class="actions card-foot"><a class="btn small" href="${isMainnet ? DEVNET_DEMO_URL : "/demo"}">Open Devnet demonstration →</a><a class="btn secondary small" href="${isMainnet ? `${DEVNET_DEMO_URL}/investigations` : "/demo/investigations"}">Devnet investigations</a></div>
     </div>
   </div>
 </section>
 
-<section aria-labelledby="principles">
-  <h2 id="principles" style="margin-top:10px">Three things that never change</h2>
+<section class="landing-section" aria-labelledby="principles">
+  <h2 id="principles">Three things that never change</h2>
   <div class="principles">
     <div class="principle"><div class="n">1</div><h3>Your funds go straight to your wallet</h3><p>Customers pay your address directly. LedgerHound watches and explains; it cannot hold, move or withdraw a single cent.</p></div>
     <div class="principle"><div class="n">2</div><h3>Every reconciliation is backed by evidence</h3><p>Each payment is verified against the chain, and each dollar figure comes from recorded market data with its timestamp. If the evidence is not there, the payment stays unresolved.</p></div>
@@ -162,7 +162,7 @@ export function landingPage(input: {
   </div>
 </section>
 
-<section id="how" aria-labelledby="how-title">
+<section id="how" class="landing-section" aria-labelledby="how-title">
   <h2 id="how-title">What happens when a customer pays you</h2>
   <p class="lede" style="margin-bottom:22px">A freelancer finishes a project and invoices a client for $1,250.75. The client pays in crypto and writes something unhelpful in the memo field.</p>
   <div class="steps">
@@ -174,7 +174,7 @@ export function landingPage(input: {
   </div>
 </section>
 
-<section aria-labelledby="roles">
+<section class="landing-section" aria-labelledby="roles">
   <h2 id="roles">Who does what, and why it is split that way</h2>
   <div class="roles">
     <div class="role"><h3><span class="dot"></span>Solana</h3><p>Provides the payment evidence: who sent what, to which address, in which token, at which moment. Anyone can check it independently.</p></div>
@@ -182,10 +182,10 @@ export function landingPage(input: {
     <div class="role"><h3><span class="dot"></span>Autonomous investigator</h3><p>Gathers the evidence, notices what does not fit, and writes down what it found, what it could not establish and what it recommends.</p></div>
     <div class="role ink"><h3><span class="dot"></span>Deterministic accounting</h3><p>Does the arithmetic in integer cents, enforces the policy and refuses anything the rules do not permit. It does not have opinions.</p></div>
   </div>
-  <div class="hero-art" style="margin-top:18px">${architectureDiagram()}</div>
+  <div class="hero-art arch-card" style="margin-top:18px">${architectureDiagram()}</div>
 </section>
 
-<section aria-labelledby="evidence">
+<section class="landing-section" aria-labelledby="evidence">
   <h2 id="evidence">What this deployment has actually done</h2>
   ${proofStrip}
 </section>
@@ -199,11 +199,11 @@ export function landingPage(input: {
   </div>
 </section>
 
-<section aria-labelledby="method" style="margin-top:44px">
+<section class="landing-section" aria-labelledby="method">
   <h2 id="method">How to check us</h2>
   <div class="grid two">
-    <div class="card"><h3 style="margin-top:0">Read the evidence</h3><p class="note">Every payment links to an independent Solana explorer. Every market figure carries the endpoint, the timestamp and a digest of the recorded payload.</p><p class="note" style="margin:0"><a href="/demo#evidence">Demonstration evidence →</a></p></div>
-    <div class="card"><h3 style="margin-top:0">Read the code and the method</h3><p class="note">The engine, the investigator, the policy gate and the tests are public. The Phase 3 report states what is deployed, what is verified and what is still blocked.</p><p class="note" style="margin:0"><a href="https://github.com/hmarquardt/ledgerhound">github.com/hmarquardt/ledgerhound →</a></p></div>
+    <div class="card"><h3 style="margin-top:0">Read the evidence</h3><p class="note" style="margin:0">Every payment links to an independent Solana explorer. Every market figure carries the endpoint, the timestamp and a digest of the recorded payload.</p><p class="note card-foot" style="margin-bottom:0"><a href="/demo#evidence">Demonstration evidence →</a></p></div>
+    <div class="card"><h3 style="margin-top:0">Read the code and the method</h3><p class="note" style="margin:0">The engine, the investigator, the policy gate and the tests are public. The Phase 3 report states what is deployed, what is verified and what is still blocked.</p><p class="note card-foot" style="margin-bottom:0"><a href="https://github.com/hmarquardt/ledgerhound">github.com/hmarquardt/ledgerhound →</a></p></div>
     <div class="card"><h3 style="margin-top:0">What LedgerHound will not do</h3><p class="note" style="margin:0">It will not hold or move funds, guess which invoice an anonymous payment belongs to, settle an asset your policy does not accept, or apply an allocation without a human approval.</p></div>
     <div class="card"><h3 style="margin-top:0">What it is running on</h3><p class="note" style="margin:0">Solana ${esc(input.network)} for payment evidence, CoinGecko for historical valuation, and ${esc(proof.model)} as the investigator — chosen by measured evaluation rather than reputation.</p></div>
   </div>
