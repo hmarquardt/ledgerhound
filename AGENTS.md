@@ -182,11 +182,14 @@ demonstration funds (`22.50 USDC` and `0.090693965 SOL`) were recovered across t
 transactions (`evidence/phase4-mainnet/recovery-execution.json`), both demonstration wallets hold
 `0` lamports and `0` token accounts, and the owner confirmed Coinbase receipt (financially closed).
 Final approved cinematic demo video is locked at `video/out/ledgerhound-demo-final.mp4`
-(`video/final-deliverable-manifest.json`).
+(`video/final-deliverable-manifest.json`) and published publicly on YouTube at
+<https://youtu.be/AWwdxjcfpRA>. Both Workers run the accepted visual-alignment release `86bb3be`
+(CI run `48435887903`, `51/51` 5-viewport geometry assertions + `43/43` Devnet / `44/44` Mainnet QA),
+and the GitHub repository `hmarquardt/ledgerhound` is verified public. LedgerHound is **feature-frozen**.
 
-**Still owner-gated / not authorised:** Repository visibility change, video upload, hackathon form
-submission, and any social publication. Records: `docs/FINAL_PUBLIC_RELEASE_REPORT.md`,
-`docs/HACKATHON_SUBMISSION_PACKAGE.md`, `docs/PHASE_4_MAINNET_REPORT.md`.
+**Still owner-gated / not authorised:** Hackathon form submission and any social publication.
+Records: `docs/FINAL_PUBLIC_RELEASE_REPORT.md`, `docs/HACKATHON_SUBMISSION_PACKAGE.md`,
+`docs/PHASE_4_MAINNET_REPORT.md`.
 
 What changed in Phase 2.1, and why it is stated rather than assumed:
 

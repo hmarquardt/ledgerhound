@@ -1,8 +1,8 @@
 # LedgerHound — Final Public Demonstration Release Report
 
-**Release date:** 2026-12-09
-**Deployed Worker commit:** `9ea46f0a026bb1f9113247fd5320c30ff3c18d12`
-**Status:** Public read-only demonstrations live and verified on both Solana Devnet and Solana Mainnet; fund recovery financially closed; final cinematic video locked; **hackathon submission and social publication remain owner-gated**.
+**Release date:** 2026-12-09 (visual alignment closeout 2026-12-10 UTC)
+**Final deployed Worker commit (both Workers):** `86bb3be7ce7eedbc069611092620881db961d9b2` (superseding initial public release `9ea46f0a026bb1f9113247fd5320c30ff3c18d12`)
+**Status:** Feature-frozen. Public read-only demonstrations live and verified on both Solana Devnet and Solana Mainnet; fund recovery financially closed; final cinematic video published on YouTube (<https://youtu.be/AWwdxjcfpRA>) and GitHub repository verified public; **hackathon submission and social publication remain owner-gated**.
 
 ---
 
@@ -18,8 +18,25 @@
 ## 2. Deployment & Gate Evidence
 
 - **Validation:** `npm run typecheck` clean; **`153/153`** unit and end-to-end snapshot tests passing (`npm test`).
-- **Devnet production (`ledgerhound`):** Released via GitHub Actions gated CI (`workflow_dispatch` with `deploy_production=true`), run [`48433721659`](https://github.com/hmarquardt/ledgerhound/actions/runs/48433721659) (`Validate ✓`, `Deploy (gated) ✓`, production & preview WPS smoke tests `✓`).
-- **Isolated Mainnet demo (`ledgerhound-mainnet`):** Deployed with `-c wrangler.mainnet.jsonc --var DEPLOY_COMMIT:9ea46f0a026bb1f9113247fd5320c30ff3c18d12` (Cloudflare Version `6ddf518b-5a04-43b9-b580-97e953c74674`), with `INGEST_ENABLED=0`, `INVESTIGATIONS_ENABLED=0`, `PAYMENT_REQUESTS_DISABLED=1`, `DEMO_STATUS=completed_funds_recovered`, and `crons: []`.
+- **Devnet production (`ledgerhound`):**
+  - Initial public demo release (`9ea46f0`): GitHub Actions gated CI run [`48433721659`](https://github.com/hmarquardt/ledgerhound/actions/runs/48433721659) (`Validate ✓`, `Deploy (gated) ✓`).
+  - Final visual alignment release (`86bb3be`): GitHub Actions gated CI run [`48435887903`](https://github.com/hmarquardt/ledgerhound/actions/runs/48435887903) (`Validate ✓`, `Deploy (gated) ✓`, production & preview WPS smoke tests `✓`).
+- **Isolated Mainnet demo (`ledgerhound-mainnet`):**
+  - Initial completed-status release (`9ea46f0`): Cloudflare Version `6ddf518b-5a04-43b9-b580-97e953c74674`.
+  - Final visual alignment release (`86bb3be`): Deployed with `-c wrangler.mainnet.jsonc --var DEPLOY_COMMIT:86bb3be7ce7eedbc069611092620881db961d9b2` (Cloudflare Version `d9565e0c-1b6d-4e6c-842d-f7e8d05ee6a5`), with `INGEST_ENABLED=0`, `INVESTIGATIONS_ENABLED=0`, `PAYMENT_REQUESTS_DISABLED=1`, `DEMO_STATUS=completed_funds_recovered`, and `crons: []`.
+
+### Visual Alignment Correction & 5-Viewport Browser Geometry Acceptance (`86bb3be`, evidence commit `c8b3282`)
+
+Owner review identified grid-card offsets (`.card + .card { margin-top: 16px }` leaking into `.grid.two`), uneven demonstration card action rows, a `3+1` wrap in *"How to check us"*, tight `10px` separation above *"Three things that never change"*, and SVG connector label overlap in `architectureDiagram()`. Corrections in `src/api/theme.ts`, `src/api/landing.ts`, `src/api/demo.ts`, `src/api/brand.ts`, and `public/architecture.svg` resolved every defect:
+
+- **Before (`9ea46f0`):** `16 / 51` geometry assertions passed (`evidence/phase4-mainnet/visual-alignment/before/geometry-report.json`).
+- **After — Live Devnet (`86bb3be`):** **`51 / 51` PASS** across `390, 768, 1024, 1280, 1440px` (`0px` card top/height/action diff, balanced `2×2` at `>=768px`, uniform `16px` mobile gaps, `36px`/`48px` section rhythm, `0` SVG overlaps, `0` overflow; `evidence/phase4-mainnet/visual-alignment/after/geometry-report.json`).
+- **After — Live Mainnet (`86bb3be`):** **`51 / 51` PASS** across `390, 768, 1024, 1280, 1440px` (`evidence/phase4-mainnet/visual-alignment/after-mainnet/geometry-report.json`).
+
+### Public Video & Repository Availability (Verified Unauthenticated 2026-12-10)
+
+- **YouTube Demo Video:** <https://youtu.be/AWwdxjcfpRA> — verified `HTTP 200` via unauthenticated YouTube oEmbed (`"LedgerHound — Autonomous Crypto Accounting | CoinGecko × Solana Hackathon"`) and watch URL.
+- **GitHub Repository:** <https://github.com/hmarquardt/ledgerhound> — verified `private: false` (`visibility: "public"`) via unauthenticated GitHub REST API.
 
 ---
 
